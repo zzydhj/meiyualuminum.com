@@ -56,6 +56,19 @@ BANNED_RE = [
     (re.compile(r"meiyu-sC[`\"]?,\s*38"), "Countries 计数器回潮 38（已改 14）"),
     (re.compile(r"meiyu-sP[`\"]?,\s*240"), "Projects 计数器回潮 240（已改 40）"),
     (re.compile(r"meiyu-sK[`\"]?,\s*120"), "Cities 计数器回潮 120（已改 25）"),
+    # 2026-11-12 证书扫描件。编号、委托方法人名、持有人名、地址——都是「决定不上站」
+    # 的东西，封面已经糊到读不出，所以它们唯一可能被泄出的地方就是正文字句。
+    # 用正则不用字面量：编号大小写、连字符、空格都可能变形。
+    (re.compile(r"AJFS\d+", re.I), "SGS 6 页报告编号被公开（应只口头提供）"),
+    (re.compile(r"SHDC\d+", re.I), "SGS 19 页报告编号被公开（应只口头提供）"),
+    (re.compile(r"2022-11-0677", re.I), "GQI 报告编号被公开（应只口头提供）"),
+    (re.compile(r"ESR[\s-]?2641", re.I), "ICC-ES 报告编号被公开，而且该报告不是我方持有"),
+    (re.compile(r"International Metal Resource", re.I),
+     "第三方持有人名（ESR-2641 属 IMR，不配上我方证书墙）"),
+    (re.compile(r"FRANCE BUILDING MATERIAL", re.I),
+     "两张 SGS 封面的委托方法人名，不得公开"),
+    (re.compile(r"BAINI SANSHUI|WORLDWIDE COMPLEX|RONSON ROAD", re.I),
+     "证书封面里的委托方地址，不得公开"),
 ]
 
 CJK = re.compile(r"[\u4e00-\u9fff]")

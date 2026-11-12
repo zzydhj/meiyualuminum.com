@@ -89,14 +89,21 @@ its own. Do not "fix" these collisions by rewriting category keywords.
 
 ## Images: real photos vs AI renders
 
-Two separate R2 namespaces — never mix them, it is how the owner tells them apart:
+Three separate R2 namespaces — never mix them, it is how the owner tells them apart:
 
 - `products/<slug>/` — real photographs from the owner's material pack.
 - `renders/<slug>/` — AI-generated imagery (cross-sections, exploded assemblies, installation-step
   diagrams, finish samples, packaging, scene renders). Everything here is a placeholder to be
   replaced; never let an AI render be described as a completed project.
+- `certs/` — certificate and test-report cover pages, **always blurred past reading** (downscale to
+  1/8 with LANCZOS, scale back, Gaussian blur ~7). A legible scan would publish the report number,
+  the applicant's legal name and its address, all of which 附录 A keeps off the site, and it would
+  let a visitor read a conclusion we have not verified. Blurred covers live on
+  `/certifications/#documents` only; every other page links there. A document held by someone
+  else (e.g. an ICC-ES report in a steel manufacturer's name) must not be added here at all —
+  blurring the holder is what turns an omission into an implied claim.
 
-Upload either kind with `python docs/r2-image-pipeline.py --plan plan.json` (set `prefix` to the
+Upload any of the three with `python docs/r2-image-pipeline.py --plan plan.json` (set `prefix` to the
 namespace; it names files by content hash and verifies each public URL returns 200).
 
 **Before generating any product image, do a reference study.** Use the Browser sub-agent to search

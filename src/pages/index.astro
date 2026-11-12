@@ -1420,7 +1420,9 @@ const websiteJsonLd = {
       </div>
       <p class="certificates-note">
         Certificate copies and test reports are issued on request at the
-        quotation stage.
+        quotation stage. Cover pages of three of them — blurred past reading,
+        so the report numbers stay private — are on the
+        <a href="/certifications/#documents">certifications page</a>.
       </p>
     </div>
   </section>
@@ -2591,6 +2593,12 @@ const websiteJsonLd = {
       flex: 0 1 calc(33.33% - 0px);
       font-size: 0.8rem;
     }
+  }
+
+  /* 证书节底部那条 note 是浅灰字，里面的链接不显式给色就会跟正文一样淡。 */
+  .certificates-note a {
+    color: #0053a0;
+    font-weight: 600;
   }
 </style>
 
