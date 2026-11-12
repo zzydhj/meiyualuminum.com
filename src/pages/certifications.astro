@@ -13,6 +13,12 @@
  * 第四张（ICC-ES ESR-2641）不上传：持有人是 International Metal Resource LLC，
  * 评定对象是冷弯型钢龙骨，不是我们的铝产品。把持有人糊掉再挂我方证书墙，
  * 等于用省略制造宣称，所以只在【我们不主张什么】里说明归属。
+ *
+ * 2026-11-13 业主指令：「这一页你先帮我保留，但是不要给任何的路径来到这里」。
+ * 所以下面 showDocuments = false：封面图、【文档】节、以及引用封面的那句限定语
+ * 都不渲染，但代码与 R2 素材全部留着，改回 true 就能上。同时首页与 About
+ * 通往本节的链接已撤掉。页脚与 sitemap 里那个 /certifications/ 入口是既有的、
+ * 指向整页标准说明，不属于本次新增，所以没动。
  */
 import DocPage from "../layouts/DocPage.astro";
 import {
@@ -22,10 +28,16 @@ import {
     termsNote,
 } from "../lib/companyProfile";
 
+/* 业主 2026-11-13：先不给任何路径到这里。改回 true 即重新开放整节。 */
+const showDocuments = false;
+
 /* 封面图的做法：LANCZOS 降到 1/8 再放回原尺寸，然后高斯模糊半径 7。
    降采样那一步是破坏性的，所以放大、下载原图都读不回来；金框、版面、红章还在。
    文案只写首页能看见的事实：出证机构、样品、依据标准、页数。
-   结论性数字一个都不写——SGS 那份首页只有等级字母，子类在附页。 */
+   结论性数字一个都不写——SGS 那份首页只有等级字母，子类在附页。
+   ⚠ 实测这个模糊强度偏过了：三张图暗像素（<60）占比 0%，第二主色只是 rgb(208,208,208)，
+   缩到 104px 后文本行几乎没对比，容易被读成「图没加载完」而不是「有意虚化」。
+   下次开放前应降到 1/5 + 模糊半径 4，保留信头深色标题带与红章作为锚点。 */
 const documents = [
     {
         img: "https://file.meiyualuminum.com/certs/sgs-en13501-1-fire-report-29595f.webp",
@@ -61,6 +73,11 @@ const documents = [
             "a performance figure. This cover carries the sample and the completion date, not the measured result — the numbers are in the body of the report.",
     },
 ];
+
+/* 那句限定语只在封面图真的渲染时才成立，否则页面上会说「下面的封面」而底下什么都没有。 */
+const blurNote = showDocuments
+    ? " The cover pages below are blurred to the point of illegibility for exactly that reason — they show that a document exists, not what is written in it."
+    : "";
 ---
 
 <DocPage
@@ -121,9 +138,7 @@ const documents = [
         <li>
             We do not publish certificate or test report numbers on this
             website. They are provided to a buyer or consultant on request,
-            against a specific enquiry. The cover pages below are blurred to
-            the point of illegibility for exactly that reason — they show that
-            a document exists, not what is written in it.
+            against a specific enquiry.{blurNote}
         </li>
         <li>
             Code reports that belong to somebody else stay somebody else's. The
@@ -145,46 +160,56 @@ const documents = [
         </li>
     </ul>
 
-    <h2 id="documents">The documents behind the claims</h2>
-    <p>
-        Three reports sit in our documentation pack. What follows are their
-        cover pages, deliberately reduced until the text cannot be read: the
-        applicant details, report numbers and addresses stay off the public
-        internet, and the legible copy travels with the quotation. The frame and
-        the layout are there so you can see the shape of the thing —
-        <strong>the caption under each one is the claim we are actually
-        making</strong>, and it is written narrower than the document.
-    </p>
-    <div class="doc-docs">
-        {documents.map((d) => (
-            <figure class="doc-doc">
-                <img
-                    src={d.img}
-                    width="400"
-                    height="547"
-                    alt={d.alt}
-                    loading="lazy"
-                    decoding="async"
-                />
-                <figcaption>
-                    <b>{d.issuer}</b>
-                    <span class="doc-doc-sub">{d.subject}</span>
-                    <span class="doc-doc-line">
-                        <em>Establishes</em> {d.proves}
-                    </span>
-                    <span class="doc-doc-line doc-doc-line--stop">
-                        <em>Does not establish</em> {d.stops}
-                    </span>
-                </figcaption>
-            </figure>
-        ))}
-    </div>
-    <div class="doc-note">
-        Ask for any of these as a legible PDF against a live enquiry. If a
-        consultant needs the report number to log into an issuer's verification
-        service, we give that out the same way — we just do not print it on a
-        page that a crawler indexes.
-    </div>
+    {
+        showDocuments && (
+            <>
+                <h2 id="documents">The documents behind the claims</h2>
+                <p>
+                    Three reports sit in our documentation pack. What follows
+                    are their cover pages, deliberately reduced until the text
+                    cannot be read: the applicant details, report numbers and
+                    addresses stay off the public internet, and the legible copy
+                    travels with the quotation. The frame and the layout are
+                    there so you can see the shape of the thing —
+                    <strong>
+                        the caption under each one is the claim we are actually
+                        making</strong
+                    >, and it is written narrower than the document.
+                </p>
+                <div class="doc-docs">
+                    {documents.map((d) => (
+                        <figure class="doc-doc">
+                            <img
+                                src={d.img}
+                                width="400"
+                                height="547"
+                                alt={d.alt}
+                                loading="lazy"
+                                decoding="async"
+                            />
+                            <figcaption>
+                                <b>{d.issuer}</b>
+                                <span class="doc-doc-sub">{d.subject}</span>
+                                <span class="doc-doc-line">
+                                    <em>Establishes</em> {d.proves}
+                                </span>
+                                <span class="doc-doc-line doc-doc-line--stop">
+                                    <em>Does not establish</em> {d.stops}
+                                </span>
+                            </figcaption>
+                        </figure>
+                    ))}
+                </div>
+                <div class="doc-note">
+                    Ask for any of these as a legible PDF against a live
+                    enquiry. If a consultant needs the report number to log into
+                    an issuer's verification service, we give that out the same
+                    way — we just do not print it on a page that a crawler
+                    indexes.
+                </div>
+            </>
+        )
+    }
 
     <h2>Documentation we can supply</h2>
     <p>For a project file or submittal pack, we typically provide:</p>
