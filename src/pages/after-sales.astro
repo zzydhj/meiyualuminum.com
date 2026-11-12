@@ -363,7 +363,15 @@ const FLOW = [
 <style>
     /* 站点既有语言：#c09020 金 / #c0a882 浅金 / #f8f6f3 米带 / #e6ded2 卡边 /
        #0d0950–#1e293b 标题 / #475569 正文 / Inter。不引新色、不引新字体。 */
+
+    /* 色带必须冲出 main.container（global.css 里 max-width:1400 + padding:1rem），
+       算法走全站唯一的 --bleed（--inner-w = clientWidth，不含滚动条），
+       与 /about/ 的 .ab-band、首页各 section、PageHero 同一套。之前本页六条带
+       两个属性都没写，实测 2560 档色带只占 596→1964（1368px）而页头是 0→2560，
+       两侧各空 596px；390 档也系统性少 16px（= 容器那 1rem padding）。 */
     .as-band {
+        width: var(--inner-w);
+        margin-left: var(--bleed);
         padding: clamp(48px, 6vw, 76px) clamp(16px, 4vw, 40px);
         color: #475569;
         background: #fff;
@@ -614,6 +622,8 @@ const FLOW = [
 
     /* 升级带 */
     .as-escalate {
+        width: var(--inner-w);
+        margin-left: var(--bleed);
         padding: clamp(52px, 7vw, 84px) clamp(16px, 4vw, 40px);
         background:
             radial-gradient(
