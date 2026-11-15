@@ -144,7 +144,14 @@ linked from no page. Data comes through `/api/seo/db?table=…` and `/api/seo/st
 both gated by a token in the `SESSION` KV namespace; the password lives in the
 `SEO_BOARD_PASSWORD` Worker secret (`npx wrangler secret put SEO_BOARD_PASSWORD`).
 
-Two traps specific to it:
+The client is split across `src/scripts/seoBoard*.ts` — `seoBoard.ts` (session, views, table,
+events), `seoBoardData.ts` (fetch + scoring), `seoBoardCharts.ts` (overview),
+`seoBoardDrawer.ts` (per-page detail), `seoBoardPool.ts` (keyword pool), `seoBoardKit.ts`
+(DOM/toast/format primitives). Every metric is derived from real rows: there is no rank,
+search-volume or trend data anywhere, because no such source exists and inventing it would
+be a lie the client can check.
+
+Traps specific to it:
 
 - The `SESSION` KV binding makes Astro **enable sessions automatically**, and in session mode
   `cookies.get()` returns a cookie *object*, not a string — so `String(value)` yields
@@ -154,6 +161,24 @@ Two traps specific to it:
   UPDATE/DELETE `products`, `pages`, `categories` and `videos`; shipping it in a client bundle
   hands write access to the whole site to anyone who views source. That is why the board reads
   through the authenticated proxy even though the anon key is "public".
+- Its styles must be `<style is:global>`. Almost every node is built with `createElement`, so
+  those nodes never receive Astro's `data-astro-cid` attribute and scoped rules silently miss
+  all of them. The page loads no shared front-end component, so nothing leaks outward.
+- Inside that global block, prefer child selectors for text slots. `.sb-ring-c span` matched
+  the dynamically inserted percentage `<span>` and turned a 38px number into 10.5px grey
+  letter-spaced text on its own line. The number now lives in the template as `#ring-num`.
+- A manually registered keyword only fills a gap; it never overwrites one that came from the
+  content table or page source. `Row.srcKw` holds that original value and `applyOverrides()`
+  recomputes `kw` from it every time — writing only into empty `kw` left the old word on screen
+  after the registration was cleared, until the next sync.
+- Keyword clashes are counted only among rows that are in `sitemap.xml` **and** not `noindex`.
+  Counting parked translations (`/zh/…`, never in the sitemap while `MULTILINGUAL_ENABLED` is
+  false) made "7 clash groups" disagree with "8 clashing pages".
+- `/seo-board` is a single-segment path, so the `"/[page]": PAGE_CACHE` rule would otherwise
+  cache it for 300s. `astro.config.mjs` pins `"/seo-board": { maxAge: 0 }`; Astro sorts literal
+  segments ahead of `[page]`, verified with its own `compileCacheRoutes`/`matchCacheRoute`.
+  `/api/seo/*` is three segments deep, matches no rule, and the adapter defaults unmatched
+  routes to `Cloudflare-CDN-Cache-Control: no-store` — do not add a rule for it.
 
 `docs/dist-leak-gate.py` exempts exactly one path from the no-Chinese rule
 (`dist/client/seo-board/index.html`) and prints the exempted character count so the exception

@@ -60,5 +60,13 @@ export default defineConfig({
     "/sitemap.xml": PAGE_CACHE,
     // 单段文档页（/about/ /contact/ …）；[page].astro 的查无此页分支自己关了缓存
     "/[page]": PAGE_CACHE,
+    // ⚠ 内部 SEO 看板也是单段路径，会被上面那条 /[page] 命中。它虽然只交付一个
+    // 不含数据的预渲染外壳，但边缘缓存会把「这一份 HTML」当成公共可缓存资源，
+    // 而它背后的 /api/seo/* 全是带登录态的私有 JSON——两者混在同一个缓存策略下
+    // 迟早出事。路由规则按 Astro 的路由优先级排序，字面段胜过 [page] 通配段，
+    // 所以这条一定先匹配。maxAge 0 = 每次都回源，不给边缘留副本。
+    // /api/seo/* 是三段路径，/[page] 匹配不到，适配器对未列出的路由默认写
+    // Cloudflare-CDN-Cache-Control: no-store，不需要在这里再列一遍。
+    "/seo-board": { maxAge: 0 },
   },
 });

@@ -8,25 +8,19 @@
  * technical-documentation），而 /about/ /procurement-guide/ /tools/* 这些最值钱的
  * 着陆页的 SEO 只活在 .astro 源码里，表里根本没有行。只读表会得到一张看着完整、
  * 实际漏掉核心页的假全表。所以这里取两份来源：
- *   1. 五表（products / posts / pages / videos / categories）→ 走 /api/seo/db 鉴权代理，
- *      有完整 keywords 数组；
+ *   1. 五表（products / posts / pages / videos / categories）→ 走 /api/seo/db 鉴权代理；
  *   2. sitemap 里没被五表覆盖的 URL → 抓渲染后的 HTML 读 <title> 与
  *      <meta name="description">。这是 Google 真正看到的那串，不抄第二份就不会漂移。
  *
- * ⚠ 数据库读取必须走代理，不能让浏览器直连 PostgREST：PUBLIC_SUPABASE_ANON_KEY 对
- *   products / pages / categories / videos 有 UPDATE 与 DELETE 权限，写进客户端 bundle
- *   就是把全站内容的写权限发给每一个查看源码的人（改动前 128 个 JS 里 0 个含此 key）。
+ * ⚠ 数据库读取必须走代理：PUBLIC_SUPABASE_ANON_KEY 对 products / pages / categories /
+ *   videos 有 UPDATE 与 DELETE 权限，写进客户端 bundle 就是把全站写权限发给所有人。
  *
- * 「已收录」直接以 sitemap.xml 为准，而不是在前端重算一遍薄分类规则：sitemap 本身
- * 已经执行了 THIN_CATEGORY_MAX 的排除，重算等于把同一个判断写两处，迟早互相矛盾。
+ * ⚠ 样式必须 is:global：本页几乎所有 DOM 由脚本 createElement 生成，那些节点拿不到
+ *   Astro 的 data-astro-cid 作用域属性，scoped 样式会整片失效（KPI 卡、表格行、
+ *   抽屉全是动态节点）。本页不加载任何前台组件，全局样式不会外溢到别的页面。
  *
- * 性能与稳定性：本页预渲染成静态文件，由 ASSETS 直出，Worker 完全不参与；数据抓取
- * 全部发生在浏览器里。Worker 只承担 /api/seo/* 两个小接口（一两次 KV 操作），
- * 远在 Free 档 10ms CPU/调用 之内。不加载前台 Header/Footer/GA/字体，前台零影响。
- *
- * ⚠ 标题后缀在这里是常量，而 docs/seo-audit.py 是从 BaseLayout 源码读的——浏览器
- * 读不到源码。所以同步时会拿一个真实页面的 <title> 反查校验，不一致就在页面上
- * 亮警告，让漂移可见，而不是静默给出错误的长度判定。
+ * 「已收录」直接以 sitemap.xml 为准，而不是在前端重算薄分类规则：sitemap 本身已经
+ * 执行了 THIN_CATEGORY_MAX 的排除，重算等于把同一个判断写两处，迟早互相矛盾。
  */
 ---
 <!doctype html>
@@ -35,656 +29,859 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>SEO 关键词看板 · 内部</title>
-    <style>
+    <meta name="color-scheme" content="dark" />
+    <title>MEIYU · Search Intelligence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=optional"
+    />
+    <style is:global>
+        :root {
+            --ink-900: #07090c;
+            --ink-850: #0b0e13;
+            --ink-800: #10141b;
+            --ink-750: #151a23;
+            --ink-700: #1b212c;
+            --ink-650: #222a37;
+            --line: #2a3342;
+            --line-soft: #1f2733;
+            --txt: #e8edf5;
+            --txt-2: #9aa7ba;
+            --txt-3: #64718a;
+            --brass: #d4a72c;
+            --brass-hi: #f0cd6a;
+            --brass-dim: #8a6d1c;
+            --blue: #4c8dff;
+            --blue-hi: #7fb0ff;
+            --green: #2fd39a;
+            --amber: #f5a524;
+            --red: #f2555a;
+            --violet: #a970ff;
+            --teal: #24c2c9;
+            --rail-w: 236px;
+            --top-h: 68px;
+            --r-lg: 16px;
+            --r-md: 11px;
+            --r-sm: 8px;
+            --shadow-1: 0 1px 2px rgba(0, 0, 0, .4);
+            --shadow-2: 0 12px 32px -12px rgba(0, 0, 0, .7);
+            --shadow-3: 0 32px 80px -24px rgba(0, 0, 0, .85);
+        }
+
         * { box-sizing: border-box; }
+
+        html, body { height: 100%; }
+
         body {
-            margin: 0; background: #12100e; color: #d8d2c8;
-            font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", Roboto, "Microsoft YaHei", sans-serif;
+            margin: 0;
+            background: var(--ink-900);
+            color: var(--txt);
+            font: 400 14px/1.6 "Inter", ui-sans-serif, system-ui, "Segoe UI", "Microsoft YaHei", sans-serif;
+            -webkit-font-smoothing: antialiased;
+            overflow: hidden;
         }
-        a { color: #e0b64d; }
-        header.sb-head {
-            display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-            padding: 14px 20px; background: #1b1815; border-bottom: 1px solid #2c2723;
-            position: sticky; top: 0; z-index: 5;
+
+        /* ── 滚动条走本页配色，不用浏览器默认 ───────────────────── */
+        * { scrollbar-width: thin; scrollbar-color: var(--ink-650) transparent; }
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--ink-650), var(--ink-700));
+            border: 2px solid transparent;
+            background-clip: padding-box;
+            border-radius: 99px;
         }
-        header.sb-head h1 { margin: 0; font-size: 16px; color: #fff; font-weight: 650; }
-        header.sb-head .sb-sub { color: #8b8378; font-size: 12px; }
-        .sb-spacer { flex: 1 1 auto; }
-        main { padding: 18px 20px 40px; max-width: 1720px; margin: 0 auto; }
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, var(--brass-dim), var(--ink-650));
+            background-clip: padding-box;
+        }
+        ::-webkit-scrollbar-corner { background: transparent; }
+
         button, input, textarea, select {
-            font: inherit; color: #e8e2d8; background: #241f1b;
-            border: 1px solid #3a332c; border-radius: 7px; padding: 7px 12px;
+            font: inherit; color: var(--txt);
+            background: var(--ink-750);
+            border: 1px solid var(--line);
+            border-radius: var(--r-sm);
+            padding: 9px 13px;
+            outline: none;
+            transition: border-color .16s, background .16s, box-shadow .16s, transform .12s;
+        }
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--brass-dim);
+            box-shadow: 0 0 0 3px rgba(212, 167, 44, .13);
         }
         button { cursor: pointer; }
-        button:hover { border-color: #6b5c3a; background: #2b2520; }
-        button.sb-primary { background: #c09020; border-color: #c09020; color: #1a1408; font-weight: 650; }
-        button.sb-primary:hover { background: #d5a52c; }
-        button.sb-danger { color: #e8a0a0; }
-        textarea { width: 100%; resize: vertical; }
-        .sb-card {
-            background: #1b1815; border: 1px solid #2c2723; border-radius: 12px;
-            padding: 18px 20px; margin-bottom: 18px;
-        }
-        #gate { max-width: 420px; margin: 60px auto; }
-        #gate h2 { margin: 0 0 6px; font-size: 17px; color: #fff; }
-        #gate p { margin: 0 0 14px; color: #8b8378; font-size: 12.5px; }
-        #gate input { width: 100%; margin-bottom: 10px; }
-        .sb-err { color: #f0a3a3; font-size: 12.5px; margin-top: 8px; white-space: pre-wrap; }
-        .sb-summary { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
-        .sb-kpi {
-            background: #1b1815; border: 1px solid #2c2723; border-radius: 10px;
-            padding: 10px 14px; min-width: 116px;
-        }
-        .sb-kpi b { display: block; font-size: 20px; color: #fff; line-height: 1.3; }
-        .sb-kpi span { font-size: 11.5px; color: #8b8378; }
-        .sb-kpi.sb-warn b { color: #e8b04b; }
-        .sb-kpi.sb-bad b { color: #ef8a8a; }
-        .sb-kpi.sb-good b { color: #7fc98f; }
-        .sb-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
-        .sb-bar input[type="search"] { min-width: 260px; }
-        .sb-note { font-size: 12px; color: #8b8378; }
-        .sb-warnbox {
-            background: #2a2115; border: 1px solid #6b5423; border-radius: 9px;
-            padding: 10px 14px; margin-bottom: 12px; font-size: 12.5px; color: #e8c98a;
-        }
-        table.sb-grid { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-        table.sb-grid th {
-            position: sticky; top: 53px; z-index: 3; background: #241f1b; color: #b8ae9e;
-            text-align: left; font-weight: 600; padding: 8px 10px; border-bottom: 1px solid #3a332c;
-            white-space: nowrap;
-        }
-        table.sb-grid td {
-            padding: 7px 10px; border-bottom: 1px solid #241f1b; vertical-align: top;
-        }
-        table.sb-grid tr:hover td { background: #1b1815; }
-        td.sb-kw { font-weight: 600; color: #f0e9dc; min-width: 170px; }
-        td.sb-desc { color: #a89e90; max-width: 460px; }
-        td.sb-title { color: #c8bfae; max-width: 380px; }
-        td.sb-type { color: #8b8378; white-space: nowrap; }
-        td.sb-url { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; max-width: 300px; word-break: break-all; }
-        .sb-tag {
-            display: inline-block; padding: 1px 6px; border-radius: 5px; font-size: 10.5px;
-            border: 1px solid; margin-right: 3px; white-space: nowrap;
-        }
-        .sb-t-ok { color: #7fc98f; border-color: #35593c; }
-        .sb-t-miss { color: #ef8a8a; border-color: #6b3232; }
-        .sb-t-long { color: #e8b04b; border-color: #6b5423; }
-        .sb-t-clash { color: #d98ae0; border-color: #5c3561; }
-        .sb-t-noindex { color: #8b8378; border-color: #3a332c; }
-        .sb-len { color: #6f675c; font-size: 10.5px; }
-        .sb-pool { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; }
-        @media (max-width: 900px) { .sb-pool { grid-template-columns: 1fr; } }
-        .sb-pool h3 { margin: 0 0 8px; font-size: 14px; color: #fff; }
-        #pool-list { max-height: 320px; overflow: auto; font-size: 12.5px; }
-        #pool-list div { padding: 3px 0; border-bottom: 1px solid #241f1b; }
+        button:hover { border-color: #3b465a; background: var(--ink-700); }
+        button:active { transform: translateY(1px); }
+        button:disabled { opacity: .45; cursor: not-allowed; }
+        ::placeholder { color: var(--txt-3); }
         [hidden] { display: none !important; }
-        .sb-mono { font-family: ui-monospace, Consolas, monospace; }
+        .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; }
+        .num { font-variant-numeric: tabular-nums; }
+
+        /* ── 背景：极光 + 网格 + 颗粒 ───────────────────────────── */
+        .sb-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+        .sb-bg::before {
+            content: ""; position: absolute; inset: -20%;
+            background:
+                radial-gradient(46% 38% at 12% 8%, rgba(212, 167, 44, .16), transparent 62%),
+                radial-gradient(40% 44% at 88% 12%, rgba(76, 141, 255, .15), transparent 64%),
+                radial-gradient(52% 40% at 62% 96%, rgba(169, 112, 255, .12), transparent 66%),
+                radial-gradient(38% 34% at 24% 82%, rgba(47, 211, 154, .09), transparent 62%);
+            filter: blur(28px);
+            animation: sb-drift 34s ease-in-out infinite alternate;
+        }
+        .sb-bg::after {
+            content: ""; position: absolute; inset: 0; opacity: .5;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, .022) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, .022) 1px, transparent 1px);
+            background-size: 56px 56px;
+            mask-image: radial-gradient(120% 90% at 50% 0%, #000 20%, transparent 78%);
+        }
+        @keyframes sb-drift {
+            0% { transform: translate3d(0, 0, 0) scale(1); }
+            100% { transform: translate3d(-3%, 2%, 0) scale(1.08); }
+        }
+        .sb-grain {
+            position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: .035;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        /* ── 登录 ─────────────────────────────────────────────── */
+        .sb-login {
+            position: relative; z-index: 2; height: 100%;
+            display: grid; grid-template-columns: 1.05fr .95fr;
+        }
+        .sb-login-art {
+            position: relative; overflow: hidden;
+            padding: 56px 60px; display: flex; flex-direction: column; justify-content: space-between;
+            border-right: 1px solid var(--line-soft);
+            background:
+                radial-gradient(70% 60% at 20% 10%, rgba(212, 167, 44, .2), transparent 60%),
+                radial-gradient(60% 60% at 90% 90%, rgba(76, 141, 255, .18), transparent 62%),
+                linear-gradient(160deg, #0d1117, #07090c 70%);
+        }
+        .sb-login-art::after {
+            content: ""; position: absolute; inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, .03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, .03) 1px, transparent 1px);
+            background-size: 44px 44px;
+            mask-image: radial-gradient(90% 70% at 30% 40%, #000, transparent 75%);
+        }
+        .sb-mark { display: flex; align-items: center; gap: 12px; position: relative; z-index: 1; }
+        .sb-mark-glyph {
+            width: 38px; height: 38px; border-radius: 10px; flex: none;
+            display: grid; place-items: center;
+            background: linear-gradient(145deg, var(--brass-hi), var(--brass) 45%, #7a5f14);
+            box-shadow: 0 6px 20px -6px rgba(212, 167, 44, .6), inset 0 1px 0 rgba(255, 255, 255, .45);
+            color: #1a1206; font-weight: 800; font-size: 15px; letter-spacing: -.5px;
+        }
+        .sb-mark-txt b { display: block; font-size: 14px; letter-spacing: .14em; font-weight: 700; }
+        .sb-mark-txt span { display: block; font-size: 10.5px; letter-spacing: .26em; color: var(--txt-3); text-transform: uppercase; }
+        .sb-login-copy { position: relative; z-index: 1; max-width: 460px; }
+        .sb-login-copy h1 {
+            margin: 0 0 18px; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.12;
+            font-weight: 800; letter-spacing: -.028em;
+        }
+        .sb-login-copy h1 em {
+            font-style: normal;
+            background: linear-gradient(96deg, var(--brass-hi), var(--brass) 40%, var(--blue-hi));
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .sb-login-copy p { margin: 0; color: var(--txt-2); font-size: 14.5px; max-width: 400px; }
+        .sb-login-stats { position: relative; z-index: 1; display: flex; gap: 34px; }
+        .sb-login-stats div b { display: block; font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+        .sb-login-stats div span { font-size: 11px; color: var(--txt-3); letter-spacing: .1em; text-transform: uppercase; }
+        .sb-login-form { display: grid; place-items: center; padding: 40px; position: relative; z-index: 2; }
+        .sb-login-card { width: min(400px, 100%); }
+        .sb-eyebrow {
+            display: inline-flex; align-items: center; gap: 7px;
+            font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--brass);
+            padding: 5px 11px; border: 1px solid rgba(212, 167, 44, .3);
+            border-radius: 99px; background: rgba(212, 167, 44, .07); margin-bottom: 20px;
+        }
+        .sb-dot { width: 5px; height: 5px; border-radius: 99px; background: var(--green); box-shadow: 0 0 8px var(--green); }
+        .sb-login-card h2 { margin: 0 0 8px; font-size: 25px; font-weight: 700; letter-spacing: -.02em; }
+        .sb-login-card > p { margin: 0 0 26px; color: var(--txt-2); font-size: 13px; }
+        .sb-field { position: relative; margin-bottom: 14px; }
+        .sb-field input { width: 100%; padding: 14px 16px; background: var(--ink-800); font-size: 15px; }
+        .sb-btn-primary {
+            width: 100%; padding: 14px; border: none; border-radius: var(--r-sm);
+            background: linear-gradient(135deg, var(--brass-hi), var(--brass) 55%, #b8891f);
+            color: #171104; font-weight: 700; font-size: 14.5px; letter-spacing: .01em;
+            box-shadow: 0 10px 26px -10px rgba(212, 167, 44, .75), inset 0 1px 0 rgba(255, 255, 255, .4);
+        }
+        .sb-btn-primary:hover { background: linear-gradient(135deg, #ffdd85, var(--brass-hi) 55%, var(--brass)); border: none; }
+        .sb-err {
+            margin-top: 14px; padding: 11px 13px; border-radius: var(--r-sm); font-size: 12.5px;
+            background: rgba(242, 85, 90, .1); border: 1px solid rgba(242, 85, 90, .3); color: #ffb3b5;
+            white-space: pre-wrap;
+        }
+        .sb-login-foot { margin-top: 26px; font-size: 11.5px; color: var(--txt-3); line-height: 1.7; }
+
+        /* ── 应用骨架 ─────────────────────────────────────────── */
+        .sb-app { position: relative; z-index: 2; height: 100%; display: grid; grid-template-columns: var(--rail-w) 1fr; }
+        .sb-rail {
+            display: flex; flex-direction: column; gap: 4px; padding: 18px 14px;
+            background: linear-gradient(180deg, rgba(16, 20, 27, .92), rgba(7, 9, 12, .92));
+            border-right: 1px solid var(--line-soft); backdrop-filter: blur(14px);
+        }
+        .sb-rail .sb-mark { padding: 4px 8px 20px; }
+        .sb-nav-label { font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--txt-3); padding: 14px 10px 7px; }
+        .sb-nav-item {
+            display: flex; align-items: center; gap: 11px; width: 100%;
+            padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid transparent;
+            background: transparent; color: var(--txt-2); font-size: 13.5px; font-weight: 500; text-align: left;
+        }
+        .sb-nav-item:hover { background: var(--ink-750); color: var(--txt); border-color: transparent; }
+        .sb-nav-item.on {
+            background: linear-gradient(90deg, rgba(212, 167, 44, .16), rgba(212, 167, 44, .03));
+            border-color: rgba(212, 167, 44, .28); color: var(--brass-hi);
+        }
+        .sb-nav-item svg { width: 17px; height: 17px; flex: none; }
+        .sb-nav-item .sb-nav-n {
+            margin-left: auto; font-size: 11px; padding: 1px 7px; border-radius: 99px;
+            background: var(--ink-700); color: var(--txt-3); font-variant-numeric: tabular-nums;
+        }
+        .sb-nav-item.on .sb-nav-n { background: rgba(212, 167, 44, .2); color: var(--brass-hi); }
+        .sb-rail-foot { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line-soft); }
+        .sb-rail-meta { padding: 10px; font-size: 11px; color: var(--txt-3); line-height: 1.7; }
+
+        .sb-main { display: flex; flex-direction: column; min-width: 0; }
+        .sb-top {
+            height: var(--top-h); flex: none; display: flex; align-items: center; gap: 12px;
+            padding: 0 22px; border-bottom: 1px solid var(--line-soft);
+            background: rgba(11, 14, 19, .78); backdrop-filter: blur(16px);
+        }
+        .sb-top h2 { margin: 0; font-size: 15.5px; font-weight: 650; letter-spacing: -.01em; }
+        .sb-top .sb-status { font-size: 11.5px; color: var(--txt-3); display: flex; align-items: center; gap: 7px; }
+        .sb-search { position: relative; flex: 0 1 320px; min-width: 0; margin-left: auto; }
+        .sb-search input { width: 100%; padding: 8px 12px 8px 34px; background: var(--ink-800); font-size: 13px; }
+        .sb-search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--txt-3); }
+        .sb-search kbd {
+            position: absolute; right: 9px; top: 50%; transform: translateY(-50%);
+            font: 500 10px/1 "JetBrains Mono", monospace; color: var(--txt-3);
+            border: 1px solid var(--line); border-radius: 4px; padding: 3px 5px; background: var(--ink-750);
+        }
+        .sb-btn {
+            display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px;
+            font-size: 13px; font-weight: 550; white-space: nowrap;
+        }
+        .sb-btn svg { width: 15px; height: 15px; }
+        .sb-btn-gold {
+            background: linear-gradient(135deg, var(--brass-hi), var(--brass));
+            border-color: transparent; color: #171104; font-weight: 650;
+            box-shadow: 0 6px 18px -8px rgba(212, 167, 44, .8);
+        }
+        .sb-btn-gold:hover { background: linear-gradient(135deg, #ffdd85, var(--brass-hi)); border-color: transparent; }
+        .sb-btn-ghost { background: transparent; }
+        .sb-spin { animation: sb-rot .8s linear infinite; }
+        @keyframes sb-rot { to { transform: rotate(360deg); } }
+
+        .sb-scroll { flex: 1; overflow: auto; padding: 24px 22px 60px; }
+        .sb-view { max-width: 1560px; margin: 0 auto; }
+        .sb-reveal { animation: sb-up .5s cubic-bezier(.2, .7, .3, 1) both; }
+        @keyframes sb-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+        /* ── 卡片与 KPI ───────────────────────────────────────── */
+        .sb-panel {
+            background: linear-gradient(165deg, rgba(27, 33, 44, .72), rgba(16, 20, 27, .72));
+            border: 1px solid var(--line-soft); border-radius: var(--r-lg);
+            box-shadow: var(--shadow-2); backdrop-filter: blur(10px);
+        }
+        .sb-panel-h { display: flex; align-items: center; gap: 10px; padding: 16px 20px; border-bottom: 1px solid var(--line-soft); }
+        .sb-panel-h h3 { margin: 0; font-size: 13.5px; font-weight: 650; letter-spacing: -.005em; }
+        .sb-panel-h .sb-hint { font-size: 11.5px; color: var(--txt-3); margin-left: auto; }
+        .sb-panel-b { padding: 20px; }
+
+        .sb-hero { display: grid; grid-template-columns: 300px 1fr; gap: 16px; margin-bottom: 16px; }
+        .sb-ring-card { padding: 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; position: relative; overflow: hidden; }
+        .sb-ring-card::before {
+            content: ""; position: absolute; inset: -40% -10% auto; height: 180px;
+            background: radial-gradient(60% 100% at 50% 0%, rgba(212, 167, 44, .22), transparent 70%);
+        }
+        .sb-ring { position: relative; width: 168px; height: 168px; }
+        .sb-ring svg { transform: rotate(-90deg); }
+        .sb-ring-c { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+        .sb-ring-c b { font-size: 38px; font-weight: 800; letter-spacing: -.035em; line-height: 1; }
+        .sb-ring-c b i { font-style: normal; font-size: 18px; color: var(--txt-3); margin-left: 2px; }
+        /* 必须是直接子选择器：数字本身也是一个 span，用后代选择器会把 38px 的
+           百分比改成 10.5px 的灰字并强制换行（实测截图里就是这么塌的）*/
+        .sb-ring-c > .sb-ring-lbl {
+            display: block; margin-top: 8px; font-size: 9px; letter-spacing: .07em;
+            text-transform: uppercase; color: var(--txt-3);
+        }
+        .sb-ring-legend { display: flex; gap: 16px; margin-top: 14px; font-size: 11.5px; color: var(--txt-2); position: relative; }
+        .sb-ring-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 3px; margin-right: 6px; }
+
+        .sb-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+        .sb-kpi { padding: 16px 17px; position: relative; overflow: hidden; }
+        .sb-kpi::after {
+            content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+            background: var(--kc, var(--brass)); opacity: .85;
+        }
+        .sb-kpi-l { font-size: 11px; color: var(--txt-3); letter-spacing: .05em; display: flex; align-items: center; gap: 6px; padding-right: 44px; }
+        .sb-kpi-v { font-size: 30px; font-weight: 750; letter-spacing: -.035em; margin: 7px 0 2px; line-height: 1.1; }
+        .sb-kpi-s { font-size: 11.5px; color: var(--txt-3); }
+        /* 迷你环放右上角。放右下角时它会压在副文案上（实测截图里「6 页刻意不收」
+           就被环盖掉了一截），右上角只与短标题同行，靠 padding-right 让位 */
+        .sb-kpi-spark { position: absolute; right: 14px; top: 13px; opacity: .55; }
+
+        .sb-grid-2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; margin-bottom: 16px; }
+        .sb-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+        /* 条形图 */
+        /* 条形图：类型可能二十多种，封顶后内部滚动，否则它会把右侧直方图卡
+           拉到同高、留出半卡空白（实测里就是这么失衡的）*/
+        .sb-bars { display: flex; flex-direction: column; gap: 13px; max-height: 300px; overflow: auto; padding-right: 4px; }
+        .sb-bar-row { display: grid; grid-template-columns: 104px 1fr 92px; align-items: center; gap: 12px; }
+        .sb-bar-name { font-size: 12.5px; color: var(--txt-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sb-bar-track { height: 9px; border-radius: 99px; background: var(--ink-800); overflow: hidden; display: flex; }
+        .sb-bar-fill { height: 100%; transition: width .7s cubic-bezier(.2, .8, .3, 1); }
+        .sb-bar-val { font-size: 11.5px; color: var(--txt-3); text-align: right; font-variant-numeric: tabular-nums; }
+
+        /* 直方图 */
+        .sb-hist { display: flex; align-items: flex-end; gap: 5px; height: 200px; }
+        .sb-hist-col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; height: 100%; }
+        .sb-hist-bar { width: 100%; border-radius: 4px 4px 2px 2px; min-height: 3px; transition: height .7s cubic-bezier(.2, .8, .3, 1); position: relative; }
+        .sb-hist-bar:hover::after {
+            content: attr(data-v); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+            background: var(--ink-650); border: 1px solid var(--line); border-radius: 5px;
+            padding: 2px 7px; font-size: 10.5px; white-space: nowrap; color: var(--txt);
+        }
+        .sb-hist-x { font-size: 9.5px; color: var(--txt-3); font-variant-numeric: tabular-nums; }
+
+        /* 问题列表 */
+        .sb-issues { display: flex; flex-direction: column; }
+        .sb-issue {
+            display: flex; align-items: center; gap: 12px; padding: 11px 20px;
+            border-bottom: 1px solid var(--line-soft); cursor: pointer; transition: background .14s;
+        }
+        .sb-issue:last-child { border-bottom: none; }
+        .sb-issue:hover { background: rgba(255, 255, 255, .028); }
+        .sb-issue-ic { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; flex: none; font-size: 12px; font-weight: 700; }
+        .sb-issue-t { flex: 1; min-width: 0; }
+        .sb-issue-t b { display: block; font-size: 12.5px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sb-issue-t span { font-size: 11px; color: var(--txt-3); }
+        .sb-issue-n { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+        /* ── 表格 ─────────────────────────────────────────────── */
+        .sb-toolbar { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin-bottom: 14px; }
+        .sb-chip {
+            padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 500;
+            background: var(--ink-800); border: 1px solid var(--line); color: var(--txt-2);
+        }
+        .sb-chip.on { background: rgba(212, 167, 44, .14); border-color: rgba(212, 167, 44, .4); color: var(--brass-hi); }
+        .sb-chip .n { opacity: .6; margin-left: 5px; font-variant-numeric: tabular-nums; }
+        .sb-select { padding: 7px 11px; font-size: 12.5px; background: var(--ink-800); }
+
+        .sb-table-wrap { overflow: auto; border-radius: var(--r-lg); border: 1px solid var(--line-soft); background: rgba(11, 14, 19, .55); }
+        table.sb-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.5px; }
+        table.sb-table th {
+            position: sticky; top: 0; z-index: 3; text-align: left; white-space: nowrap;
+            padding: 12px 14px; font-size: 10.5px; letter-spacing: .11em; text-transform: uppercase;
+            color: var(--txt-3); font-weight: 600; cursor: pointer; user-select: none;
+            background: linear-gradient(180deg, #161b24, #12161e);
+            border-bottom: 1px solid var(--line);
+        }
+        table.sb-table th:hover { color: var(--txt-2); }
+        table.sb-table th .sb-sort { opacity: .35; margin-left: 5px; }
+        table.sb-table th.sorted .sb-sort { opacity: 1; color: var(--brass); }
+        table.sb-table td { padding: 12px 14px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+        table.sb-table tbody tr { cursor: pointer; transition: background .12s; }
+        table.sb-table tbody tr:hover td { background: rgba(212, 167, 44, .045); }
+        table.sb-table tbody tr:last-child td { border-bottom: none; }
+        .sb-c-kw { font-weight: 600; color: var(--txt); min-width: 168px; max-width: 230px; }
+        .sb-c-desc { color: var(--txt-2); max-width: 320px; }
+        .sb-c-title { color: var(--txt-2); max-width: 300px; }
+        .sb-c-type { white-space: nowrap; }
+        /* URL 没有空格，break-all 会把它切成「/interactive-g uides/」这种碎片。
+           脚本已在每个 / 与 - 后插零宽空格，这里只靠正常断行规则就会断在分隔符上 */
+        .sb-c-url {
+            font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--blue-hi);
+            min-width: 180px; max-width: 230px; word-break: normal; overflow-wrap: break-word;
+        }
+        .sb-clamp2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .sb-len { font-size: 10px; color: var(--txt-3); margin-top: 4px; font-variant-numeric: tabular-nums; }
+        .sb-len-bar { height: 3px; border-radius: 99px; background: var(--ink-700); margin-top: 4px; overflow: hidden; max-width: 130px; }
+        .sb-len-bar i { display: block; height: 100%; border-radius: 99px; }
+
+        .sb-pill {
+            display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px;
+            font-size: 10.5px; font-weight: 600; border: 1px solid; white-space: nowrap; margin: 0 3px 3px 0;
+        }
+        .p-ok { color: var(--green); border-color: rgba(47, 211, 154, .32); background: rgba(47, 211, 154, .09); }
+        .p-bad { color: var(--red); border-color: rgba(242, 85, 90, .32); background: rgba(242, 85, 90, .09); }
+        .p-warn { color: var(--amber); border-color: rgba(245, 165, 36, .32); background: rgba(245, 165, 36, .09); }
+        .p-clash { color: var(--violet); border-color: rgba(169, 112, 255, .32); background: rgba(169, 112, 255, .09); }
+        .p-mute { color: var(--txt-3); border-color: var(--line); background: var(--ink-800); }
+        .p-info { color: var(--blue-hi); border-color: rgba(76, 141, 255, .32); background: rgba(76, 141, 255, .09); }
+
+        .sb-empty { padding: 64px 20px; text-align: center; color: var(--txt-3); }
+        .sb-empty b { display: block; color: var(--txt-2); font-size: 14px; margin-bottom: 6px; }
+        .sb-skel { height: 13px; border-radius: 5px; background: linear-gradient(90deg, var(--ink-750), var(--ink-650), var(--ink-750)); background-size: 200% 100%; animation: sb-sh 1.3s ease-in-out infinite; }
+        @keyframes sb-sh { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+        /* ── 关键词池 ─────────────────────────────────────────── */
+        .sb-pool { display: grid; grid-template-columns: 1fr 400px; gap: 16px; }
+        .sb-pool textarea {
+            width: 100%; min-height: 340px; resize: vertical; background: var(--ink-850);
+            font-family: "JetBrains Mono", monospace; font-size: 12.5px; line-height: 1.85; padding: 16px;
+        }
+        .sb-pool-list { max-height: 420px; overflow: auto; }
+        .sb-pool-item { display: flex; align-items: center; gap: 10px; padding: 9px 16px; border-bottom: 1px solid var(--line-soft); }
+        .sb-pool-item:hover { background: rgba(255, 255, 255, .025); }
+        .sb-pool-item .k { flex: 1; min-width: 0; font-size: 12.5px; }
+        .sb-pool-item .k span { display: block; font-size: 10.5px; color: var(--txt-3); }
+        .sb-pool-item button { padding: 4px 8px; font-size: 11px; }
+        .sb-progress-line { height: 6px; border-radius: 99px; background: var(--ink-800); overflow: hidden; display: flex; margin: 14px 0 8px; }
+        .sb-progress-line i { height: 100%; transition: width .8s cubic-bezier(.2, .8, .3, 1); }
+
+        /* ── 抽屉 ─────────────────────────────────────────────── */
+        .sb-scrim { position: fixed; inset: 0; z-index: 40; background: rgba(4, 6, 9, .68); backdrop-filter: blur(3px); animation: sb-fade .2s both; }
+        @keyframes sb-fade { from { opacity: 0; } to { opacity: 1; } }
+        .sb-drawer {
+            position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 100%); z-index: 41;
+            background: linear-gradient(180deg, #12161e, #0a0d12);
+            border-left: 1px solid var(--line); box-shadow: var(--shadow-3);
+            display: flex; flex-direction: column; animation: sb-slide .28s cubic-bezier(.2, .8, .3, 1) both;
+        }
+        @keyframes sb-slide { from { transform: translateX(28px); opacity: 0; } to { transform: none; opacity: 1; } }
+        .sb-drawer-h { display: flex; align-items: flex-start; gap: 12px; padding: 20px 22px; border-bottom: 1px solid var(--line-soft); }
+        .sb-drawer-h h3 { margin: 0 0 5px; font-size: 16px; font-weight: 650; letter-spacing: -.015em; word-break: break-word; }
+        .sb-drawer-h .u { font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--blue-hi); word-break: break-all; }
+        .sb-drawer-b { flex: 1; overflow: auto; padding: 20px 22px 40px; }
+        .sb-drawer-f { padding: 14px 22px; border-top: 1px solid var(--line-soft); display: flex; gap: 9px; }
+        .sb-x { margin-left: auto; padding: 6px 9px; background: transparent; border-color: transparent; color: var(--txt-3); font-size: 17px; line-height: 1; }
+        .sb-sec-t { font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--txt-3); margin: 22px 0 10px; }
+        .sb-sec-t:first-child { margin-top: 0; }
+
+        /* Google SERP 预览 */
+        .sb-serp { background: #fff; border-radius: 12px; padding: 18px 20px; color: #202124; box-shadow: var(--shadow-2); }
+        .sb-serp-top { display: flex; align-items: center; gap: 9px; margin-bottom: 9px; }
+        .sb-serp-fav { width: 26px; height: 26px; border-radius: 99px; background: #f1f3f4; display: grid; place-items: center; font-size: 10px; font-weight: 800; color: #5f6368; }
+        .sb-serp-site b { display: block; font-size: 12.5px; color: #202124; font-weight: 400; line-height: 1.3; }
+        .sb-serp-site span { display: block; font-size: 11.5px; color: #5f6368; line-height: 1.3; }
+        .sb-serp-title { color: #1a0dab; font-size: 19px; line-height: 1.3; margin: 0 0 4px; font-weight: 400; word-break: break-word; }
+        .sb-serp-desc { color: #4d5156; font-size: 13px; line-height: 1.58; margin: 0; word-break: break-word; }
+        .sb-serp-cut { color: #5f6368; }
+
+        .sb-meter { margin-bottom: 14px; }
+        .sb-meter-h { display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 6px; }
+        .sb-meter-h span { color: var(--txt-3); }
+        .sb-meter-track { height: 6px; border-radius: 99px; background: var(--ink-800); position: relative; overflow: hidden; }
+        .sb-meter-track i { display: block; height: 100%; border-radius: 99px; transition: width .5s; }
+        .sb-meter-track u { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--txt-3); opacity: .55; }
+        .sb-kw-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+        .sb-kw-chip { padding: 4px 10px; border-radius: 99px; font-size: 11.5px; background: var(--ink-750); border: 1px solid var(--line); color: var(--txt-2); }
+        .sb-kw-chip.first { background: rgba(212, 167, 44, .14); border-color: rgba(212, 167, 44, .38); color: var(--brass-hi); font-weight: 600; }
+        .sb-edit-row { display: flex; gap: 8px; }
+        .sb-edit-row input { flex: 1; }
+
+        /* ── Toast ────────────────────────────────────────────── */
+        .sb-toasts { position: fixed; right: 20px; bottom: 20px; z-index: 60; display: flex; flex-direction: column; gap: 9px; }
+        .sb-toast {
+            display: flex; align-items: center; gap: 10px; padding: 12px 16px; min-width: 250px;
+            border-radius: var(--r-md); border: 1px solid var(--line);
+            background: linear-gradient(160deg, #1b212c, #10141b); box-shadow: var(--shadow-3);
+            font-size: 12.5px; animation: sb-toast .3s cubic-bezier(.2, .8, .3, 1) both;
+        }
+        @keyframes sb-toast { from { opacity: 0; transform: translateY(12px) scale(.97); } to { opacity: 1; transform: none; } }
+        .sb-toast i { width: 7px; height: 7px; border-radius: 99px; flex: none; }
+
+        .sb-notice {
+            display: flex; gap: 10px; padding: 12px 16px; border-radius: var(--r-md); margin-bottom: 12px;
+            background: rgba(245, 165, 36, .08); border: 1px solid rgba(245, 165, 36, .26);
+            color: #f3cd8e; font-size: 12.5px;
+        }
+        .sb-notice-ic {
+            width: 18px; height: 18px; flex: none; border-radius: 99px; display: grid; place-items: center;
+            background: rgba(245, 165, 36, .22); color: var(--amber); font-size: 11px; font-weight: 800;
+        }
+        .sb-notice-t { flex: 1; }
+        .sb-notice-x {
+            padding: 0 4px; background: transparent; border: none; color: rgba(243, 205, 142, .6);
+            font-size: 12px; line-height: 1;
+        }
+        .sb-notice-x:hover { background: transparent; color: var(--amber); }
+
+        /* ── 补充组件（节点全由脚本生成，所以样式必须在全局块里）───── */
+        .sb-toast-msg { flex: 1; }
+        .sb-toast-act {
+            padding: 4px 10px; font-size: 11.5px; font-weight: 650; color: var(--brass-hi);
+            background: rgba(212, 167, 44, .13); border-color: rgba(212, 167, 44, .34);
+        }
+        .sb-toast-act:hover { background: rgba(212, 167, 44, .22); border-color: var(--brass-dim); }
+
+        .sb-bar-outer { height: 100%; display: flex; border-radius: 99px; overflow: hidden; }
+        .sb-bar-row:hover .sb-bar-name { color: var(--txt); }
+        .sb-hist-legend {
+            display: flex; gap: 15px; margin-top: 14px; font-size: 11px; color: var(--txt-3);
+        }
+        .sb-hist-stats {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px;
+            padding-top: 15px; border-top: 1px solid var(--line-soft);
+        }
+        .sb-hist-stat span { display: block; font-size: 10.5px; color: var(--txt-3); letter-spacing: .04em; }
+        .sb-hist-stat b { display: block; font-size: 16px; font-weight: 700; letter-spacing: -.02em; margin-top: 3px; }
+        .sb-hist-legend i, .sb-pool-lg i {
+            display: inline-block; width: 8px; height: 8px; border-radius: 3px; margin-right: 6px;
+        }
+        .sb-issue-go { color: var(--txt-3); font-size: 18px; line-height: 1; }
+        .sb-issue:hover .sb-issue-go { color: var(--brass); }
+
+        .sb-clash-list { display: flex; flex-direction: column; gap: 14px; max-height: 320px; overflow: auto; }
+        .sb-clash-item { border-left: 2px solid rgba(169, 112, 255, .4); padding-left: 12px; }
+        .sb-clash-head { display: flex; align-items: center; gap: 9px; margin-bottom: 7px; }
+        .sb-clash-head b { font-size: 12.5px; font-weight: 600; }
+        .sb-clash-urls { display: flex; flex-wrap: wrap; gap: 6px; }
+        .sb-clash-url {
+            padding: 3px 9px; font-size: 10.5px; border-radius: 99px; color: var(--blue-hi);
+            background: rgba(76, 141, 255, .08); border-color: rgba(76, 141, 255, .24);
+            max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .sb-clash-url:hover { background: rgba(76, 141, 255, .18); border-color: var(--blue); }
+        .sb-clash-more { margin-top: 12px; font-size: 11.5px; color: var(--txt-3); }
+
+        /* 表格：勾选列、状态列、选中行 */
+        .sb-th-check, .sb-td-check { width: 40px; padding-left: 16px !important; padding-right: 0 !important; }
+        table.sb-table input[type="checkbox"] {
+            appearance: none; -webkit-appearance: none; margin: 0; padding: 0;
+            width: 15px; height: 15px; border-radius: 4px; border: 1.5px solid var(--line);
+            background: var(--ink-800); cursor: pointer; display: grid; place-content: center;
+        }
+        table.sb-table input[type="checkbox"]:hover { border-color: var(--brass-dim); }
+        table.sb-table input[type="checkbox"]:checked {
+            background: linear-gradient(140deg, var(--brass-hi), var(--brass)); border-color: var(--brass);
+        }
+        table.sb-table input[type="checkbox"]:checked::after {
+            content: "✓"; color: #171104; font-size: 11px; font-weight: 800; line-height: 1;
+        }
+        table.sb-table input[type="checkbox"]:indeterminate { border-color: var(--brass-dim); }
+        table.sb-table input[type="checkbox"]:indeterminate::after {
+            content: ""; width: 7px; height: 2px; border-radius: 2px; background: var(--brass);
+        }
+        table.sb-table tbody tr.picked td { background: rgba(212, 167, 44, .075); }
+        .sb-missing { color: var(--amber); font-size: 12px; }
+        .sb-c-state { min-width: 190px; }
+        .sb-state-line { display: flex; align-items: flex-start; gap: 9px; }
+        .sb-state-pills { display: flex; flex-wrap: wrap; max-width: 165px; }
+        .sb-score {
+            width: 30px; height: 30px; border-radius: 99px; flex: none; display: grid; place-items: center;
+            position: relative;
+        }
+        .sb-score::before {
+            content: ""; position: absolute; inset: 3px; border-radius: 99px; background: var(--ink-850);
+        }
+        .sb-score b { position: relative; font-size: 10.5px; font-weight: 750; font-variant-numeric: tabular-nums; }
+        .sb-skel-row td { padding: 15px 14px; }
+
+        /* 工具条：分隔、计数、保存的视图 */
+        .sb-tb-sep { width: 1px; height: 20px; background: var(--line); margin: 0 3px; }
+        .sb-tb-count { margin-left: auto; font-size: 11.5px; color: var(--txt-3); font-variant-numeric: tabular-nums; }
+        .sb-chip.sb-saved, .sb-chip.sb-view-form { display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px 3px 4px; }
+        .sb-saved-name {
+            padding: 3px 6px; background: transparent; border: none; color: var(--brass-hi); font-size: 11.5px;
+        }
+        .sb-saved-name:hover { background: rgba(212, 167, 44, .12); }
+        .sb-saved-x { padding: 2px 5px; background: transparent; border: none; color: var(--txt-3); font-size: 10px; }
+        .sb-saved-x:hover { background: transparent; color: var(--red); }
+        .sb-add-view { color: var(--txt-3); border-style: dashed; }
+        .sb-view-form input { padding: 4px 8px; font-size: 11.5px; width: 168px; background: var(--ink-850); }
+        .sb-view-ok { padding: 4px 9px; font-size: 11.5px; color: var(--brass-hi); }
+
+        /* 批量操作条 */
+        .sb-bulk {
+            position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 55;
+            display: flex; align-items: center; gap: 9px; padding: 11px 16px;
+            border-radius: 99px; border: 1px solid rgba(212, 167, 44, .3);
+            background: linear-gradient(160deg, rgba(34, 42, 55, .97), rgba(11, 14, 19, .97));
+            box-shadow: var(--shadow-3); backdrop-filter: blur(14px);
+            animation: sb-toast .26s cubic-bezier(.2, .8, .3, 1) both;
+        }
+        .sb-bulk b { font-size: 12.5px; color: var(--brass-hi); margin-right: 4px; white-space: nowrap; }
+        .sb-bulk .sb-btn { padding: 6px 12px; font-size: 12px; border-radius: 99px; }
+
+        /* 抽屉内的小块 */
+        .sb-drawer-ht { min-width: 0; flex: 1; }
+        .sb-drawer-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+        .sb-serp-note { margin-top: 9px; font-size: 11.5px; color: var(--txt-3); }
+        .sb-src-note { margin-top: 10px; font-size: 11.5px; color: var(--txt-3); line-height: 1.7; }
+        .sb-ok-note {
+            padding: 12px 14px; border-radius: var(--r-md); font-size: 12.5px; line-height: 1.7;
+            background: rgba(47, 211, 154, .08); border: 1px solid rgba(47, 211, 154, .26); color: #9ce9cd;
+        }
+        .sb-raw { border: 1px solid var(--line-soft); border-radius: var(--r-md); overflow: hidden; }
+        .sb-raw-l {
+            padding: 7px 12px; font-size: 9.5px; letter-spacing: .16em; color: var(--txt-3);
+            background: var(--ink-800); border-bottom: 1px solid var(--line-soft);
+        }
+        .sb-raw-v { padding: 11px 12px; font-size: 12px; line-height: 1.7; color: var(--txt-2); word-break: break-word; }
+        .sb-raw-v + .sb-raw-l { border-top: 1px solid var(--line-soft); }
+        .sb-diag { display: flex; flex-direction: column; gap: 11px; }
+        .sb-diag-item { display: flex; gap: 10px; }
+        .sb-diag-item i { width: 7px; height: 7px; border-radius: 99px; flex: none; margin-top: 7px; }
+        .sb-diag-item b { display: block; font-size: 12.5px; font-weight: 600; }
+        .sb-diag-item span { font-size: 11.5px; color: var(--txt-3); line-height: 1.65; }
+        a.sb-btn-link { text-decoration: none; }
+        a.sb-btn-link:hover { color: #171104; }
+
+        /* 关键词池条目 */
+        .sb-pool-lg { display: inline-flex; align-items: center; }
+        .sb-pool-item { cursor: grab; }
+        .sb-pool-item.dragging { opacity: .4; }
+        .sb-pool-item.drop-at { box-shadow: inset 0 2px 0 var(--brass); }
+        .sb-pool-item .k b { font-weight: 550; }
+        .sb-grip { color: var(--txt-3); font-size: 12px; cursor: grab; flex: none; letter-spacing: -1px; }
+        .sb-pool-item:hover .sb-grip { color: var(--brass); }
+        .sb-pool-owner { cursor: pointer; }
+        .sb-pool-del {
+            padding: 3px 7px; font-size: 10px; background: transparent; border-color: transparent; color: var(--txt-3);
+        }
+        .sb-pool-del:hover { background: rgba(242, 85, 90, .12); border-color: rgba(242, 85, 90, .3); color: var(--red); }
+        .sb-dirty { box-shadow: 0 0 0 3px rgba(212, 167, 44, .16); }
+
+        @media (max-width: 1240px) {
+            .sb-hero { grid-template-columns: 1fr; }
+            .sb-kpis { grid-template-columns: repeat(2, 1fr); }
+            .sb-grid-2, .sb-grid-3, .sb-pool { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 900px) {
+            :root { --rail-w: 62px; }
+            .sb-rail { padding: 14px 8px; align-items: center; }
+            .sb-rail .sb-mark-txt, .sb-nav-label, .sb-nav-item span.lbl, .sb-nav-n, .sb-rail-meta { display: none; }
+            .sb-nav-item { justify-content: center; padding: 11px; }
+            .sb-login { grid-template-columns: 1fr; }
+            .sb-login-art { display: none; }
+            .sb-scroll { padding: 16px 12px 50px; }
+            .sb-top { padding: 0 12px; gap: 8px; }
+            .sb-top h2 { display: none; }
+            .sb-search { flex: 1; }
+            .sb-search kbd { display: none; }
+            /* 390 宽时顶栏只有 328px：状态文字换行成窄列 + 两个带字按钮占 182px，
+               把搜索框挤到 46px，减去左右 padding 后可输入区为 0——搜索彻底不可用。
+               窄屏下状态只留彩色圆点（完整文字在 title 里），按钮只留图标 */
+            .sb-top .sb-status #status-t { display: none; }
+            .sb-top .sb-btn .lbl { display: none; }
+            .sb-top .sb-btn { padding: 8px 10px; }
+            .sb-bulk { left: 12px; right: 12px; bottom: 12px; transform: none; flex-wrap: wrap; border-radius: var(--r-lg); }
+            .sb-drawer { width: 100%; }
+            .sb-tb-count { margin-left: 0; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+        }
     </style>
 </head>
 <body>
-    <header class="sb-head">
-        <h1>SEO 关键词看板</h1>
-        <span class="sb-sub" id="status">未登录</span>
-        <span class="sb-spacer"></span>
-        <button id="btn-sync" hidden>同步</button>
-        <button id="btn-csv" hidden>导出 CSV</button>
-        <button id="btn-logout" class="sb-danger" hidden>登出</button>
-    </header>
+    <div class="sb-bg"></div>
+    <div class="sb-grain"></div>
 
-    <main>
-        <section id="gate" class="sb-card" hidden>
-            <h2>内部登录</h2>
-            <p>
-                这份清单里包含你还没做的关键词规划，所以放在密码后面。
-                密码是 Cloudflare Worker secret，不在仓库里。
-            </p>
-            <input id="pw" type="password" placeholder="密码" autocomplete="current-password" />
-            <button id="btn-login" class="sb-primary">进入</button>
-            <div class="sb-err" id="gate-err"></div>
-        </section>
-
-        <section id="board" hidden>
-            <div class="sb-summary" id="summary"></div>
-            <div id="warnbox"></div>
-            <div class="sb-bar">
-                <input type="search" id="q" placeholder="搜索关键词 / 标题 / URL" />
-                <select id="f-type"><option value="">全部类型</option></select>
-                <select id="f-issue">
-                    <option value="">全部状态</option>
-                    <option value="nokw">缺核心关键词</option>
-                    <option value="notitle">缺 seo_title</option>
-                    <option value="nodesc">缺描述</option>
-                    <option value="longt">标题过长</option>
-                    <option value="longd">描述过长</option>
-                    <option value="clash">抢同一个词</option>
-                    <option value="noindex">未进索引</option>
-                </select>
-                <span class="sb-note" id="count"></span>
+    <!-- 登录 -->
+    <div class="sb-login" id="login" hidden>
+        <div class="sb-login-art">
+            <div class="sb-mark">
+                <div class="sb-mark-glyph">MY</div>
+                <div class="sb-mark-txt"><b>MEIYU</b><span>Aluminium Systems</span></div>
             </div>
-            <div style="overflow:auto">
-                <table class="sb-grid">
-                    <thead>
-                        <tr>
-                            <th>状态</th>
-                            <th>核心关键词</th>
-                            <th>关键词描述</th>
-                            <th>seo_title</th>
-                            <th>页面类型</th>
-                            <th>真实网址</th>
-                        </tr>
-                    </thead>
-                    <tbody id="rows"></tbody>
-                </table>
+            <div class="sb-login-copy">
+                <h1>Search<br /><em>Intelligence</em></h1>
+                <p>
+                    全站关键词覆盖、SERP 呈现与缺口诊断的单一视图。
+                    数据直连内容库与线上交付页面，不做第二份副本。
+                </p>
             </div>
-        </section>
+            <div class="sb-login-stats">
+                <div><b class="num" id="lg-a">—</b><span>Indexed URLs</span></div>
+                <div><b class="num" id="lg-b">5</b><span>Content Tables</span></div>
+                <div><b class="num" id="lg-c">8h</b><span>Session TTL</span></div>
+            </div>
+        </div>
+        <div class="sb-login-form">
+            <div class="sb-login-card">
+                <span class="sb-eyebrow"><i class="sb-dot"></i>Secure Console</span>
+                <h2>欢迎回来</h2>
+                <p>此控制台包含未公开的关键词规划，请使用项目密码进入。</p>
+                <div class="sb-field">
+                    <input id="pw" type="password" placeholder="项目密码" autocomplete="current-password" />
+                </div>
+                <button class="sb-btn-primary" id="btn-login">进入控制台</button>
+                <div class="sb-err" id="login-err" hidden></div>
+                <div class="sb-login-foot">
+                    会话有效期 8 小时 · 连续 5 次失败锁定 15 分钟<br />
+                    凭证由 Cloudflare Worker Secret 保管，不写入代码仓库
+                </div>
+            </div>
+        </div>
+    </div>
 
-        <section id="poolwrap" class="sb-card" hidden>
-            <div class="sb-pool">
-                <div>
-                    <h3>待做关键词池</h3>
-                    <p class="sb-note" style="margin:0 0 8px">
-                        一行一个词。想加备注就写成 <code class="sb-mono">关键词 | 备注</code>。
-                        保存后全站只有登录态能读到，我后面可以直接从这里取词反推页面内容。
-                    </p>
-                    <textarea id="pool-in" rows="10" placeholder="aluminum louvers for facade&#10;perforated ceiling panel price | 先出欧美两版"></textarea>
-                    <div class="sb-bar" style="margin-top:10px">
-                        <button id="btn-pool-save" class="sb-primary">保存池子</button>
-                        <button id="btn-pool-export">导出 JSON</button>
-                        <button id="btn-pool-import">导入 JSON</button>
-                        <button id="btn-pool-copy">复制全部词</button>
-                        <span class="sb-note" id="pool-msg"></span>
+    <!-- 应用 -->
+    <div class="sb-app" id="app" hidden>
+        <aside class="sb-rail">
+            <div class="sb-mark">
+                <div class="sb-mark-glyph">MY</div>
+                <div class="sb-mark-txt"><b>MEIYU</b><span>Search Intel</span></div>
+            </div>
+            <div class="sb-nav-label">Workspace</div>
+            <button class="sb-nav-item on" data-view="overview">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+                <span class="lbl">总览</span>
+            </button>
+            <button class="sb-nav-item" data-view="pages">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+                <span class="lbl">页面清单</span><span class="sb-nav-n" id="nav-n-pages">0</span>
+            </button>
+            <button class="sb-nav-item" data-view="pool">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18M3 12h18"/></svg>
+                <span class="lbl">关键词池</span><span class="sb-nav-n" id="nav-n-pool">0</span>
+            </button>
+            <div class="sb-nav-label">Diagnostics</div>
+            <button class="sb-nav-item" data-view="issues">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 9v4M12 17h.01M10.3 3.9 2.4 17.5A1.9 1.9 0 0 0 4 20.4h16a1.9 1.9 0 0 0 1.6-2.9L13.7 3.9a1.9 1.9 0 0 0-3.4 0Z"/></svg>
+                <span class="lbl">问题诊断</span><span class="sb-nav-n" id="nav-n-issues">0</span>
+            </button>
+            <div class="sb-rail-foot">
+                <div class="sb-rail-meta">
+                    <div id="rail-sync">尚未同步</div>
+                    <div style="margin-top:4px;color:var(--txt-3)">v1.0 · Internal</div>
+                </div>
+                <button class="sb-nav-item" id="btn-logout">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+                    <span class="lbl">退出登录</span>
+                </button>
+            </div>
+        </aside>
+
+        <div class="sb-main">
+            <header class="sb-top">
+                <h2 id="view-title">总览</h2>
+                <span class="sb-status" id="status"><i class="sb-dot"></i><span id="status-t">就绪</span></span>
+                <div class="sb-search">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                    <input type="search" id="q" placeholder="搜索关键词、标题或 URL" />
+                    <kbd>/</kbd>
+                </div>
+                <button class="sb-btn sb-btn-ghost" id="btn-csv" title="导出当前视图为 CSV">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                    <span class="lbl">导出</span>
+                </button>
+                <button class="sb-btn sb-btn-gold" id="btn-sync" title="从内容库与线上交付页面重新拉取">
+                    <svg id="sync-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6"/></svg>
+                    <span class="lbl">同步数据</span>
+                </button>
+            </header>
+
+            <div class="sb-scroll" id="scroll">
+                <div id="notices"></div>
+
+                <section class="sb-view" id="view-overview">
+                    <div class="sb-hero">
+                        <div class="sb-panel sb-ring-card">
+                            <div class="sb-ring">
+                                <svg width="168" height="168" viewBox="0 0 168 168">
+                                    <circle cx="84" cy="84" r="72" fill="none" stroke="#1b212c" stroke-width="13"/>
+                                    <circle id="ring-bg" cx="84" cy="84" r="72" fill="none" stroke="#243044" stroke-width="13" stroke-linecap="round" stroke-dasharray="452.4" stroke-dashoffset="452.4"/>
+                                    <circle id="ring-fg" cx="84" cy="84" r="72" fill="none" stroke="url(#gr)" stroke-width="13" stroke-linecap="round" stroke-dasharray="452.4" stroke-dashoffset="452.4" style="transition:stroke-dashoffset 1.1s cubic-bezier(.2,.8,.3,1)"/>
+                                    <defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f0cd6a"/><stop offset="55%" stop-color="#d4a72c"/><stop offset="100%" stop-color="#2fd39a"/></linearGradient></defs>
+                                </svg>
+                                <div class="sb-ring-c"><b class="num" id="ring-v"><span id="ring-num">0</span><i>%</i></b><span class="sb-ring-lbl">Keyword Coverage</span></div>
+                            </div>
+                            <div class="sb-ring-legend">
+                                <span><i style="background:linear-gradient(90deg,#f0cd6a,#2fd39a)"></i>已覆盖 <b class="num" id="lg-done">0</b></span>
+                                <span><i style="background:#243044"></i>待做 <b class="num" id="lg-todo">0</b></span>
+                            </div>
+                        </div>
+                        <div class="sb-kpis" id="kpis"></div>
                     </div>
-                    <input type="file" id="pool-file" accept="application/json" hidden />
-                </div>
-                <div>
-                    <h3>当前池子（<span id="pool-n">0</span>）</h3>
-                    <div id="pool-list"></div>
-                </div>
+
+                    <div class="sb-grid-2">
+                        <div class="sb-panel">
+                            <div class="sb-panel-h"><h3>各页面类型的关键词覆盖</h3><span class="sb-hint">已填主攻词 / 该类型总数</span></div>
+                            <div class="sb-panel-b"><div class="sb-bars" id="chart-types"></div></div>
+                        </div>
+                        <div class="sb-panel">
+                            <div class="sb-panel-h"><h3>标题长度分布</h3><span class="sb-hint">Google 约在 60 字符截断</span></div>
+                            <div class="sb-panel-b">
+                                <div class="sb-hist" id="chart-len"></div>
+                                <div class="sb-hist-legend" id="len-legend"></div>
+                                <div class="sb-hist-stats" id="len-stats"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sb-grid-2">
+                        <div class="sb-panel">
+                            <div class="sb-panel-h"><h3>待处理问题</h3><span class="sb-hint">点击进入对应清单</span></div>
+                            <div class="sb-issues" id="issue-list"></div>
+                        </div>
+                        <div class="sb-panel">
+                            <div class="sb-panel-h"><h3>关键词冲突</h3><span class="sb-hint">多个页面争同一个主攻词</span></div>
+                            <div class="sb-panel-b" id="clash-box"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="sb-view" id="view-pages" hidden>
+                    <div class="sb-toolbar" id="filters"></div>
+                    <div class="sb-table-wrap">
+                        <table class="sb-table">
+                            <thead><tr id="thead"></tr></thead>
+                            <tbody id="tbody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="sb-view" id="view-issues" hidden>
+                    <div class="sb-toolbar" id="filters2"></div>
+                    <div class="sb-table-wrap">
+                        <table class="sb-table">
+                            <thead><tr id="thead2"></tr></thead>
+                            <tbody id="tbody2"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="sb-view" id="view-pool" hidden>
+                    <div class="sb-panel" style="margin-bottom:16px">
+                        <div class="sb-panel-h"><h3>覆盖进度</h3><span class="sb-hint" id="pool-hint">—</span></div>
+                        <div class="sb-panel-b">
+                            <div class="sb-progress-line" id="pool-progress"></div>
+                            <div style="display:flex;gap:22px;font-size:12px;color:var(--txt-2)" id="pool-legend"></div>
+                        </div>
+                    </div>
+                    <div class="sb-pool">
+                        <div class="sb-panel">
+                            <div class="sb-panel-h"><h3>待做关键词</h3><span class="sb-hint">一行一个 · 备注用 | 分隔</span></div>
+                            <div class="sb-panel-b">
+                                <textarea id="pool-in" spellcheck="false" placeholder="aluminum louvers for facade&#10;perforated ceiling panel price | 先出欧美两版&#10;aluminum skirting board supplier"></textarea>
+                                <div class="sb-toolbar" style="margin:14px 0 0">
+                                    <button class="sb-btn sb-btn-gold" id="btn-pool-save">保存</button>
+                                    <button class="sb-btn" id="btn-pool-export">导出 JSON</button>
+                                    <button class="sb-btn" id="btn-pool-import">导入 JSON</button>
+                                    <button class="sb-btn" id="btn-pool-copy">复制全部词</button>
+                                    <input type="file" id="pool-file" accept="application/json" hidden />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sb-panel">
+                            <div class="sb-panel-h"><h3>池内词条</h3><span class="sb-hint"><b class="num" id="pool-n">0</b> 条</span></div>
+                            <div class="sb-pool-list" id="pool-list"></div>
+                        </div>
+                    </div>
+                </section>
             </div>
-        </section>
-    </main>
+        </div>
+    </div>
+
+    <div id="drawer-root"></div>
+    <div class="sb-toasts" id="toasts"></div>
 
     <script>
-        // ── 常量与工具 ─────────────────────────────────────────────────
-        // 这里不出现任何 Supabase 地址与 key：库读取全走 /api/seo/db 鉴权代理，
-        // 因为那把 publishable key 对四张表有写权限，不能进客户端 bundle。
-        const ORIGIN = location.origin;
-
-        // 后缀本应从 BaseLayout 源码读（seo-audit.py 就是这么做的），浏览器读不到源码，
-        // 所以这里给常量 + 同步时拿真实页面反查校验，不一致就亮警告而不是静默算错。
-        let TITLE_SUFFIX = " | MEIYU";
-        let suffixVerified = false;
-        const BRAND = /\bmeiyu\b|镁域/i;
-
-        const TABLES = {
-            products:   { prefix: "/products/",    label: "产品页",   titleCol: "title" },
-            posts:      { prefix: "/blog/",        label: "博客文章", "titleCol": "title" },
-            pages:      { prefix: "/",             label: "CMS 单页", "titleCol": "title" },
-            videos:     { prefix: "/videos/",      label: "视频页",   titleCol: "title" },
-            categories: { prefix: "/categories/",  label: "分类页",   titleCol: "name"  },
-        };
-
-        const TITLE_MAX = 60, DESC_MAX = 160, TITLE_MIN = 25, DESC_MIN = 70;
-
-        const $ = (s) => document.querySelector(s);
-        const el = (t, cls, txt) => {
-            const n = document.createElement(t);
-            if (cls) n.className = cls;
-            if (txt !== undefined) n.textContent = txt;
-            return n;
-        };
-        const norm = (s) =>
-            (s || "").toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff ]/g, " ").replace(/\s+/g, " ").trim();
-        const pathOf = (u) => {
-            try { return new URL(u, ORIGIN).pathname.replace(/\/+$/, "") + "/"; }
-            catch { return u; }
-        };
-
-        // 只读请求的退避重试：代理背后可达的域偶发抽风，一次失败不该整表作废
-        async function getJSON(url, tries = 3) {
-            let last;
-            for (let i = 0; i < tries; i++) {
-                try {
-                    const r = await fetch(url, { credentials: "same-origin" });
-                    if (!r.ok) throw new Error("HTTP " + r.status);
-                    return await r.json();
-                } catch (e) { last = e; await new Promise(s => setTimeout(s, 400 * (i + 1))); }
-            }
-            throw last;
-        }
-
-        // ── 状态 ───────────────────────────────────────────────────────
-        let ROWS = [];
-        let TARGETS = [];
-        let OVERRIDES = {};
-        let NOTICES = [];
-
-        // ── 会话 ───────────────────────────────────────────────────────
-        async function whoami() {
-            const r = await fetch("/api/seo/session", { credentials: "same-origin" });
-            return (await r.json()).authed === true;
-        }
-
-        function setMode(authed) {
-            $("#gate").hidden = authed;
-            $("#board").hidden = !authed;
-            $("#poolwrap").hidden = !authed;
-            $("#btn-sync").hidden = !authed;
-            $("#btn-csv").hidden = !authed;
-            $("#btn-logout").hidden = !authed;
-            $("#status").textContent = authed ? "已登录" : "未登录";
-        }
-
-        async function login() {
-            $("#gate-err").textContent = "";
-            const r = await fetch("/api/seo/session", {
-                method: "POST",
-                credentials: "same-origin",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ password: $("#pw").value }),
-            });
-            const j = await r.json().catch(() => ({}));
-            if (!r.ok) { $("#gate-err").textContent = j.error || ("登录失败 HTTP " + r.status); return; }
-            $("#pw").value = "";
-            setMode(true);
-            await boot();
-        }
-
-        // ── 取数 ───────────────────────────────────────────────────────
-        async function loadTargets() {
-            for (const key of ["targets", "overrides"]) {
-                const r = await fetch("/api/seo/store?key=" + key, { credentials: "same-origin" });
-                if (!r.ok) continue;
-                const j = await r.json();
-                if (key === "targets") TARGETS = Array.isArray(j.value) ? j.value : [];
-                else OVERRIDES = j.value && typeof j.value === "object" ? j.value : {};
-            }
-            renderPool();
-        }
-
-        async function fetchDbRows() {
-            const out = [];
-            for (const [table, cfg] of Object.entries(TABLES)) {
-                $("#status").textContent = `同步中… 读库 ${table}`;
-                const j = await getJSON("/api/seo/db?table=" + table);
-                if (j.error) throw new Error(table + " 读取失败：" + j.error);
-                if (j.truncated) {
-                    NOTICES.push(`${table} 表行数达到代理上限，该表清单可能不完整`);
-                }
-                for (const r of j.rows) {
-                    const lang = r.lang || "en";
-                    const url = (lang !== "en" ? "/" + lang + cfg.prefix : cfg.prefix) + (r.slug || "") + "/";
-                    const kws = (r.keywords || []).filter(k => k && k.trim());
-                    out.push({
-                        url,
-                        type: cfg.label,
-                        lang,
-                        status: r.status || "published",
-                        kw: kws[0] || "",
-                        allKw: kws,
-                        desc: (r.seo_description || r.description || "").trim(),
-                        rawTitle: (r.seo_title || "").trim() || (r[cfg.titleCol] || ""),
-                        titleSource: "DB",
-                    });
-                }
-            }
-            return out;
-        }
-
-        async function fetchSitemap() {
-            const r = await fetch("/sitemap.xml?fresh=1", { headers: { "Cache-Control": "no-cache" } });
-            const t = await r.text();
-            const set = new Set();
-            for (const m of t.matchAll(/<loc>([^<]+)<\/loc>/g)) {
-                const p = pathOf(m[1]);
-                if (!p.startsWith("/zh") && !p.startsWith("/de")) set.add(p);
-            }
-            return set;
-        }
-
-        // 抓渲染后的 HTML：静态页的 SEO 只在源码里，而源码编译完就是这串交付字节，
-        // 读它等于读 Google 看到的，不需要再维护第二份清单。
-        async function fetchHtmlMeta(url) {
-            const r = await fetch(url, { headers: { "Cache-Control": "no-cache" } });
-            if (!r.ok) return null;
-            const t = await r.text();
-            const pick = (re) => { const m = t.match(re); return m ? m[1].trim() : ""; };
-            const title = pick(/<title[^>]*>([\s\S]*?)<\/title>/i).replace(/\s+/g, " ");
-            const desc = pick(/<meta\s+name=["']description["']\s+content=["']([^"']*)["']/i);
-            const kws = pick(/<meta\s+name=["']keywords["']\s+content=["']([^"']*)["']/i);
-            const noindex = /<meta\s+name=["']robots["']\s+content=["'][^"']*noindex/i.test(t);
-            if (!title && !desc) return null;
-            return { title, desc, kws: kws ? kws.split(",").map(s => s.trim()).filter(Boolean) : [], noindex };
-        }
-
-        const TYPE_BY_HEAD = [
-            ["/", "首页"], ["/about/", "关于"], ["/contact/", "联系"], ["/blog/", "博客列表"],
-            ["/products/", "产品列表"], ["/videos/", "视频列表"], ["/categories/", "分类列表"],
-            ["/tools/", "工具页"], ["/tags/", "标签归档"], ["/video-tags/", "标签归档"],
-            ["/project-gallery/", "画廊归档"], ["/procurement-guide/", "采购须知"],
-            ["/installation-guides/", "安装指南"], ["/interactive-guides/", "3D 指南"],
-            ["/surface-treatment-comparison/", "对比页"], ["/after-sales/", "售后政策"],
-            ["/certifications/", "认证合规"], ["/inspiration/", "灵感图库"],
-            ["/manufacturing/", "制造能力"], ["/careers/", "招聘"],
-            ["/privacy-policy/", "政策页"], ["/terms-of-use/", "政策页"], ["/thank-you/", "转化页"],
-        ];
-        const typeFor = (p) => {
-            for (const [head, label] of TYPE_BY_HEAD) if (p === head) return label;
-            if (p.startsWith("/tools/")) return "工具页";
-            if (p.startsWith("/tags/")) return "标签归档";
-            if (p.startsWith("/video-tags/")) return "标签归档";
-            if (p.startsWith("/project-gallery/")) return "画廊归档";
-            if (p.startsWith("/interactive-guides/")) return "3D 指南";
-            return "其他单页";
-        };
-
-        async function boot() {
-            await loadTargets();
-            $("#status").textContent = "同步中…";
-            NOTICES = [];
-            try {
-                const [dbRows, indexed] = await Promise.all([fetchDbRows(), fetchSitemap()]);
-                const covered = new Set(dbRows.map(r => pathOf(r.url)));
-                const rest = [...indexed].filter(p => !covered.has(p)).sort();
-
-                const htmlRows = [];
-                for (let i = 0; i < rest.length; i += 4) {
-                    const batch = rest.slice(i, i + 4);
-                    $("#status").textContent = `同步中… 静态页 ${i + batch.length}/${rest.length}`;
-                    const got = await Promise.all(batch.map(async p => ({ p, m: await fetchHtmlMeta(p) })));
-                    for (const { p, m } of got) {
-                        if (!m) continue;
-                        htmlRows.push({
-                            url: p, type: typeFor(p), lang: "en", status: "published",
-                            kw: m.kws[0] || OVERRIDES[p]?.keyword || "",
-                            allKw: m.kws,
-                            desc: m.desc,
-                            rawTitle: m.title,
-                            deliveredTitle: m.title,
-                            noindex: m.noindex,
-                            titleSource: "HTML",
-                        });
-                    }
-                }
-
-                // DB 行里补上人工填的核心关键词（只补空的，不覆盖已有）
-                for (const r of dbRows) {
-                    const p = pathOf(r.url);
-                    if (!r.kw && OVERRIDES[p]?.keyword) r.kw = OVERRIDES[p].keyword;
-                    r.url = p;
-                }
-
-                ROWS = [...dbRows, ...htmlRows];
-                checkSuffix(htmlRows);
-                if (!suffixVerified) {
-                    NOTICES.push("未能从真实页面反查到标题后缀，DB 行的“渲染后长度”是按 “"
-                        + TITLE_SUFFIX + "” 估算的，与线上可能有偏差");
-                }
-                analyse(indexed);
-                render();
-                renderNotices();
-                $("#status").textContent =
-                    `已同步 ${new Date().toLocaleString("zh-CN")} · ${ROWS.length} 行`;
-            } catch (e) {
-                $("#status").textContent = "同步失败";
-                $("#warnbox").innerHTML = "";
-                const w = el("div", "sb-warnbox", "同步失败：" + (e && e.message ? e.message : e));
-                $("#warnbox").appendChild(w);
-            }
-        }
-
-        function checkSuffix(htmlRows) {
-            // 拿一个确定不带品牌的静态页反查后缀：它的 <title> 就是渲染后的成品
-            const probe = htmlRows.find(r => r.url === "/certifications/" && !BRAND.test(r.rawTitle));
-            if (!probe) return;
-            const head = probe.rawTitle.replace(/\s+$/, "");
-            const i = head.lastIndexOf("|");
-            if (i <= 0) return;
-            const real = head.slice(i);
-            if (real !== TITLE_SUFFIX) TITLE_SUFFIX = real;
-            suffixVerified = true;
-        }
-
-        function renderNotices() {
-            const box = $("#warnbox");
-            box.innerHTML = "";
-            for (const n of NOTICES) box.appendChild(el("div", "sb-warnbox", n));
-        }
-
-        function analyse(indexed) {
-            const byKw = new Map();
-            for (const r of ROWS) {
-                r.rendered = r.deliveredTitle ||
-                    (BRAND.test(r.rawTitle) ? r.rawTitle : r.rawTitle + TITLE_SUFFIX);
-                r.titleLen = r.rendered.length;
-                r.descLen = (r.desc || "").length;
-                r.indexed = indexed.has(r.url);
-                r.missT = !r.rawTitle.trim();
-                r.missD = !r.desc.trim();
-                r.missK = !r.kw.trim();
-                r.longT = r.titleLen > TITLE_MAX;
-                r.shortT = r.titleLen > 0 && r.titleLen < TITLE_MIN;
-                r.longD = r.descLen > DESC_MAX;
-                r.shortD = r.descLen > 0 && r.descLen < DESC_MIN;
-                if (r.kw) {
-                    const k = norm(r.kw);
-                    if (k) (byKw.get(k) || byKw.set(k, []).get(k)).push(r);
-                }
-            }
-            const clashKeys = new Set([...byKw].filter(([, v]) => v.length > 1).map(([k]) => k));
-            for (const r of ROWS) r.clash = !!r.kw && clashKeys.has(norm(r.kw));
-        }
-
-        // ── 渲染 ───────────────────────────────────────────────────────
-        function render() {
-            const done = ROWS.filter(r => r.indexed).length;
-            const uniq = new Set(ROWS.filter(r => r.kw).map(r => norm(r.kw))).size;
-            const problems = {
-                nokw: ROWS.filter(r => r.missK && r.indexed).length,
-                longt: ROWS.filter(r => r.longT && r.indexed).length,
-                longd: ROWS.filter(r => r.longD && r.indexed).length,
-                clash: ROWS.filter(r => r.clash && r.indexed).length,
-            };
-            const gap = Math.max(0, TARGETS.length);
-
-            const s = $("#summary");
-            s.innerHTML = "";
-            const kpi = (label, val, cls) => {
-                const d = el("div", "sb-kpi" + (cls ? " " + cls : ""));
-                d.appendChild(el("b", undefined, String(val)));
-                d.appendChild(el("span", undefined, label));
-                s.appendChild(d);
-            };
-            kpi("已收录页面", done, "sb-good");
-            kpi("清单总行数", ROWS.length, "");
-            kpi("独立主攻词", uniq, "");
-            kpi("待做池词条", gap, gap > 0 ? "sb-warn" : "");
-            kpi("缺核心关键词", problems.nokw, problems.nokw ? "sb-bad" : "");
-            kpi("标题超 60", problems.longt, problems.longt ? "sb-warn" : "");
-            kpi("描述超 160", problems.longd, problems.longd ? "sb-warn" : "");
-            kpi("多页抢同一词", problems.clash, problems.clash ? "sb-warn" : "");
-
-            const sel = $("#f-type");
-            if (sel.options.length <= 1) {
-                for (const t of [...new Set(ROWS.map(r => r.type))].sort()) {
-                    sel.appendChild(el("option", undefined, t));
-                }
-            }
-            drawRows();
-        }
-
-        function tag(cls, txt) { return el("span", "sb-tag " + cls, txt); }
-
-        function drawRows() {
-            const q = norm($("#q").value);
-            const ft = $("#f-type").value;
-            const fi = $("#f-issue").value;
-            const tb = $("#rows");
-            tb.innerHTML = "";
-
-            let n = 0;
-            for (const r of ROWS) {
-                if (ft && r.type !== ft) continue;
-                if (fi === "nokw" && !r.missK) continue;
-                if (fi === "notitle" && !r.missT) continue;
-                if (fi === "nodesc" && !r.missD) continue;
-                if (fi === "longt" && !r.longT) continue;
-                if (fi === "longd" && !r.longD) continue;
-                if (fi === "clash" && !r.clash) continue;
-                if (fi === "noindex" && r.indexed) continue;
-                if (q && !norm([r.kw, r.desc, r.rawTitle, r.url].join(" ")).includes(q)) continue;
-                n++;
-
-                const tr = el("tr");
-                const tdS = el("td");
-                if (!r.indexed) tdS.appendChild(tag("sb-t-noindex", "未进索引"));
-                if (r.missK) tdS.appendChild(tag("sb-t-miss", "缺词"));
-                if (r.missT) tdS.appendChild(tag("sb-t-miss", "缺标题"));
-                if (r.missD) tdS.appendChild(tag("sb-t-miss", "缺描述"));
-                if (r.longT || r.shortT) tdS.appendChild(tag("sb-t-long", r.longT ? "标题长" : "标题短"));
-                if (r.longD || r.shortD) tdS.appendChild(tag("sb-t-long", r.longD ? "描述长" : "描述短"));
-                if (r.clash) tdS.appendChild(tag("sb-t-clash", "抢词"));
-                if (!tdS.childNodes.length) tdS.appendChild(tag("sb-t-ok", "正常"));
-
-                const tdK = el("td", "sb-kw", r.kw || "—");
-                if (r.allKw.length > 1) tdK.title = "全部关键词：" + r.allKw.join(" | ");
-
-                const tdD = el("td", "sb-desc");
-                tdD.appendChild(document.createTextNode(r.desc || "—"));
-                if (r.desc) tdD.appendChild(el("div", "sb-len", r.descLen + " 字符"));
-
-                const tdT = el("td", "sb-title");
-                tdT.appendChild(document.createTextNode(r.rendered || "—"));
-                if (r.rawTitle && r.rawTitle !== r.rendered) {
-                    tdT.appendChild(el("div", "sb-len", "字段 " + r.rawTitle.length + " · 渲染后 " + r.titleLen));
-                }
-
-                const tdTy = el("td", "sb-type", r.type + (r.lang !== "en" ? " · " + r.lang : ""));
-                const tdU = el("td", "sb-url");
-                const a = el("a", undefined, r.url);
-                a.href = r.url; a.target = "_blank"; a.rel = "noopener";
-                tdU.appendChild(a);
-
-                tr.append(tdS, tdK, tdD, tdT, tdTy, tdU);
-                tb.appendChild(tr);
-            }
-            $("#count").textContent = `${n} 行 / 共 ${ROWS.length}`;
-        }
-
-        // ── 待做池 ─────────────────────────────────────────────────────
-        function parsePool(text) {
-            const out = [];
-            for (const line of text.split(/\r?\n/)) {
-                const s = line.trim();
-                if (!s) continue;
-                const i = s.indexOf("|");
-                out.push(i > 0
-                    ? { kw: s.slice(0, i).trim(), note: s.slice(i + 1).trim() }
-                    : { kw: s, note: "" });
-            }
-            return out;
-        }
-
-        function poolToText() {
-            return TARGETS.map(t => (t.note ? t.kw + " | " + t.note : t.kw)).join("\n");
-        }
-
-        function renderPool() {
-            $("#pool-in").value = poolToText();
-            $("#pool-n").textContent = String(TARGETS.length);
-            const box = $("#pool-list");
-            box.innerHTML = "";
-            if (!TARGETS.length) { box.appendChild(el("div", "sb-note", "（空）")); return; }
-            for (const t of TARGETS) {
-                const d = el("div");
-                d.appendChild(el("span", undefined, t.kw));
-                if (t.note) d.appendChild(el("span", "sb-note", "  —  " + t.note));
-                box.appendChild(d);
-            }
-        }
-
-        async function savePool() {
-            TARGETS = parsePool($("#pool-in").value);
-            const r = await fetch("/api/seo/store?key=targets", {
-                method: "PUT", credentials: "same-origin",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(TARGETS),
-            });
-            const j = await r.json().catch(() => ({}));
-            $("#pool-msg").textContent = r.ok
-                ? `已保存 ${TARGETS.length} 条`
-                : "保存失败：" + (j.error || "HTTP " + r.status);
-            renderPool();
-            render();
-        }
-
-        function download(name, text, type) {
-            const a = el("a");
-            a.href = URL.createObjectURL(new Blob([text], { type }));
-            a.download = name;
-            a.click();
-            URL.revokeObjectURL(a.href);
-        }
-
-        function csvCell(v) {
-            const s = String(v ?? "").replace(/\r?\n/g, " ");
-            return /[",;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
-        }
-
-        // ── 事件 ───────────────────────────────────────────────────────
-        $("#btn-login").addEventListener("click", login);
-        $("#pw").addEventListener("keydown", e => { if (e.key === "Enter") login(); });
-        $("#btn-logout").addEventListener("click", async () => {
-            await fetch("/api/seo/session", { method: "DELETE", credentials: "same-origin" });
-            setMode(false);
-        });
-        $("#btn-sync").addEventListener("click", boot);
-        $("#btn-csv").addEventListener("click", () => {
-            const head = ["状态", "核心关键词", "关键词描述", "seo_title", "渲染后长度",
-                          "页面类型", "URL", "全部关键词", "备注"];
-            const lines = [head.join(",")];
-            for (const r of ROWS) {
-                lines.push([
-                    r.indexed ? "收录" : "noindex", r.kw, r.desc, r.rendered, r.titleLen,
-                    r.type, ORIGIN + r.url, r.allKw.join(" | "), ""
-                ].map(csvCell).join(","));
-            }
-            download("seo-board.csv", "\uFEFF" + lines.join("\r\n"), "text/csv;charset=utf-8");
-        });
-        $("#q").addEventListener("input", drawRows);
-        $("#f-type").addEventListener("change", drawRows);
-        $("#f-issue").addEventListener("change", drawRows);
-        $("#btn-pool-save").addEventListener("click", savePool);
-        $("#btn-pool-export").addEventListener("click", () =>
-            download("seo-targets.json", JSON.stringify(TARGETS, null, 2), "application/json"));
-        $("#btn-pool-copy").addEventListener("click", async () => {
-            await navigator.clipboard.writeText(TARGETS.map(t => t.kw).join("\n"));
-            $("#pool-msg").textContent = "已复制 " + TARGETS.length + " 个词";
-        });
-        $("#btn-pool-import").addEventListener("click", () => $("#pool-file").click());
-        $("#pool-file").addEventListener("change", async (e) => {
-            const f = e.target.files[0];
-            if (!f) return;
-            try {
-                const arr = JSON.parse(await f.text());
-                if (!Array.isArray(arr)) throw new Error("不是数组");
-                TARGETS = arr.map(t => ({ kw: String(t.kw || t.keyword || "").trim(), note: String(t.note || "").trim() }))
-                             .filter(t => t.kw);
-                renderPool();
-                await savePool();
-            } catch (err) {
-                $("#pool-msg").textContent = "导入失败：" + err.message;
-            }
-        });
-
-        // ── 启动 ───────────────────────────────────────────────────────
-        (async () => {
-            let authed = false;
-            try { authed = await whoami(); } catch { authed = false; }
-            setMode(authed);
-            if (authed) await boot();
-        })();
+        import "../scripts/seoBoard.ts";
     </script>
 </body>
 </html>
