@@ -185,6 +185,11 @@ Traps specific to it:
 stays visible. Do not widen that set, and do not assume the exemption disabled the check — it
 was verified against a planted Chinese page.
 
+The same gate also asserts two silent-regression properties, both verified by planting a
+violation and confirming exit code 1: the Supabase write-capable key must appear in **no**
+file under `dist/client/`, and the board shell must keep `noindex, nofollow` while no other
+built HTML links to `/seo-board`. Both keep working while broken — only view-source shows it.
+
 ## Verification
 
 - `astro build` must pass after any change.

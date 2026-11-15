@@ -4,12 +4,15 @@
     python docs/dist-leak-gate.py             # 检查，有问题退出码 1
     python docs/dist-leak-gate.py --extra "per item" --extra "..."
 
-查两类东西：
+查三类东西：
 1) 中文模板注释与中文可见文本。Astro 会把模板里的 <!-- --> 原样写进 HTML，
    所以「Distributor：删项」这类内部判断是会被竞对看到的（AGENTS.md 红线）；
    维护注释必须写 `{/* */}`（编译期，永不输出）。public/ 下的文件原样下发，
    没有编译期注释形式，所以那里的注释只能写英文。
 2) 已被业主口径否决的措辞。这类词一旦回潮就说明某处改动把旧文案带回来了。
+3) 客户端产物里的 Supabase 写权限钥匙，以及内部 SEO 看板的隔离（noindex、
+   不被任何前台页链接）。这两项都是「静默回归」型：页面照常工作，只有
+   view-source 才看得出来，所以必须常驻闸门而不是靠一次性脚本。
 
 注意：CSS/JS 里的注释是另一回事——那两个包是业主自己维护的源码，注释留中文
 便于他读，所以本闸门只把「HTML 里的注释与可见文本」算作泄漏，JS/CSS 注释仅报告。
@@ -135,5 +138,51 @@ else:
           % (len(BANNED), len(BANNED_RE)))
 
 ok = not html_leaks and not phrase_hits
+
+# ── 第三类：客户端不得拿到有写权限的钥匙，内部看板不得被前台暴露 ────────
+# PUBLIC_SUPABASE_ANON_KEY 名字里带 public，但它对 products / pages / categories /
+# videos 有 UPDATE 与 DELETE。它进任何一个客户端文件，等于把全站内容写权限
+# 发给每一个 view-source 的人。SEO 看板因此走 /api/seo/db 鉴权代理，
+# 这条断言就是防止将来有人图省事又把 key 塞回浏览器。
+key = ""
+envfile = Path(".env")
+if envfile.exists():
+    for line in envfile.read_text(encoding="utf-8", errors="replace").splitlines():
+        if line.strip().startswith("PUBLIC_SUPABASE_ANON_KEY="):
+            key = line.split("=", 1)[1].strip().strip('"').strip("'")
+
+client_dir = root / "client"
+if not key:
+    print("⚠ 读不到 PUBLIC_SUPABASE_ANON_KEY（.env 缺失或为空），钥匙泄漏检查本次未执行")
+else:
+    key_hits = [f.as_posix() for f in files
+                if f.is_relative_to(client_dir) and key in f.read_text(encoding="utf-8", errors="replace")]
+    if key_hits:
+        print("\n❌ 写权限钥匙进了客户端产物 %d 处：" % len(key_hits))
+        for p in key_hits[:8]:
+            print("   · " + p)
+        ok = False
+    else:
+        print("✅ 客户端产物无 Supabase 写权限钥匙")
+
+board = client_dir / "seo-board" / "index.html"
+if board.exists():
+    shell = board.read_text(encoding="utf-8", errors="replace")
+    problems = []
+    if 'content="noindex, nofollow"' not in shell:
+        problems.append("外壳缺 noindex, nofollow")
+    for f in client_dir.rglob("*.html"):
+        if f == board:
+            continue
+        if "/seo-board" in f.read_text(encoding="utf-8", errors="replace"):
+            problems.append("前台页链接到看板：" + f.as_posix())
+    if problems:
+        print("\n❌ 内部看板隔离被破 %d 处：" % len(problems))
+        for p in problems[:8]:
+            print("   · " + p)
+        ok = False
+    else:
+        print("✅ 内部看板：noindex 在位，且无任何前台页链接到它")
+
 print("\n结论：%s" % ("闸门通过" if ok else "有项需修，勿部署"))
 sys.exit(0 if ok else 1)
