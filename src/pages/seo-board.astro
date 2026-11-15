@@ -1,0 +1,690 @@
+---
+/**
+ * seo-board.astro — 站内 SEO 关键词看板（内部页，不进索引、不被任何页面链接）
+ *
+ * 回答一个问题：全站有多少页面已经做了 SEO、分别做哪些词、还有哪些词没做。
+ *
+ * 为什么不是「只读 pages 表」：pages 表只有 3 行（faq / project-gallery /
+ * technical-documentation），而 /about/ /procurement-guide/ /tools/* 这些最值钱的
+ * 着陆页的 SEO 只活在 .astro 源码里，表里根本没有行。只读表会得到一张看着完整、
+ * 实际漏掉核心页的假全表。所以这里取两份来源：
+ *   1. 五表（products / posts / pages / videos / categories）→ 走 /api/seo/db 鉴权代理，
+ *      有完整 keywords 数组；
+ *   2. sitemap 里没被五表覆盖的 URL → 抓渲染后的 HTML 读 <title> 与
+ *      <meta name="description">。这是 Google 真正看到的那串，不抄第二份就不会漂移。
+ *
+ * ⚠ 数据库读取必须走代理，不能让浏览器直连 PostgREST：PUBLIC_SUPABASE_ANON_KEY 对
+ *   products / pages / categories / videos 有 UPDATE 与 DELETE 权限，写进客户端 bundle
+ *   就是把全站内容的写权限发给每一个查看源码的人（改动前 128 个 JS 里 0 个含此 key）。
+ *
+ * 「已收录」直接以 sitemap.xml 为准，而不是在前端重算一遍薄分类规则：sitemap 本身
+ * 已经执行了 THIN_CATEGORY_MAX 的排除，重算等于把同一个判断写两处，迟早互相矛盾。
+ *
+ * 性能与稳定性：本页预渲染成静态文件，由 ASSETS 直出，Worker 完全不参与；数据抓取
+ * 全部发生在浏览器里。Worker 只承担 /api/seo/* 两个小接口（一两次 KV 操作），
+ * 远在 Free 档 10ms CPU/调用 之内。不加载前台 Header/Footer/GA/字体，前台零影响。
+ *
+ * ⚠ 标题后缀在这里是常量，而 docs/seo-audit.py 是从 BaseLayout 源码读的——浏览器
+ * 读不到源码。所以同步时会拿一个真实页面的 <title> 反查校验，不一致就在页面上
+ * 亮警告，让漂移可见，而不是静默给出错误的长度判定。
+ */
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>SEO 关键词看板 · 内部</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; background: #12100e; color: #d8d2c8;
+            font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", Roboto, "Microsoft YaHei", sans-serif;
+        }
+        a { color: #e0b64d; }
+        header.sb-head {
+            display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+            padding: 14px 20px; background: #1b1815; border-bottom: 1px solid #2c2723;
+            position: sticky; top: 0; z-index: 5;
+        }
+        header.sb-head h1 { margin: 0; font-size: 16px; color: #fff; font-weight: 650; }
+        header.sb-head .sb-sub { color: #8b8378; font-size: 12px; }
+        .sb-spacer { flex: 1 1 auto; }
+        main { padding: 18px 20px 40px; max-width: 1720px; margin: 0 auto; }
+        button, input, textarea, select {
+            font: inherit; color: #e8e2d8; background: #241f1b;
+            border: 1px solid #3a332c; border-radius: 7px; padding: 7px 12px;
+        }
+        button { cursor: pointer; }
+        button:hover { border-color: #6b5c3a; background: #2b2520; }
+        button.sb-primary { background: #c09020; border-color: #c09020; color: #1a1408; font-weight: 650; }
+        button.sb-primary:hover { background: #d5a52c; }
+        button.sb-danger { color: #e8a0a0; }
+        textarea { width: 100%; resize: vertical; }
+        .sb-card {
+            background: #1b1815; border: 1px solid #2c2723; border-radius: 12px;
+            padding: 18px 20px; margin-bottom: 18px;
+        }
+        #gate { max-width: 420px; margin: 60px auto; }
+        #gate h2 { margin: 0 0 6px; font-size: 17px; color: #fff; }
+        #gate p { margin: 0 0 14px; color: #8b8378; font-size: 12.5px; }
+        #gate input { width: 100%; margin-bottom: 10px; }
+        .sb-err { color: #f0a3a3; font-size: 12.5px; margin-top: 8px; white-space: pre-wrap; }
+        .sb-summary { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+        .sb-kpi {
+            background: #1b1815; border: 1px solid #2c2723; border-radius: 10px;
+            padding: 10px 14px; min-width: 116px;
+        }
+        .sb-kpi b { display: block; font-size: 20px; color: #fff; line-height: 1.3; }
+        .sb-kpi span { font-size: 11.5px; color: #8b8378; }
+        .sb-kpi.sb-warn b { color: #e8b04b; }
+        .sb-kpi.sb-bad b { color: #ef8a8a; }
+        .sb-kpi.sb-good b { color: #7fc98f; }
+        .sb-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+        .sb-bar input[type="search"] { min-width: 260px; }
+        .sb-note { font-size: 12px; color: #8b8378; }
+        .sb-warnbox {
+            background: #2a2115; border: 1px solid #6b5423; border-radius: 9px;
+            padding: 10px 14px; margin-bottom: 12px; font-size: 12.5px; color: #e8c98a;
+        }
+        table.sb-grid { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+        table.sb-grid th {
+            position: sticky; top: 53px; z-index: 3; background: #241f1b; color: #b8ae9e;
+            text-align: left; font-weight: 600; padding: 8px 10px; border-bottom: 1px solid #3a332c;
+            white-space: nowrap;
+        }
+        table.sb-grid td {
+            padding: 7px 10px; border-bottom: 1px solid #241f1b; vertical-align: top;
+        }
+        table.sb-grid tr:hover td { background: #1b1815; }
+        td.sb-kw { font-weight: 600; color: #f0e9dc; min-width: 170px; }
+        td.sb-desc { color: #a89e90; max-width: 460px; }
+        td.sb-title { color: #c8bfae; max-width: 380px; }
+        td.sb-type { color: #8b8378; white-space: nowrap; }
+        td.sb-url { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; max-width: 300px; word-break: break-all; }
+        .sb-tag {
+            display: inline-block; padding: 1px 6px; border-radius: 5px; font-size: 10.5px;
+            border: 1px solid; margin-right: 3px; white-space: nowrap;
+        }
+        .sb-t-ok { color: #7fc98f; border-color: #35593c; }
+        .sb-t-miss { color: #ef8a8a; border-color: #6b3232; }
+        .sb-t-long { color: #e8b04b; border-color: #6b5423; }
+        .sb-t-clash { color: #d98ae0; border-color: #5c3561; }
+        .sb-t-noindex { color: #8b8378; border-color: #3a332c; }
+        .sb-len { color: #6f675c; font-size: 10.5px; }
+        .sb-pool { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; }
+        @media (max-width: 900px) { .sb-pool { grid-template-columns: 1fr; } }
+        .sb-pool h3 { margin: 0 0 8px; font-size: 14px; color: #fff; }
+        #pool-list { max-height: 320px; overflow: auto; font-size: 12.5px; }
+        #pool-list div { padding: 3px 0; border-bottom: 1px solid #241f1b; }
+        [hidden] { display: none !important; }
+        .sb-mono { font-family: ui-monospace, Consolas, monospace; }
+    </style>
+</head>
+<body>
+    <header class="sb-head">
+        <h1>SEO 关键词看板</h1>
+        <span class="sb-sub" id="status">未登录</span>
+        <span class="sb-spacer"></span>
+        <button id="btn-sync" hidden>同步</button>
+        <button id="btn-csv" hidden>导出 CSV</button>
+        <button id="btn-logout" class="sb-danger" hidden>登出</button>
+    </header>
+
+    <main>
+        <section id="gate" class="sb-card" hidden>
+            <h2>内部登录</h2>
+            <p>
+                这份清单里包含你还没做的关键词规划，所以放在密码后面。
+                密码是 Cloudflare Worker secret，不在仓库里。
+            </p>
+            <input id="pw" type="password" placeholder="密码" autocomplete="current-password" />
+            <button id="btn-login" class="sb-primary">进入</button>
+            <div class="sb-err" id="gate-err"></div>
+        </section>
+
+        <section id="board" hidden>
+            <div class="sb-summary" id="summary"></div>
+            <div id="warnbox"></div>
+            <div class="sb-bar">
+                <input type="search" id="q" placeholder="搜索关键词 / 标题 / URL" />
+                <select id="f-type"><option value="">全部类型</option></select>
+                <select id="f-issue">
+                    <option value="">全部状态</option>
+                    <option value="nokw">缺核心关键词</option>
+                    <option value="notitle">缺 seo_title</option>
+                    <option value="nodesc">缺描述</option>
+                    <option value="longt">标题过长</option>
+                    <option value="longd">描述过长</option>
+                    <option value="clash">抢同一个词</option>
+                    <option value="noindex">未进索引</option>
+                </select>
+                <span class="sb-note" id="count"></span>
+            </div>
+            <div style="overflow:auto">
+                <table class="sb-grid">
+                    <thead>
+                        <tr>
+                            <th>状态</th>
+                            <th>核心关键词</th>
+                            <th>关键词描述</th>
+                            <th>seo_title</th>
+                            <th>页面类型</th>
+                            <th>真实网址</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rows"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="poolwrap" class="sb-card" hidden>
+            <div class="sb-pool">
+                <div>
+                    <h3>待做关键词池</h3>
+                    <p class="sb-note" style="margin:0 0 8px">
+                        一行一个词。想加备注就写成 <code class="sb-mono">关键词 | 备注</code>。
+                        保存后全站只有登录态能读到，我后面可以直接从这里取词反推页面内容。
+                    </p>
+                    <textarea id="pool-in" rows="10" placeholder="aluminum louvers for facade&#10;perforated ceiling panel price | 先出欧美两版"></textarea>
+                    <div class="sb-bar" style="margin-top:10px">
+                        <button id="btn-pool-save" class="sb-primary">保存池子</button>
+                        <button id="btn-pool-export">导出 JSON</button>
+                        <button id="btn-pool-import">导入 JSON</button>
+                        <button id="btn-pool-copy">复制全部词</button>
+                        <span class="sb-note" id="pool-msg"></span>
+                    </div>
+                    <input type="file" id="pool-file" accept="application/json" hidden />
+                </div>
+                <div>
+                    <h3>当前池子（<span id="pool-n">0</span>）</h3>
+                    <div id="pool-list"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // ── 常量与工具 ─────────────────────────────────────────────────
+        // 这里不出现任何 Supabase 地址与 key：库读取全走 /api/seo/db 鉴权代理，
+        // 因为那把 publishable key 对四张表有写权限，不能进客户端 bundle。
+        const ORIGIN = location.origin;
+
+        // 后缀本应从 BaseLayout 源码读（seo-audit.py 就是这么做的），浏览器读不到源码，
+        // 所以这里给常量 + 同步时拿真实页面反查校验，不一致就亮警告而不是静默算错。
+        let TITLE_SUFFIX = " | MEIYU";
+        let suffixVerified = false;
+        const BRAND = /\bmeiyu\b|镁域/i;
+
+        const TABLES = {
+            products:   { prefix: "/products/",    label: "产品页",   titleCol: "title" },
+            posts:      { prefix: "/blog/",        label: "博客文章", "titleCol": "title" },
+            pages:      { prefix: "/",             label: "CMS 单页", "titleCol": "title" },
+            videos:     { prefix: "/videos/",      label: "视频页",   titleCol: "title" },
+            categories: { prefix: "/categories/",  label: "分类页",   titleCol: "name"  },
+        };
+
+        const TITLE_MAX = 60, DESC_MAX = 160, TITLE_MIN = 25, DESC_MIN = 70;
+
+        const $ = (s) => document.querySelector(s);
+        const el = (t, cls, txt) => {
+            const n = document.createElement(t);
+            if (cls) n.className = cls;
+            if (txt !== undefined) n.textContent = txt;
+            return n;
+        };
+        const norm = (s) =>
+            (s || "").toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff ]/g, " ").replace(/\s+/g, " ").trim();
+        const pathOf = (u) => {
+            try { return new URL(u, ORIGIN).pathname.replace(/\/+$/, "") + "/"; }
+            catch { return u; }
+        };
+
+        // 只读请求的退避重试：代理背后可达的域偶发抽风，一次失败不该整表作废
+        async function getJSON(url, tries = 3) {
+            let last;
+            for (let i = 0; i < tries; i++) {
+                try {
+                    const r = await fetch(url, { credentials: "same-origin" });
+                    if (!r.ok) throw new Error("HTTP " + r.status);
+                    return await r.json();
+                } catch (e) { last = e; await new Promise(s => setTimeout(s, 400 * (i + 1))); }
+            }
+            throw last;
+        }
+
+        // ── 状态 ───────────────────────────────────────────────────────
+        let ROWS = [];
+        let TARGETS = [];
+        let OVERRIDES = {};
+        let NOTICES = [];
+
+        // ── 会话 ───────────────────────────────────────────────────────
+        async function whoami() {
+            const r = await fetch("/api/seo/session", { credentials: "same-origin" });
+            return (await r.json()).authed === true;
+        }
+
+        function setMode(authed) {
+            $("#gate").hidden = authed;
+            $("#board").hidden = !authed;
+            $("#poolwrap").hidden = !authed;
+            $("#btn-sync").hidden = !authed;
+            $("#btn-csv").hidden = !authed;
+            $("#btn-logout").hidden = !authed;
+            $("#status").textContent = authed ? "已登录" : "未登录";
+        }
+
+        async function login() {
+            $("#gate-err").textContent = "";
+            const r = await fetch("/api/seo/session", {
+                method: "POST",
+                credentials: "same-origin",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ password: $("#pw").value }),
+            });
+            const j = await r.json().catch(() => ({}));
+            if (!r.ok) { $("#gate-err").textContent = j.error || ("登录失败 HTTP " + r.status); return; }
+            $("#pw").value = "";
+            setMode(true);
+            await boot();
+        }
+
+        // ── 取数 ───────────────────────────────────────────────────────
+        async function loadTargets() {
+            for (const key of ["targets", "overrides"]) {
+                const r = await fetch("/api/seo/store?key=" + key, { credentials: "same-origin" });
+                if (!r.ok) continue;
+                const j = await r.json();
+                if (key === "targets") TARGETS = Array.isArray(j.value) ? j.value : [];
+                else OVERRIDES = j.value && typeof j.value === "object" ? j.value : {};
+            }
+            renderPool();
+        }
+
+        async function fetchDbRows() {
+            const out = [];
+            for (const [table, cfg] of Object.entries(TABLES)) {
+                $("#status").textContent = `同步中… 读库 ${table}`;
+                const j = await getJSON("/api/seo/db?table=" + table);
+                if (j.error) throw new Error(table + " 读取失败：" + j.error);
+                if (j.truncated) {
+                    NOTICES.push(`${table} 表行数达到代理上限，该表清单可能不完整`);
+                }
+                for (const r of j.rows) {
+                    const lang = r.lang || "en";
+                    const url = (lang !== "en" ? "/" + lang + cfg.prefix : cfg.prefix) + (r.slug || "") + "/";
+                    const kws = (r.keywords || []).filter(k => k && k.trim());
+                    out.push({
+                        url,
+                        type: cfg.label,
+                        lang,
+                        status: r.status || "published",
+                        kw: kws[0] || "",
+                        allKw: kws,
+                        desc: (r.seo_description || r.description || "").trim(),
+                        rawTitle: (r.seo_title || "").trim() || (r[cfg.titleCol] || ""),
+                        titleSource: "DB",
+                    });
+                }
+            }
+            return out;
+        }
+
+        async function fetchSitemap() {
+            const r = await fetch("/sitemap.xml?fresh=1", { headers: { "Cache-Control": "no-cache" } });
+            const t = await r.text();
+            const set = new Set();
+            for (const m of t.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+                const p = pathOf(m[1]);
+                if (!p.startsWith("/zh") && !p.startsWith("/de")) set.add(p);
+            }
+            return set;
+        }
+
+        // 抓渲染后的 HTML：静态页的 SEO 只在源码里，而源码编译完就是这串交付字节，
+        // 读它等于读 Google 看到的，不需要再维护第二份清单。
+        async function fetchHtmlMeta(url) {
+            const r = await fetch(url, { headers: { "Cache-Control": "no-cache" } });
+            if (!r.ok) return null;
+            const t = await r.text();
+            const pick = (re) => { const m = t.match(re); return m ? m[1].trim() : ""; };
+            const title = pick(/<title[^>]*>([\s\S]*?)<\/title>/i).replace(/\s+/g, " ");
+            const desc = pick(/<meta\s+name=["']description["']\s+content=["']([^"']*)["']/i);
+            const kws = pick(/<meta\s+name=["']keywords["']\s+content=["']([^"']*)["']/i);
+            const noindex = /<meta\s+name=["']robots["']\s+content=["'][^"']*noindex/i.test(t);
+            if (!title && !desc) return null;
+            return { title, desc, kws: kws ? kws.split(",").map(s => s.trim()).filter(Boolean) : [], noindex };
+        }
+
+        const TYPE_BY_HEAD = [
+            ["/", "首页"], ["/about/", "关于"], ["/contact/", "联系"], ["/blog/", "博客列表"],
+            ["/products/", "产品列表"], ["/videos/", "视频列表"], ["/categories/", "分类列表"],
+            ["/tools/", "工具页"], ["/tags/", "标签归档"], ["/video-tags/", "标签归档"],
+            ["/project-gallery/", "画廊归档"], ["/procurement-guide/", "采购须知"],
+            ["/installation-guides/", "安装指南"], ["/interactive-guides/", "3D 指南"],
+            ["/surface-treatment-comparison/", "对比页"], ["/after-sales/", "售后政策"],
+            ["/certifications/", "认证合规"], ["/inspiration/", "灵感图库"],
+            ["/manufacturing/", "制造能力"], ["/careers/", "招聘"],
+            ["/privacy-policy/", "政策页"], ["/terms-of-use/", "政策页"], ["/thank-you/", "转化页"],
+        ];
+        const typeFor = (p) => {
+            for (const [head, label] of TYPE_BY_HEAD) if (p === head) return label;
+            if (p.startsWith("/tools/")) return "工具页";
+            if (p.startsWith("/tags/")) return "标签归档";
+            if (p.startsWith("/video-tags/")) return "标签归档";
+            if (p.startsWith("/project-gallery/")) return "画廊归档";
+            if (p.startsWith("/interactive-guides/")) return "3D 指南";
+            return "其他单页";
+        };
+
+        async function boot() {
+            await loadTargets();
+            $("#status").textContent = "同步中…";
+            NOTICES = [];
+            try {
+                const [dbRows, indexed] = await Promise.all([fetchDbRows(), fetchSitemap()]);
+                const covered = new Set(dbRows.map(r => pathOf(r.url)));
+                const rest = [...indexed].filter(p => !covered.has(p)).sort();
+
+                const htmlRows = [];
+                for (let i = 0; i < rest.length; i += 4) {
+                    const batch = rest.slice(i, i + 4);
+                    $("#status").textContent = `同步中… 静态页 ${i + batch.length}/${rest.length}`;
+                    const got = await Promise.all(batch.map(async p => ({ p, m: await fetchHtmlMeta(p) })));
+                    for (const { p, m } of got) {
+                        if (!m) continue;
+                        htmlRows.push({
+                            url: p, type: typeFor(p), lang: "en", status: "published",
+                            kw: m.kws[0] || OVERRIDES[p]?.keyword || "",
+                            allKw: m.kws,
+                            desc: m.desc,
+                            rawTitle: m.title,
+                            deliveredTitle: m.title,
+                            noindex: m.noindex,
+                            titleSource: "HTML",
+                        });
+                    }
+                }
+
+                // DB 行里补上人工填的核心关键词（只补空的，不覆盖已有）
+                for (const r of dbRows) {
+                    const p = pathOf(r.url);
+                    if (!r.kw && OVERRIDES[p]?.keyword) r.kw = OVERRIDES[p].keyword;
+                    r.url = p;
+                }
+
+                ROWS = [...dbRows, ...htmlRows];
+                checkSuffix(htmlRows);
+                if (!suffixVerified) {
+                    NOTICES.push("未能从真实页面反查到标题后缀，DB 行的“渲染后长度”是按 “"
+                        + TITLE_SUFFIX + "” 估算的，与线上可能有偏差");
+                }
+                analyse(indexed);
+                render();
+                renderNotices();
+                $("#status").textContent =
+                    `已同步 ${new Date().toLocaleString("zh-CN")} · ${ROWS.length} 行`;
+            } catch (e) {
+                $("#status").textContent = "同步失败";
+                $("#warnbox").innerHTML = "";
+                const w = el("div", "sb-warnbox", "同步失败：" + (e && e.message ? e.message : e));
+                $("#warnbox").appendChild(w);
+            }
+        }
+
+        function checkSuffix(htmlRows) {
+            // 拿一个确定不带品牌的静态页反查后缀：它的 <title> 就是渲染后的成品
+            const probe = htmlRows.find(r => r.url === "/certifications/" && !BRAND.test(r.rawTitle));
+            if (!probe) return;
+            const head = probe.rawTitle.replace(/\s+$/, "");
+            const i = head.lastIndexOf("|");
+            if (i <= 0) return;
+            const real = head.slice(i);
+            if (real !== TITLE_SUFFIX) TITLE_SUFFIX = real;
+            suffixVerified = true;
+        }
+
+        function renderNotices() {
+            const box = $("#warnbox");
+            box.innerHTML = "";
+            for (const n of NOTICES) box.appendChild(el("div", "sb-warnbox", n));
+        }
+
+        function analyse(indexed) {
+            const byKw = new Map();
+            for (const r of ROWS) {
+                r.rendered = r.deliveredTitle ||
+                    (BRAND.test(r.rawTitle) ? r.rawTitle : r.rawTitle + TITLE_SUFFIX);
+                r.titleLen = r.rendered.length;
+                r.descLen = (r.desc || "").length;
+                r.indexed = indexed.has(r.url);
+                r.missT = !r.rawTitle.trim();
+                r.missD = !r.desc.trim();
+                r.missK = !r.kw.trim();
+                r.longT = r.titleLen > TITLE_MAX;
+                r.shortT = r.titleLen > 0 && r.titleLen < TITLE_MIN;
+                r.longD = r.descLen > DESC_MAX;
+                r.shortD = r.descLen > 0 && r.descLen < DESC_MIN;
+                if (r.kw) {
+                    const k = norm(r.kw);
+                    if (k) (byKw.get(k) || byKw.set(k, []).get(k)).push(r);
+                }
+            }
+            const clashKeys = new Set([...byKw].filter(([, v]) => v.length > 1).map(([k]) => k));
+            for (const r of ROWS) r.clash = !!r.kw && clashKeys.has(norm(r.kw));
+        }
+
+        // ── 渲染 ───────────────────────────────────────────────────────
+        function render() {
+            const done = ROWS.filter(r => r.indexed).length;
+            const uniq = new Set(ROWS.filter(r => r.kw).map(r => norm(r.kw))).size;
+            const problems = {
+                nokw: ROWS.filter(r => r.missK && r.indexed).length,
+                longt: ROWS.filter(r => r.longT && r.indexed).length,
+                longd: ROWS.filter(r => r.longD && r.indexed).length,
+                clash: ROWS.filter(r => r.clash && r.indexed).length,
+            };
+            const gap = Math.max(0, TARGETS.length);
+
+            const s = $("#summary");
+            s.innerHTML = "";
+            const kpi = (label, val, cls) => {
+                const d = el("div", "sb-kpi" + (cls ? " " + cls : ""));
+                d.appendChild(el("b", undefined, String(val)));
+                d.appendChild(el("span", undefined, label));
+                s.appendChild(d);
+            };
+            kpi("已收录页面", done, "sb-good");
+            kpi("清单总行数", ROWS.length, "");
+            kpi("独立主攻词", uniq, "");
+            kpi("待做池词条", gap, gap > 0 ? "sb-warn" : "");
+            kpi("缺核心关键词", problems.nokw, problems.nokw ? "sb-bad" : "");
+            kpi("标题超 60", problems.longt, problems.longt ? "sb-warn" : "");
+            kpi("描述超 160", problems.longd, problems.longd ? "sb-warn" : "");
+            kpi("多页抢同一词", problems.clash, problems.clash ? "sb-warn" : "");
+
+            const sel = $("#f-type");
+            if (sel.options.length <= 1) {
+                for (const t of [...new Set(ROWS.map(r => r.type))].sort()) {
+                    sel.appendChild(el("option", undefined, t));
+                }
+            }
+            drawRows();
+        }
+
+        function tag(cls, txt) { return el("span", "sb-tag " + cls, txt); }
+
+        function drawRows() {
+            const q = norm($("#q").value);
+            const ft = $("#f-type").value;
+            const fi = $("#f-issue").value;
+            const tb = $("#rows");
+            tb.innerHTML = "";
+
+            let n = 0;
+            for (const r of ROWS) {
+                if (ft && r.type !== ft) continue;
+                if (fi === "nokw" && !r.missK) continue;
+                if (fi === "notitle" && !r.missT) continue;
+                if (fi === "nodesc" && !r.missD) continue;
+                if (fi === "longt" && !r.longT) continue;
+                if (fi === "longd" && !r.longD) continue;
+                if (fi === "clash" && !r.clash) continue;
+                if (fi === "noindex" && r.indexed) continue;
+                if (q && !norm([r.kw, r.desc, r.rawTitle, r.url].join(" ")).includes(q)) continue;
+                n++;
+
+                const tr = el("tr");
+                const tdS = el("td");
+                if (!r.indexed) tdS.appendChild(tag("sb-t-noindex", "未进索引"));
+                if (r.missK) tdS.appendChild(tag("sb-t-miss", "缺词"));
+                if (r.missT) tdS.appendChild(tag("sb-t-miss", "缺标题"));
+                if (r.missD) tdS.appendChild(tag("sb-t-miss", "缺描述"));
+                if (r.longT || r.shortT) tdS.appendChild(tag("sb-t-long", r.longT ? "标题长" : "标题短"));
+                if (r.longD || r.shortD) tdS.appendChild(tag("sb-t-long", r.longD ? "描述长" : "描述短"));
+                if (r.clash) tdS.appendChild(tag("sb-t-clash", "抢词"));
+                if (!tdS.childNodes.length) tdS.appendChild(tag("sb-t-ok", "正常"));
+
+                const tdK = el("td", "sb-kw", r.kw || "—");
+                if (r.allKw.length > 1) tdK.title = "全部关键词：" + r.allKw.join(" | ");
+
+                const tdD = el("td", "sb-desc");
+                tdD.appendChild(document.createTextNode(r.desc || "—"));
+                if (r.desc) tdD.appendChild(el("div", "sb-len", r.descLen + " 字符"));
+
+                const tdT = el("td", "sb-title");
+                tdT.appendChild(document.createTextNode(r.rendered || "—"));
+                if (r.rawTitle && r.rawTitle !== r.rendered) {
+                    tdT.appendChild(el("div", "sb-len", "字段 " + r.rawTitle.length + " · 渲染后 " + r.titleLen));
+                }
+
+                const tdTy = el("td", "sb-type", r.type + (r.lang !== "en" ? " · " + r.lang : ""));
+                const tdU = el("td", "sb-url");
+                const a = el("a", undefined, r.url);
+                a.href = r.url; a.target = "_blank"; a.rel = "noopener";
+                tdU.appendChild(a);
+
+                tr.append(tdS, tdK, tdD, tdT, tdTy, tdU);
+                tb.appendChild(tr);
+            }
+            $("#count").textContent = `${n} 行 / 共 ${ROWS.length}`;
+        }
+
+        // ── 待做池 ─────────────────────────────────────────────────────
+        function parsePool(text) {
+            const out = [];
+            for (const line of text.split(/\r?\n/)) {
+                const s = line.trim();
+                if (!s) continue;
+                const i = s.indexOf("|");
+                out.push(i > 0
+                    ? { kw: s.slice(0, i).trim(), note: s.slice(i + 1).trim() }
+                    : { kw: s, note: "" });
+            }
+            return out;
+        }
+
+        function poolToText() {
+            return TARGETS.map(t => (t.note ? t.kw + " | " + t.note : t.kw)).join("\n");
+        }
+
+        function renderPool() {
+            $("#pool-in").value = poolToText();
+            $("#pool-n").textContent = String(TARGETS.length);
+            const box = $("#pool-list");
+            box.innerHTML = "";
+            if (!TARGETS.length) { box.appendChild(el("div", "sb-note", "（空）")); return; }
+            for (const t of TARGETS) {
+                const d = el("div");
+                d.appendChild(el("span", undefined, t.kw));
+                if (t.note) d.appendChild(el("span", "sb-note", "  —  " + t.note));
+                box.appendChild(d);
+            }
+        }
+
+        async function savePool() {
+            TARGETS = parsePool($("#pool-in").value);
+            const r = await fetch("/api/seo/store?key=targets", {
+                method: "PUT", credentials: "same-origin",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(TARGETS),
+            });
+            const j = await r.json().catch(() => ({}));
+            $("#pool-msg").textContent = r.ok
+                ? `已保存 ${TARGETS.length} 条`
+                : "保存失败：" + (j.error || "HTTP " + r.status);
+            renderPool();
+            render();
+        }
+
+        function download(name, text, type) {
+            const a = el("a");
+            a.href = URL.createObjectURL(new Blob([text], { type }));
+            a.download = name;
+            a.click();
+            URL.revokeObjectURL(a.href);
+        }
+
+        function csvCell(v) {
+            const s = String(v ?? "").replace(/\r?\n/g, " ");
+            return /[",;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+        }
+
+        // ── 事件 ───────────────────────────────────────────────────────
+        $("#btn-login").addEventListener("click", login);
+        $("#pw").addEventListener("keydown", e => { if (e.key === "Enter") login(); });
+        $("#btn-logout").addEventListener("click", async () => {
+            await fetch("/api/seo/session", { method: "DELETE", credentials: "same-origin" });
+            setMode(false);
+        });
+        $("#btn-sync").addEventListener("click", boot);
+        $("#btn-csv").addEventListener("click", () => {
+            const head = ["状态", "核心关键词", "关键词描述", "seo_title", "渲染后长度",
+                          "页面类型", "URL", "全部关键词", "备注"];
+            const lines = [head.join(",")];
+            for (const r of ROWS) {
+                lines.push([
+                    r.indexed ? "收录" : "noindex", r.kw, r.desc, r.rendered, r.titleLen,
+                    r.type, ORIGIN + r.url, r.allKw.join(" | "), ""
+                ].map(csvCell).join(","));
+            }
+            download("seo-board.csv", "\uFEFF" + lines.join("\r\n"), "text/csv;charset=utf-8");
+        });
+        $("#q").addEventListener("input", drawRows);
+        $("#f-type").addEventListener("change", drawRows);
+        $("#f-issue").addEventListener("change", drawRows);
+        $("#btn-pool-save").addEventListener("click", savePool);
+        $("#btn-pool-export").addEventListener("click", () =>
+            download("seo-targets.json", JSON.stringify(TARGETS, null, 2), "application/json"));
+        $("#btn-pool-copy").addEventListener("click", async () => {
+            await navigator.clipboard.writeText(TARGETS.map(t => t.kw).join("\n"));
+            $("#pool-msg").textContent = "已复制 " + TARGETS.length + " 个词";
+        });
+        $("#btn-pool-import").addEventListener("click", () => $("#pool-file").click());
+        $("#pool-file").addEventListener("change", async (e) => {
+            const f = e.target.files[0];
+            if (!f) return;
+            try {
+                const arr = JSON.parse(await f.text());
+                if (!Array.isArray(arr)) throw new Error("不是数组");
+                TARGETS = arr.map(t => ({ kw: String(t.kw || t.keyword || "").trim(), note: String(t.note || "").trim() }))
+                             .filter(t => t.kw);
+                renderPool();
+                await savePool();
+            } catch (err) {
+                $("#pool-msg").textContent = "导入失败：" + err.message;
+            }
+        });
+
+        // ── 启动 ───────────────────────────────────────────────────────
+        (async () => {
+            let authed = false;
+            try { authed = await whoami(); } catch { authed = false; }
+            setMode(authed);
+            if (authed) await boot();
+        })();
+    </script>
+</body>
+</html>

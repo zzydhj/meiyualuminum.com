@@ -135,6 +135,31 @@ Maintainer notes belong in `{/* ... */}` (compile-time, never emitted) or in the
 block. Never write a literal `*/}` inside such a note — it closes the comment and breaks the
 template. Files under `public/` are served verbatim and have no compile-time comment form.
 
+## Internal Tools
+
+`/seo-board/` — the owner's SEO keyword board: every indexed URL with its target keyword,
+description and rendered title, plus a pool of keywords not covered yet. It is prerendered
+(the shell costs the Worker nothing), `noindex, nofollow`, absent from `sitemap.xml`, and
+linked from no page. Data comes through `/api/seo/db?table=…` and `/api/seo/store?key=…`,
+both gated by a token in the `SESSION` KV namespace; the password lives in the
+`SEO_BOARD_PASSWORD` Worker secret (`npx wrangler secret put SEO_BOARD_PASSWORD`).
+
+Two traps specific to it:
+
+- The `SESSION` KV binding makes Astro **enable sessions automatically**, and in session mode
+  `cookies.get()` returns a cookie *object*, not a string — so `String(value)` yields
+  `"[object Object]"` and every authenticated call 401s. Read the token from the raw `Cookie`
+  header via `readToken()` in `src/lib/seoAuth.ts`; `cookies.set()` is unaffected.
+- Never let the browser talk to PostgREST directly. `PUBLIC_SUPABASE_ANON_KEY` can
+  UPDATE/DELETE `products`, `pages`, `categories` and `videos`; shipping it in a client bundle
+  hands write access to the whole site to anyone who views source. That is why the board reads
+  through the authenticated proxy even though the anon key is "public".
+
+`docs/dist-leak-gate.py` exempts exactly one path from the no-Chinese rule
+(`dist/client/seo-board/index.html`) and prints the exempted character count so the exception
+stays visible. Do not widen that set, and do not assume the exemption disabled the check — it
+was verified against a planted Chinese page.
+
 ## Verification
 
 - `astro build` must pass after any change.

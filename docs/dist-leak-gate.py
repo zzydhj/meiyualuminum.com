@@ -72,12 +72,20 @@ BANNED_RE = [
 ]
 
 CJK = re.compile(r"[\u4e00-\u9fff]")
+
+# 中文例外的唯一合法范围：内部 SEO 看板。
+# 这条红线是为了阻止维护笔记漏给买家与竞品（首页 HTML 里曾出现过中文注释），
+# 而 /seo-board/ 是预渲染外壳 + noindex,nofollow + 不进 sitemap + 不被任何页链接 +
+# 数据接口全部鉴权，中文界面是给业主自己看的。
+# 只允许这一个路径，而且必须在输出里点名——静默放行的例外会变成后门。
+CJK_EXEMPT = {"dist/client/seo-board/index.html"}
+
 root = Path("dist")
 if not root.exists():
     raise SystemExit("dist/ 不存在，先 npx astro build")
 files = list(root.rglob("*.html")) + list(root.rglob("*.css")) + list(root.rglob("*.js"))
 
-html_leaks, phrase_hits, script_cjk = [], [], 0
+html_leaks, phrase_hits, script_cjk, exempt_cjk = [], [], 0, 0
 for f in files:
     src = f.read_text(encoding="utf-8", errors="replace")
     for w in BANNED:
@@ -90,6 +98,10 @@ for f in files:
         continue
     # 可见文本：先剔除 script/style（其中内容不是可见文字），再剥标签
     body = re.sub(r"<(script|style)\b[\s\S]*?</\1>", "", src, flags=re.I)
+    if f.as_posix() in CJK_EXEMPT:
+        # 例外页不送进 html_leaks，但计数要报出来，并且它仍受 BANNED 词表约束
+        exempt_cjk += len(CJK.findall(re.sub(r"<[^>]*>", " ", body)))
+        continue
     for m in CJK.finditer(re.sub(r"<[^>]*>", " ", body)):
         html_leaks.append((f.as_posix(), "可见中文", m.group(0)))
     for m in re.finditer(r"<!--([\s\S]{0,140}?)-->", src):
@@ -108,6 +120,11 @@ if html_leaks:
         print("   …另有 %d 处" % (len(html_leaks) - 12))
 else:
     print("\n✅ HTML 层无中文注释、无中文可见文本")
+
+if exempt_cjk:
+    print("⚪ 已按例外放过 %d 个中文可见字符，来自：%s"
+          % (exempt_cjk, ", ".join(sorted(CJK_EXEMPT))))
+    print("   （该页是 noindex + 不进 sitemap + 不被链接的内部看板；例外只这一个路径）")
 
 if phrase_hits:
     print("\n❌ 被否决的措辞回潮 %d 处：" % len(phrase_hits))
