@@ -27,7 +27,7 @@
 import { clear, copyText, debounce, download, el, id, relTime, toCsv, toast } from "./seoBoardKit";
 import {
     DEFAULT_SUFFIX, DESC_MAX, DESC_MIN, ISSUE_DEFS, ORIGIN, STATE_LABEL, STATE_ORDER,
-    TITLE_MAX, TITLE_MIN, analyse, buildLedger, entryIssue, fetchSitemapPaths, hasIssue,
+    TITLE_MAX, TITLE_MIN, analyse, buildLedger, entryIssue, hasIssue,
     liveRows, loadAll, normKw, typeColor,
 } from "./seoBoardData";
 import type { LedgerEntry, Overrides, Row, SyncMode, Target } from "./seoBoardData";
@@ -156,17 +156,7 @@ function setMode(ok: boolean): void {
         closeModal();
         id("pager").hidden = true;
         id("cache-bar").hidden = true;
-        void loginStats();
         window.setTimeout(() => id<HTMLInputElement>("pw").focus(), 80);
-    }
-}
-
-async function loginStats(): Promise<void> {
-    // sitemap 是公开端点，未登录也能读，登录页那个数字因此是真的而不是占位
-    try {
-        id("lg-a").textContent = String((await fetchSitemapPaths()).size);
-    } catch {
-        id("lg-a").textContent = "—";
     }
 }
 
