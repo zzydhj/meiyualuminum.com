@@ -93,6 +93,7 @@ NEED = [
     (r"\.ab-band\b", "About 全幅带"),
     (r"\.ins-shell\b", "灵感页两端出血"),
     (r"\.toc-rail\b", "博客目录浮轨（对齐 1400 左 gutter）"),
+    (r"\.gc-cta\b", "赣州方特案例页 CTA 全幅深色带"),
 ]
 strip_cid = lambda s: re.sub(r"\[data-astro-cid-[a-z0-9]+\]", "", s)  # noqa: E731
 found = set()

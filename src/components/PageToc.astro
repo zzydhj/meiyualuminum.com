@@ -1,0 +1,246 @@
+---
+/**
+ * PageToc.astro — 长文页共用的「On this page」目录浮轨（原 blog/[...slug] 内联实现抽出）
+ *
+ * 三态交互与 blog 页历史行为完全一致：
+ *   - ≥1880px：常驻 1400 容器左侧 gutter（位置走 global.css 的 --inner-w，不用 100vw）；
+ *   - 1200–1879px：左缘竖排 "Contents" 标签，点击滑出白卡抽屉，Esc / 点链接收起；
+ *   - <1200px：整体隐藏。
+ * 附带 scrollspy 高亮（rAF 节流，active 只改颜色不改字重——加粗会改行高导致目录跳动）
+ * 与「滚到页脚时隐身」（透明浮轨不压深色页脚）。
+ *
+ * items 由调用方准备（blog 页是服务端解析正文 h2/h3，静态页是手写）；
+ * 少于 2 条时调用方自己决定不渲染，本组件不做数量判断。
+ */
+interface TocItem {
+    id: string;
+    text: string;
+    level?: number;
+}
+interface Props {
+    items: TocItem[];
+}
+const { items } = Astro.props;
+---
+
+<button
+    class="toc-tab"
+    type="button"
+    aria-expanded="false"
+    aria-controls="toc-panel"
+>
+    Contents
+</button>
+<nav id="toc-panel" class="toc-rail" aria-label="Table of contents">
+    <p class="toc-title">On this page</p>
+    <ul class="toc-list">
+        {
+            items.map((item) => (
+                <li class:list={[{ "toc-l3": item.level === 3 }]}>
+                    <a href={`#${item.id}`}>{item.text}</a>
+                </li>
+            ))
+        }
+    </ul>
+</nav>
+
+<script>
+    // TOC 抽屉开关（仅 1200–1879px 抽屉模式可见标签）
+    const tocTab = document.querySelector<HTMLButtonElement>(".toc-tab");
+    const tocRail = document.getElementById("toc-panel");
+    if (tocTab && tocRail) {
+        const setOpen = (open: boolean) => {
+            tocRail.classList.toggle("open", open);
+            tocTab.setAttribute("aria-expanded", String(open));
+        };
+        tocTab.addEventListener("click", () =>
+            setOpen(!tocRail.classList.contains("open")),
+        );
+        // 点目录链接跳转后自动收起抽屉
+        tocRail.addEventListener("click", (e) => {
+            if ((e.target as HTMLElement).closest("a")) setOpen(false);
+        });
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") setOpen(false);
+        });
+    }
+
+    // 滚到页脚时隐藏浮轨，避免透明目录压在深色页脚上
+    const footerEl = document.querySelector("footer");
+    if (tocRail && footerEl && "IntersectionObserver" in window) {
+        new IntersectionObserver(
+            (entries) =>
+                entries.forEach((en) =>
+                    tocRail.classList.toggle("toc-at-footer", en.isIntersecting),
+                ),
+            { threshold: 0 },
+        ).observe(footerEl);
+    }
+
+    // Scrollspy：滚过哪个标题就高亮哪条目录
+    const tocLinks = Array.from(
+        document.querySelectorAll<HTMLAnchorElement>(".toc-list a"),
+    );
+    if (tocLinks.length) {
+        const heads = tocLinks
+            .map((a) => document.getElementById(a.getAttribute("href")!.slice(1)))
+            .filter((el): el is HTMLElement => !!el);
+        const setActive = (id: string) =>
+            tocLinks.forEach((a) =>
+                a.classList.toggle("active", a.getAttribute("href") === `#${id}`),
+            );
+        const onScroll = () => {
+            let current = heads[0]?.id || "";
+            for (const h of heads) {
+                if (h.getBoundingClientRect().top <= 120) current = h.id;
+                else break;
+            }
+            setActive(current);
+        };
+        // rAF 节流：平滑滚动期间 scroll 事件连续触发，每帧最多重算一次高亮
+        let ticking = false;
+        const onScrollFrame = () => {
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(() => {
+                onScroll();
+                ticking = false;
+            });
+        };
+        onScroll();
+        document.addEventListener("scroll", onScrollFrame, { passive: true });
+    }
+</script>
+
+<style>
+    .toc-tab,
+    .toc-rail {
+        display: none;
+    }
+
+    @media screen and (min-width: 1200px) {
+        /* 抽屉模式：左缘竖排标签 + 滑出白卡面板 */
+        .toc-tab {
+            display: block;
+            position: fixed;
+            left: 0;
+            top: 45%;
+            z-index: 901;
+            writing-mode: vertical-rl;
+            background: #69574a;
+            color: #fff;
+            border: none;
+            border-radius: 0 8px 8px 0;
+            padding: 0.9rem 0.5rem;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(105, 87, 74, 0.35);
+            transition: background-color 0.2s;
+        }
+        .toc-tab:hover {
+            background: #5a4a3e;
+        }
+
+        .toc-rail {
+            display: block;
+            position: fixed;
+            left: 0;
+            top: 88px;
+            z-index: 900;
+            width: 264px;
+            max-height: calc(100vh - 120px);
+            overflow-y: auto;
+            scrollbar-width: thin;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-left: none;
+            border-radius: 0 12px 12px 0;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+            padding: 1rem 1rem 1.25rem;
+            transform: translateX(-105%);
+            transition:
+                transform 0.25s ease,
+                opacity 0.25s ease;
+        }
+        .toc-rail.open {
+            transform: translateX(0);
+        }
+    }
+
+    /* 超宽屏：左 gutter 足够，浮轨常驻，无需标签 */
+    @media screen and (min-width: 1880px) {
+        .toc-tab {
+            display: none;
+        }
+        .toc-rail {
+            transform: none;
+            /* 浮轨要落在 1400 容器左边的空隙里。position:fixed 的包含块是不含滚动条的
+               可视区，而 100vw 含滚动条，所以旧写法会把轨往右推半条滚动条（实测 7.5px），
+               与正文左缘的对齐就好看不准。宽度走 global.css 的 --inner-w（= clientWidth）。 */
+            left: calc((var(--inner-w) - 1400px) / 2 - 236px);
+            top: 96px;
+            width: 212px;
+            background: transparent;
+            border: none;
+            border-left: 2px solid #d8c6b2;
+            border-radius: 0;
+            box-shadow: none;
+            padding: 0.25rem 0 0.25rem 1rem;
+        }
+    }
+
+    /* 滚到页脚时隐藏浮轨，避免透明目录压在深色页脚上 */
+    .toc-rail.toc-at-footer {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .toc-title {
+        margin: 0 0 0.6rem;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #69574a;
+    }
+
+    .toc-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+    }
+
+    .toc-list a {
+        display: block;
+        padding: 0.3rem 0.5rem;
+        border-radius: 6px;
+        color: #475569;
+        font-size: 0.85rem;
+        line-height: 1.45;
+        text-decoration: none;
+        transition:
+            color 0.15s,
+            background-color 0.15s;
+    }
+
+    .toc-list .toc-l3 a {
+        padding-left: 1.1rem;
+        font-size: 0.8rem;
+        color: #64748b;
+    }
+
+    .toc-list a:hover,
+    .toc-list a.active {
+        color: #c09020;
+        background: #faf6f3;
+    }
+
+    /* 注意：active 不改 font-weight。加粗会改变字形宽度→重新换行→行数变化→
+       整个目录跳高度。仅用颜色+背景高亮，度量不变，布局稳定。 */
+</style>

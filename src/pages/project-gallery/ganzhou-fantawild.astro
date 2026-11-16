@@ -13,6 +13,7 @@ export const prerender = true;
 
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PageHero from "../../components/PageHero.astro";
+import PageToc from "../../components/PageToc.astro";
 import InquiryButton from "../../components/InquiryButton.astro";
 
 const pageTitle = "Curved Aluminium Panels: Ganzhou Case Study";
@@ -46,6 +47,19 @@ const acts = [
     { no: "02", en: "Model", cn: "Break every surface into individual panels" },
     { no: "03", en: "Fabricate", cn: "Shop-draw, unroll, form and coat each panel" },
     { no: "04", en: "Install", cn: "Number, ship, fix — and check against the model" },
+];
+
+// 目录条目与下方各 h2 的 id 一一对应（静态页手写，blog 页是解析出来的）；
+// 目录里的文本比 h2 短，一行能读完，scrollspy 高亮才不跳行。
+const toc = [
+    { id: "problem", text: "The problem to solve" },
+    { id: "act-1", text: "Act 01 — Survey the steel" },
+    { id: "act-2", text: "Act 02 — Panel-by-panel model" },
+    { id: "act-3", text: "Act 03 — Shop drawings & fabrication" },
+    { id: "act-4", text: "Act 04 — Installation & handover" },
+    { id: "scope", text: "What MEIYU delivered" },
+    { id: "numbers", text: "Numbers & their sources" },
+    { id: "faq", text: "Procurement FAQ" },
 ];
 ---
 
@@ -88,6 +102,8 @@ const acts = [
         </a>
     </PageHero>
 
+    <PageToc items={toc} />
+
     <section class="gc-wrap">
         <div class="gc-acts">
             {
@@ -103,7 +119,7 @@ const acts = [
     </section>
 
     <section class="gc-wrap">
-        <h2 class="gc-h2">The problem this project actually had to solve</h2>
+        <h2 class="gc-h2" id="problem">The problem this project actually had to solve</h2>
         <div class="gc-prose">
             <p>
                 Theme-park architecture is the worst case for a facade
@@ -155,7 +171,7 @@ const acts = [
     </section>
 
     <section class="gc-wrap">
-        <h2 class="gc-h2">
+        <h2 class="gc-h2" id="act-1">
             <span class="gc-act-chip">Act 01</span> Survey — measuring the
             steel that was actually erected
         </h2>
@@ -206,7 +222,7 @@ const acts = [
     </section>
 
     <section class="gc-wrap">
-        <h2 class="gc-h2">
+        <h2 class="gc-h2" id="act-2">
             <span class="gc-act-chip">Act 02</span> Model — breaking every
             surface into individual panels
         </h2>
@@ -284,7 +300,7 @@ const acts = [
     </section>
 
     <section class="gc-wrap">
-        <h2 class="gc-h2">
+        <h2 class="gc-h2" id="act-3">
             <span class="gc-act-chip">Act 03</span> Fabricate — shop-draw,
             unroll, form and coat each panel
         </h2>
@@ -401,7 +417,7 @@ const acts = [
     </section>
 
     <section class="gc-wrap">
-        <h2 class="gc-h2">
+        <h2 class="gc-h2" id="act-4">
             <span class="gc-act-chip">Act 04</span> Install — the same part,
             designed and standing
         </h2>
@@ -467,7 +483,7 @@ const acts = [
     </section>
 
     <section class="gc-wrap">
-        <h2 class="gc-h2">What MEIYU carried on this project</h2>
+        <h2 class="gc-h2" id="scope">What MEIYU carried on this project</h2>
         <p class="gc-sub">
             The short answer a procurement manager needs: everything between
             the erected steel and the finished, numbered panel package.
@@ -552,7 +568,7 @@ const acts = [
     </section>
 
     <section class="gc-wrap">
-        <h2 class="gc-h2">Numbers on this page, and where they come from</h2>
+        <h2 class="gc-h2" id="numbers">Numbers on this page, and where they come from</h2>
         <p class="gc-sub">
             Every figure is traceable to a drawing, a model file or a
             project-date stamp. Where a number is not ours to publish, the
@@ -611,7 +627,7 @@ const acts = [
     </section>
 
     <section class="gc-wrap">
-        <h2 class="gc-h2">Questions procurement teams ask us about jobs like this</h2>
+        <h2 class="gc-h2" id="faq">Questions procurement teams ask us about jobs like this</h2>
         <details class="gc-faq" open>
             <summary>
                 Do you need the steel to be finished before you can start?
@@ -691,9 +707,9 @@ const acts = [
 
 <style>
     .gc-wrap {
-        max-width: 1180px;
+        /* 宽度跟全站 .container（max-width 1400）走，不再自己压到 1180：
+           之前比其它页窄一截，hero 全幅而内容缩一块，观感断层。 */
         margin: 0 auto 4.5rem;
-        padding: 0 0.25rem;
     }
     .gc-h2 {
         font-size: clamp(1.5rem, 3vw, 2.1rem);
@@ -701,6 +717,8 @@ const acts = [
         color: #2b2119;
         margin: 0 0 1.25rem;
         line-height: 1.25;
+        /* TOC 锚点跳转时避开 sticky 站头（与 blog 正文 [id] 同口径） */
+        scroll-margin-top: 96px;
     }
     .gc-sub {
         color: #6b5d50;
@@ -712,6 +730,8 @@ const acts = [
         line-height: 1.95;
         margin: 0 0 1.1rem;
         font-size: 1.02rem;
+        /* 满栏段落限行长；双栏 grid 里列宽本就小于此值，不受影响 */
+        max-width: 68ch;
     }
     .gc-prose em {
         color: #8a5a18;
@@ -938,7 +958,9 @@ const acts = [
         background: linear-gradient(135deg, #4a3d32 0%, #69574a 100%);
         color: #fff;
         padding: 4rem 1.5rem;
-        margin: 5rem 0 0;
+        /* 全幅深色带：出血走 global.css 的 --bleed（与 PageHero 同一算法），
+           不用 calc(50% - 50vw)：那会把 html 横向撑出半条滚动条。 */
+        margin: 5rem var(--bleed) 0;
     }
     .gc-cta-inner {
         max-width: 900px;
