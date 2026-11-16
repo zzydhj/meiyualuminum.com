@@ -336,39 +336,37 @@ const toc = [
                     the wrong zone.
                 </p>
             </div>
-            <div class="gc-stack">
-                <figure class="gc-fig">
-                    <img
-                        src={IMG.archElevation}
-                        alt="Gate arch exterior and interior elevation shop drawings at 1:100 showing the full 66-metre arch geometry, triangular fins and level markers up to plus sixteen metres"
-                        loading="lazy"
-                        decoding="async"
-                        width="1800"
-                        height="1271"
-                    />
-                    <figcaption>
-                        Gate arch exterior and interior elevations, 1:100 —
-                        the full 66 m geometry with the triangular fin
-                        junctions, crowned at +16.000 m.
-                    </figcaption>
-                </figure>
-                <figure class="gc-fig">
-                    <img
-                        src={IMG.soffitPlan}
-                        alt="Arch soffit ceiling plan shop drawing at 1:100 showing the panel grid over the gate opening with luminaire positions"
-                        loading="lazy"
-                        decoding="async"
-                        width="1800"
-                        height="1271"
-                    />
-                    <figcaption>
-                        Arch soffit plan, 1:100 — the panel grid over the
-                        opening coordinated with the lighting layout.
-                    </figcaption>
-                </figure>
-            </div>
+            <figure class="gc-fig">
+                <img
+                    src={IMG.archElevation}
+                    alt="Gate arch exterior and interior elevation shop drawings at 1:100 showing the full 66-metre arch geometry, triangular fins and level markers up to plus sixteen metres"
+                    loading="lazy"
+                    decoding="async"
+                    width="1800"
+                    height="1271"
+                />
+                <figcaption>
+                    Gate arch exterior and interior elevations, 1:100 —
+                    the full 66 m geometry with the triangular fin
+                    junctions, crowned at +16.000 m.
+                </figcaption>
+            </figure>
         </div>
         <div class="gc-duo gc-duo-flip">
+            <figure class="gc-fig">
+                <img
+                    src={IMG.soffitPlan}
+                    alt="Arch soffit ceiling plan shop drawing at 1:100 showing the panel grid over the gate opening with luminaire positions"
+                    loading="lazy"
+                    decoding="async"
+                    width="1800"
+                    height="1271"
+                />
+                <figcaption>
+                    Arch soffit plan, 1:100 — the panel grid over the
+                    opening coordinated with the lighting layout.
+                </figcaption>
+            </figure>
             <figure class="gc-fig">
                 <img
                     src={IMG.mt06}
@@ -383,6 +381,8 @@ const toc = [
                     alloy trim MT-01 called out panel by panel.
                 </figcaption>
             </figure>
+        </div>
+        <div class="gc-duo gc-duo-flip">
             <figure class="gc-fig">
                 <img
                     src={IMG.ringDrawing}
@@ -398,22 +398,22 @@ const toc = [
                     wood-grain aluminium colour code.
                 </figcaption>
             </figure>
+            <figure class="gc-fig">
+                <img
+                    src={IMG.wingDrawing}
+                    alt="Stage wing decoration shop drawing showing top, front and side elevations of the faceted feather with per-panel wood-grain metal panel colour codes"
+                    loading="lazy"
+                    decoding="async"
+                    width="1800"
+                    height="1013"
+                />
+                <figcaption>
+                    Stage wing decoration drawing — 7,535 × 5,700 mm faceted
+                    feather in top, front and side views, coating codes tied
+                    to individual wedges.
+                </figcaption>
+            </figure>
         </div>
-        <figure class="gc-fig gc-fig-wide">
-            <img
-                src={IMG.wingDrawing}
-                alt="Stage wing decoration shop drawing showing top, front and side elevations of the faceted feather with per-panel wood-grain metal panel colour codes"
-                loading="lazy"
-                decoding="async"
-                width="1800"
-                height="1013"
-            />
-            <figcaption>
-                Stage wing decoration drawing — 7,535 × 5,700 mm faceted
-                feather in top, front and side views, coating codes tied to
-                individual wedges.
-            </figcaption>
-        </figure>
     </section>
 
     <section class="gc-wrap">
@@ -421,50 +421,51 @@ const toc = [
             <span class="gc-act-chip">Act 04</span> Install — the same part,
             designed and standing
         </h2>
-        <div class="gc-duo">
-            <div class="gc-prose">
-                <p>
-                    Panels arrive numbered against the model, in the sequence
-                    the erection crew needs. Because the geometry was taken
-                    from the erected steel, installation is assembly: fix to
-                    the anchor points, close the joints, and the line reads
-                    true. The pair below is the same gate arch — the design
-                    intent first, then the building after handover, lit at
-                    night with the finish crews still on the boom lifts.
-                </p>
-                <p>
-                    The joint widths, the crown profile and the fin junctions
-                    in the night photograph are the ones drawn on the 1:100
-                    elevations and broken apart in the fabrication model.
-                    Nothing in between was guessed.
-                </p>
-            </div>
-            <div class="gc-pair">
-                <figure class="gc-fig">
-                    <img
-                        src={IMG.archRender}
-                        alt="Design render of the park gate arch before construction, showing the curved aluminium panel divisions and gold wood-grain zones"
-                        loading="lazy"
-                        decoding="async"
-                        width="1244"
-                        height="1254"
-                    />
-                    <figcaption>Design intent — the arch as drawn.</figcaption>
-                </figure>
-                <figure class="gc-fig">
-                    <img
-                        src={IMG.night}
-                        alt="Completed park gate arch at night after handover, the same double-curved aluminium panels and lighting as the design render"
-                        loading="lazy"
-                        decoding="async"
-                        width="1800"
-                        height="1350"
-                    />
-                    <figcaption>
-                        As built — the same arch after handover.
-                    </figcaption>
-                </figure>
-            </div>
+        {/* 文字整段在上、对照图并排在下的原因：两段文字对两张竖叠大图会把左列
+           拉出一大块空白（业主 2026-11-16 反馈）；而「设计 ↔ 完工」同屏并排
+           本来就是对照读法。 */}
+        <div class="gc-prose">
+            <p>
+                Panels arrive numbered against the model, in the sequence
+                the erection crew needs. Because the geometry was taken
+                from the erected steel, installation is assembly: fix to
+                the anchor points, close the joints, and the line reads
+                true. The pair below is the same gate arch — the design
+                intent first, then the building after handover, lit at
+                night with the finish crews still on the boom lifts.
+            </p>
+            <p>
+                The joint widths, the crown profile and the fin junctions
+                in the night photograph are the ones drawn on the 1:100
+                elevations and broken apart in the fabrication model.
+                Nothing in between was guessed.
+            </p>
+        </div>
+        <div class="gc-pair">
+            <figure class="gc-fig">
+                <img
+                    src={IMG.archRender}
+                    alt="Design render of the park gate arch before construction, showing the curved aluminium panel divisions and gold wood-grain zones"
+                    loading="lazy"
+                    decoding="async"
+                    width="1244"
+                    height="1254"
+                />
+                <figcaption>Design intent — the arch as drawn.</figcaption>
+            </figure>
+            <figure class="gc-fig">
+                <img
+                    src={IMG.night}
+                    alt="Completed park gate arch at night after handover, the same double-curved aluminium panels and lighting as the design render"
+                    loading="lazy"
+                    decoding="async"
+                    width="1800"
+                    height="1350"
+                />
+                <figcaption>
+                    As built — the same arch after handover.
+                </figcaption>
+            </figure>
         </div>
         <figure class="gc-fig gc-fig-wide">
             <img
@@ -840,11 +841,6 @@ const toc = [
         gap: 22px;
     }
 
-    .gc-stack {
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
-    }
     .gc-fig {
         margin: 0;
         background: #fff;
@@ -870,9 +866,18 @@ const toc = [
         margin-top: 26px;
     }
     .gc-pair {
-        display: flex;
-        flex-direction: column;
-        gap: 18px;
+        /* 设计 ↔ 完工同屏并排；两图强制同一 4:3 画面高，图注底线对齐。
+           效果图本是 1:1，cover + 顶部对齐只裁掉底部广场地面，拱尖不碰；
+           夜景实拍本就是 4:3，零裁切。 */
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+        margin: 1.5rem 0 0;
+    }
+    .gc-pair .gc-fig img {
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        object-position: center top;
     }
 
     .gc-models {
@@ -1009,7 +1014,8 @@ const toc = [
         }
         .gc-pain,
         .gc-duo,
-        .gc-duo-flip {
+        .gc-duo-flip,
+        .gc-pair {
             grid-template-columns: 1fr;
         }
     }

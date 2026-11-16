@@ -182,13 +182,16 @@ const { items } = Astro.props;
                与正文左缘的对齐就好看不准。宽度走 global.css 的 --inner-w（= clientWidth）。 */
             left: calc((var(--inner-w) - 1400px) / 2 - 236px);
             top: 96px;
-            width: 212px;
-            background: transparent;
-            border: none;
+            width: 236px;
+            /* 原本是透明浮轨只留左边线：blog 页 hero 是浅色图能读，案例页的深色夜景
+               banner 上灰字几乎消失（业主 2026-11-16 反馈）。常驻模式也给白卡底，
+               任何 hero 颜色下都读得清；左边线 brass 色保留作身份。 */
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid #e2e8f0;
             border-left: 2px solid #d8c6b2;
-            border-radius: 0;
-            box-shadow: none;
-            padding: 0.25rem 0 0.25rem 1rem;
+            border-radius: 0 12px 12px 0;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+            padding: 1rem 1rem 1.25rem;
         }
     }
 
