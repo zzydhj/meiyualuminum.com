@@ -183,6 +183,89 @@ const websiteJsonLd = {
   </section>
 
   {
+    /* ===== Featured Case Study Band（2026-11-16 业主指定）=====
+       首页要一屏特别显眼的入口，用案例页的夜景拱门 banner 引到
+       /project-gallery/ganzhou-fantawild/，放在 hero 之后第二屏。
+       性能口径（不许拖慢首页）：背景图 markup 里不给 src（挂 data-src），
+       P1.5 / P4 都采不到它；由下方 IO 在「带子进视口 且 hero 已拿到画面」时
+       才注入——与画廊首格同一套门控哲学，首屏带宽永远先给 hero。
+       用户滚到带子 = 用户动作，与 wireGalleryTabs「切 Tab 全力加载」同级。 */
+  }
+  <section class="hcb-band" id="caseBand" aria-label="Featured project case study">
+    <div class="hcb-bg" aria-hidden="true">
+      <img
+        class="hcb-img"
+        data-src="https://file.meiyualuminum.com/products/ganzhou-fantawild/gate-arch-night-as-built-b65035.webp"
+        alt=""
+        width="1800"
+        height="1350"
+        loading="lazy"
+        decoding="async"
+        fetchpriority="low"
+        data-no-watermark
+      />
+    </div>
+    <div class="hcb-scrim" aria-hidden="true"></div>
+    <div class="hcb-glow" aria-hidden="true"></div>
+
+    <div class="hcb-inner">
+      <span class="hcb-eyebrow">Featured Case Study · Ganzhou, China</span>
+      <h2 class="hcb-title">
+        2,160.7 m² of Curved Aluminium.
+        <span class="hcb-gold">One Project, Every Capability.</span>
+      </h2>
+      <p class="hcb-sub">
+        Ganzhou Fantawild Water Park: a 66 m gate arch and a 15.8 m stage ring,
+        surveyed from the erected steel, modelled panel by panel, shop-detailed,
+        fabricated in our own plant and installed to the model. Walk the whole
+        chain — front to back.
+      </p>
+
+      <ol class="hcb-chain">
+        <li>
+          <a href="/project-gallery/ganzhou-fantawild/#act-1">
+            <i>01</i><b>Survey</b><em>Measure the erected steel</em>
+          </a>
+        </li>
+        <li>
+          <a href="/project-gallery/ganzhou-fantawild/#act-2">
+            <i>02</i><b>Model</b><em>Break it into numbered panels</em>
+          </a>
+        </li>
+        <li>
+          <a href="/project-gallery/ganzhou-fantawild/#act-3">
+            <i>03</i><b>Fabricate</b><em>Shop-draw, form, coat</em>
+          </a>
+        </li>
+        <li>
+          <a href="/project-gallery/ganzhou-fantawild/#act-4">
+            <i>04</i><b>Install</b><em>Fix to the model, hand over</em>
+          </a>
+        </li>
+      </ol>
+
+      <div class="hcb-stats">
+        <div><b>66 m</b><span>Gate elevation</span></div>
+        <div><b>+16.0 m</b><span>Arch crown</span></div>
+        <div><b>15.8 m</b><span>Stage screen ring</span></div>
+        <div><b>2023–25</b><span>Engineering window</span></div>
+      </div>
+
+      <div class="hcb-cta">
+        <a class="hcb-btn" href="/project-gallery/ganzhou-fantawild/">
+          Walk the Full Case Study
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="hcb-ghost" href="/project-gallery/ganzhou-fantawild/#scope">
+          What MEIYU delivered
+        </a>
+      </div>
+    </div>
+
+    <span class="hcb-tag">As-built photo · not a render</span>
+  </section>
+
+  {
     /* ===== Video Gallery Section (scroll-triggered autoplay) =====
        紧跟 banner 的第一块：这里全是已完工项目的实拍视频（2026-10-13 用户指定），
        把最强的信任资产放在最前；12 道工序带移到 Explore Our Product Lines 之后。 */
@@ -2592,6 +2675,336 @@ const websiteJsonLd = {
       font-size: 0.8rem;
     }
   }
+
+  /* ===== Featured Case Study Band（首页第二屏全幅引导带）=====
+     配色取自夜景实拍本身：深夜蓝底 + 拱门灯光的 brass 金 + 暖棕中性，
+     与全站棕金体系同源但更沉，让照片当主角。出血走 --bleed（不用 50vw）。 */
+  .hcb-band {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    margin: 0 var(--bleed);
+    min-height: clamp(620px, 94vh, 980px);
+    display: flex;
+    align-items: center;
+    background: #0b1020;
+    color: #fff;
+  }
+  .hcb-bg {
+    position: absolute;
+    inset: -6% 0;
+    z-index: -3;
+    will-change: transform;
+  }
+  .hcb-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 68% 42%;
+    opacity: 0;
+    transition: opacity 0.9s ease;
+    transform: scale(1.05);
+    animation: hcb-kenburns 24s ease-in-out infinite alternate;
+  }
+  .hcb-band.hcb-on .hcb-img {
+    opacity: 1;
+  }
+  @keyframes hcb-kenburns {
+    from {
+      transform: scale(1.05);
+    }
+    to {
+      transform: scale(1.13);
+    }
+  }
+  .hcb-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background: linear-gradient(
+        100deg,
+        rgba(8, 11, 22, 0.93) 0%,
+        rgba(8, 11, 22, 0.74) 40%,
+        rgba(8, 11, 22, 0.3) 68%,
+        rgba(8, 11, 22, 0.5) 100%
+      ),
+      linear-gradient(180deg, rgba(8, 11, 22, 0.5) 0%, transparent 30%, rgba(8, 11, 22, 0.72) 100%);
+  }
+  .hcb-glow {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(
+      circle at 68% 38%,
+      rgba(240, 201, 106, 0.2),
+      transparent 55%
+    );
+    pointer-events: none;
+  }
+  .hcb-inner {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 96px 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 22px;
+  }
+  /* 入场：进视口后逐件浮现（IO 加 .hcb-in），延迟按顺序排 */
+  .hcb-inner > * {
+    opacity: 0;
+    transform: translateY(26px);
+    transition:
+      opacity 0.7s ease,
+      transform 0.7s ease;
+  }
+  .hcb-band.hcb-in .hcb-inner > * {
+    opacity: 1;
+    transform: none;
+  }
+  .hcb-band.hcb-in .hcb-inner > :nth-child(1) { transition-delay: 0.05s; }
+  .hcb-band.hcb-in .hcb-inner > :nth-child(2) { transition-delay: 0.15s; }
+  .hcb-band.hcb-in .hcb-inner > :nth-child(3) { transition-delay: 0.25s; }
+  .hcb-band.hcb-in .hcb-inner > :nth-child(4) { transition-delay: 0.38s; }
+  .hcb-band.hcb-in .hcb-inner > :nth-child(5) { transition-delay: 0.5s; }
+  .hcb-band.hcb-in .hcb-inner > :nth-child(6) { transition-delay: 0.62s; }
+
+  .hcb-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 14px;
+    border: 1px solid rgba(240, 201, 106, 0.4);
+    border-radius: 999px;
+    background: rgba(240, 201, 106, 0.1);
+    color: #f0c96a;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .hcb-title {
+    margin: 0;
+    max-width: 860px;
+    font-size: clamp(2rem, 4.6vw, 3.6rem);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.5px;
+  }
+  .hcb-gold {
+    display: block;
+    color: #f0c96a;
+  }
+  .hcb-sub {
+    margin: 0;
+    max-width: 660px;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 1rem;
+    line-height: 1.85;
+  }
+
+  /* 能力链：四幕深链到案例页对应章节；窄屏横滑 + 主题色滚动条 */
+  .hcb-chain {
+    list-style: none;
+    display: flex;
+    gap: 28px;
+    width: 100%;
+    max-width: 940px;
+    margin: 6px 0 0;
+    padding: 0;
+  }
+  .hcb-chain li {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+  .hcb-chain li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 30px;
+    right: -28px;
+    width: 28px;
+    height: 2px;
+    background: linear-gradient(90deg, rgba(240, 201, 106, 0.7), rgba(240, 201, 106, 0.12));
+  }
+  .hcb-chain a {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    height: 100%;
+    padding: 14px 16px;
+    border: 1px solid rgba(240, 201, 106, 0.22);
+    border-radius: 12px;
+    background: rgba(10, 14, 26, 0.55);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    text-decoration: none;
+    transition:
+      transform 0.25s ease,
+      border-color 0.25s ease,
+      background 0.25s ease;
+  }
+  .hcb-chain a:hover {
+    transform: translateY(-4px);
+    border-color: rgba(240, 201, 106, 0.65);
+    background: rgba(240, 201, 106, 0.12);
+  }
+  .hcb-chain i {
+    font-style: normal;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    color: #f0c96a;
+  }
+  .hcb-chain b {
+    font-size: 1.02rem;
+    font-weight: 700;
+  }
+  .hcb-chain em {
+    font-style: normal;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.62);
+  }
+
+  .hcb-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px 44px;
+    margin-top: 4px;
+  }
+  .hcb-stats b {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #f0c96a;
+    line-height: 1.2;
+  }
+  .hcb-stats span {
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .hcb-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    margin-top: 6px;
+  }
+  .hcb-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 26px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #f0c96a, #c09020);
+    color: #241a08;
+    font-size: 0.98rem;
+    font-weight: 800;
+    text-decoration: none;
+    box-shadow: 0 8px 24px rgba(192, 144, 32, 0.35);
+    transition:
+      transform 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+  .hcb-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 34px rgba(192, 144, 32, 0.5);
+  }
+  .hcb-btn svg {
+    transition: transform 0.25s ease;
+  }
+  .hcb-btn:hover svg {
+    transform: translateX(4px);
+  }
+  .hcb-ghost {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(240, 201, 106, 0.5);
+    padding-bottom: 2px;
+    transition: color 0.2s ease;
+  }
+  .hcb-ghost:hover {
+    color: #f0c96a;
+  }
+  .hcb-tag {
+    position: absolute;
+    top: 22px;
+    right: 26px;
+    z-index: 2;
+    padding: 5px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    background: rgba(10, 14, 26, 0.5);
+    backdrop-filter: blur(6px);
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 900px) {
+    .hcb-inner {
+      padding: 76px 1rem;
+    }
+    .hcb-chain {
+      overflow-x: auto;
+      gap: 14px;
+      padding-bottom: 10px;
+      scrollbar-width: thin;
+      scrollbar-color: #c09020 rgba(255, 255, 255, 0.12);
+    }
+    .hcb-chain li {
+      flex: 0 0 200px;
+    }
+    .hcb-chain li:not(:last-child)::after {
+      display: none;
+    }
+    .hcb-chain::-webkit-scrollbar {
+      height: 6px;
+    }
+    .hcb-chain::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 3px;
+    }
+    .hcb-chain::-webkit-scrollbar-thumb {
+      background: #c09020;
+      border-radius: 3px;
+    }
+    .hcb-tag {
+      top: 14px;
+      right: 14px;
+    }
+    .hcb-stats {
+      gap: 16px 28px;
+    }
+  }
+  @media (max-width: 560px) {
+    .hcb-stats > div {
+      flex: 0 1 calc(50% - 14px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hcb-img {
+      animation: none;
+      transform: none;
+    }
+    .hcb-bg {
+      transform: none !important;
+    }
+    .hcb-inner > * {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
 </style>
 
 {/* is:global: JS 通过 innerHTML 动态生成案例列表 DOM，作用域样式无法覆盖 */}
@@ -3143,4 +3556,92 @@ const websiteJsonLd = {
   anim("meiyu-sC", 14);
   anim("meiyu-sP", 40, "+");
   anim("meiyu-sK", 25, "+");
+
+  /* ===== Featured Case Study Band：门控加载 + 入场 + 视差 =====
+     背景图 markup 无 src，P1.5/P4 采不到；这里 IO 进视口才注入，且等 hero
+     拿到画面（readyState>=2，12s 耐心上限，与画廊首格同口径）——首屏带宽
+     永远先给 hero。注入后 .hcb-on 淡入。视差只跑合成层 transform，rAF 节流，
+     带子不在视口就不算；prefers-reduced-motion 全关。 */
+  (() => {
+    const band = document.getElementById("caseBand");
+    if (!band) return;
+    const img = band.querySelector<HTMLImageElement>(".hcb-img");
+    const bg = band.querySelector<HTMLElement>(".hcb-bg");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const heroV = document.querySelector<HTMLVideoElement>(".video-hero-bg");
+
+    let injected = false;
+    const inject = () => {
+      if (injected || !img) return;
+      injected = true;
+      const src = img.dataset.src;
+      if (!src) return;
+      img.loading = "eager";
+      img.addEventListener("load", () => band.classList.add("hcb-on"), { once: true });
+      img.src = src;
+      // 缓存命中时 load 可能已错过：complete 就直接亮
+      if (img.complete && img.naturalWidth > 0) band.classList.add("hcb-on");
+    };
+    const whenHeroThen = (fn: () => void) => {
+      if (!heroV || heroV.readyState >= 2) return fn();
+      let done = false;
+      const go = () => {
+        if (done) return;
+        done = true;
+        fn();
+      };
+      heroV.addEventListener("loadeddata", () => {
+        if (heroV.readyState >= 2) go();
+      });
+      setTimeout(go, 12000);
+    };
+
+    let active = false;
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((en) => {
+            active = en.isIntersecting;
+            if (en.isIntersecting) {
+              band.classList.add("hcb-in");
+              whenHeroThen(inject);
+              io.disconnect();
+            }
+          });
+        },
+        { threshold: 0.15 },
+      );
+      io.observe(band);
+      // 视差开关用第二个 IO（不 disconnect），只翻 active 标志
+      const pio = new IntersectionObserver(
+        (entries) => entries.forEach((en) => (active = en.isIntersecting)),
+        { threshold: 0 },
+      );
+      pio.observe(band);
+    } else {
+      band.classList.add("hcb-in");
+      whenHeroThen(inject);
+      active = true;
+    }
+
+    if (!reduce && bg) {
+      let ticking = false;
+      const paint = () => {
+        ticking = false;
+        if (!active) return;
+        const r = band.getBoundingClientRect();
+        const vh = window.innerHeight || 1;
+        // 带子中心相对视口中心的偏移，归一化到 [-1,1]，映射 ±36px
+        const p = Math.max(-1, Math.min(1, (vh / 2 - (r.top + r.height / 2)) / vh));
+        bg.style.transform = `translate3d(0, ${(p * 36).toFixed(1)}px, 0)`;
+      };
+      const onScroll = () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(paint);
+      };
+      document.addEventListener("scroll", onScroll, { passive: true });
+      paint();
+    }
+  })();
 </script>
