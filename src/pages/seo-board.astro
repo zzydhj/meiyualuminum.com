@@ -164,12 +164,24 @@ const LOGO = "https://file.meiyualuminum.com/home/logo-1.png";
         .sb-login { position: relative; z-index: 2; height: 100%; display: grid; grid-template-columns: 1.05fr .95fr; }
         .sb-login-art {
             position: relative; overflow: hidden; padding: 48px 56px;
-            display: flex; flex-direction: column; justify-content: space-between;
-            border-right: 1px solid var(--line);
+            display: flex; flex-direction: column;
             background:
                 radial-gradient(66% 58% at 18% 8%, rgba(192, 138, 23, .26), transparent 60%),
                 radial-gradient(58% 58% at 92% 92%, rgba(47, 124, 246, .22), transparent 62%),
                 linear-gradient(158deg, #ffffff, #e7ecf5 72%);
+        }
+        /* 幕墙线稿：右下角大尺寸但压得很低，像玻璃后面透出来的楼；mask 往上淡出，
+           慢浮动避免死板。它是唯一给左列填空的东西——图形不是文字，不破坏瘦身要求 */
+        .sb-art-facade {
+            position: absolute; right: -24px; bottom: 34px; z-index: 0;
+            width: min(48%, 480px); color: var(--brass); opacity: .5;
+            mask-image: linear-gradient(180deg, transparent, #000 34%);
+            -webkit-mask-image: linear-gradient(180deg, transparent, #000 34%);
+            animation: sb-float 12s ease-in-out infinite;
+        }
+        @keyframes sb-float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
         }
         .sb-login-art::after {
             content: ""; position: absolute; inset: 0;
@@ -194,10 +206,38 @@ const LOGO = "https://file.meiyualuminum.com/home/logo-1.png";
             background: linear-gradient(96deg, var(--brass), var(--brass-hi) 38%, var(--blue));
             -webkit-background-clip: text; background-clip: text; color: transparent;
         }
-        .sb-login-form { display: grid; place-items: center; padding: 40px; position: relative; z-index: 2; background: var(--surface); }
-        .sb-login-card { width: min(390px, 100%); }
+        .sb-login-form {
+            display: grid; place-items: center; padding: 40px; position: relative; z-index: 2;
+            /* 半透明 + 背景模糊：左列的极光能透过来，右列不再是一整块死白 */
+            background: rgba(255, 255, 255, .66); backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+        /* 中缝不再是平灰线：两端淡出的黄铜→蓝渐变发丝，和标题渐变同一色序 */
+        .sb-login-form::before {
+            content: ""; position: absolute; left: 0; top: 10%; bottom: 10%; width: 1px;
+            background: linear-gradient(180deg, transparent, var(--brass-hi) 32%, rgba(26, 95, 214, .55) 68%, transparent);
+        }
+        .sb-login-card {
+            position: relative; width: min(390px, 100%);
+            padding: 36px 34px 32px; border: 1px solid var(--line); border-radius: var(--r-lg);
+            background: var(--surface);
+            box-shadow: var(--sh-2), 0 34px 64px -42px rgba(16, 24, 40, .34);
+        }
+        /* 卡片顶边一条黄铜→蓝渐变发丝：名片卡的高级感就靠这一条 */
+        .sb-login-card::before {
+            content: ""; position: absolute; left: -1px; right: -1px; top: -1px; height: 3px;
+            border-radius: var(--r-lg) var(--r-lg) 0 0;
+            background: linear-gradient(90deg, var(--brass), var(--brass-hi) 45%, var(--blue));
+        }
+        /* 六边形徽记：描 logo 里那个 MY 六边形，纯线稿，居中当印章 */
+        .sb-card-hex { display: block; width: 34px; height: 38px; margin: 0 auto 16px; color: var(--brass); opacity: .9; }
         .sb-dot { width: 6px; height: 6px; border-radius: 99px; background: var(--green); box-shadow: 0 0 0 3px rgba(10, 139, 87, .16); flex: none; }
-        .sb-login-card h2 { margin: 0 0 22px; font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
+        .sb-login-card h2 { margin: 0 0 24px; font-size: 24px; font-weight: 700; letter-spacing: -.02em; text-align: center; }
+        /* 入场分拍：logo → 标题 → 卡片，每拍晚 .12s，.no-anim（隐藏页）会自动禁掉 */
+        @keyframes sb-login-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+        .sb-login .sb-mark { animation: sb-login-in .55s cubic-bezier(.2, .8, .3, 1) both; }
+        .sb-login .sb-login-copy { animation: sb-login-in .55s cubic-bezier(.2, .8, .3, 1) .12s both; }
+        .sb-login .sb-login-card { animation: sb-login-in .55s cubic-bezier(.2, .8, .3, 1) .24s both; }
         .sb-field { margin-bottom: 12px; }
         .sb-field input { width: 100%; padding: 13px 15px; background: var(--surface-2); font-size: 14.5px; }
         .sb-btn-primary {
@@ -853,6 +893,15 @@ const LOGO = "https://file.meiyualuminum.com/home/logo-1.png";
          其余装饰文字全删。错误提示 #login-err 是功能件，留着。 -->
     <div class="sb-login" id="login" hidden>
         <div class="sb-login-art">
+            {/* 幕墙线稿装饰：抽象的竖梃 + 分层横梃 + 玻璃反光块，呼应主营业务。
+                纯几何图形不是文字，低透明度当底纹，慢浮动让它活着。 */}
+            <svg class="sb-art-facade" viewBox="0 0 460 320" fill="none" aria-hidden="true">
+                <path d="M30 300V20M110 300V44M190 300V12M270 300V52M350 300V28M430 300V48" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M14 96h432M14 168h432M14 240h432" stroke="currentColor" stroke-width="1" opacity=".55"/>
+                <rect x="110" y="96" width="80" height="72" fill="currentColor" opacity=".10"/>
+                <rect x="270" y="168" width="80" height="72" fill="currentColor" opacity=".07"/>
+                <rect x="190" y="44" width="80" height="52" fill="currentColor" opacity=".06"/>
+            </svg>
             <div class="sb-mark">
                 <img class="sb-logo" src={LOGO} alt="MEIYU" width="1061" height="256" decoding="async" />
                 <span class="sb-logo-fb">MEIYU</span>
@@ -863,6 +912,10 @@ const LOGO = "https://file.meiyualuminum.com/home/logo-1.png";
         </div>
         <div class="sb-login-form">
             <div class="sb-login-card">
+                <svg class="sb-card-hex" viewBox="0 0 40 44" fill="none" aria-hidden="true">
+                    <path d="M20 2.5 36.5 12v20L20 41.5 3.5 32V12Z" stroke="currentColor" stroke-width="1.6"/>
+                    <path d="M20 11 29 16.3v10.6L20 32.2l-9-5.3V16.3Z" stroke="currentColor" stroke-width="1.2" opacity=".5"/>
+                </svg>
                 <h2>登录</h2>
                 <div class="sb-field">
                     <input id="pw" type="password" placeholder="项目密码" autocomplete="current-password" />
