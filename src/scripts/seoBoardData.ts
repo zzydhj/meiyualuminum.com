@@ -14,6 +14,8 @@
  * 需要第三方数据源才成立的数字——那是编的，客户一眼能看穿。
  */
 
+import { resolveIntent } from "./seoBoardIntent";
+
 export type Row = {
     url: string;
     type: string;
@@ -46,8 +48,9 @@ export type Row = {
     score: number;
 };
 
-export type Target = { kw: string; note: string };
-export type Overrides = Record<string, { keyword?: string; note?: string }>;
+/** note 是中文备注；intent 是人工改判的搜索意图（空 = 走规则自动判定）。 */
+export type Target = { kw: string; note: string; intent?: string };
+export type Overrides = Record<string, { keyword?: string; note?: string; intent?: string }>;
 
 export const ORIGIN = location.origin;
 
@@ -96,9 +99,9 @@ export const TYPE_COLOR: Record<string, string> = {
     制造能力: "var(--teal)",
     联系: "var(--green)",
     招聘: "var(--blue-hi)",
-    政策页: "var(--txt-2)",
-    转化页: "var(--txt-2)",
-    其他单页: "var(--txt-2)",
+    政策页: "var(--ink-2)",
+    转化页: "var(--ink-2)",
+    其他单页: "var(--ink-2)",
 };
 
 export const FALLBACK_COLORS = [
@@ -107,18 +110,18 @@ export const FALLBACK_COLORS = [
 ];
 
 export function typeColor(t: string): string {
-    return TYPE_COLOR[t] || "var(--txt-2)";
+    return TYPE_COLOR[t] || "var(--ink-2)";
 }
 
 export const ISSUE_DEFS = [
-    { key: "missK", glyph: "K", label: "缺主攻关键词", hint: "没有可排名的目标词，页面等于没有靶子", color: "var(--amber)" },
-    { key: "missD", glyph: "D", label: "缺 meta 描述", hint: "Google 会自行截取正文，摘要与点击率不可控", color: "var(--red)" },
-    { key: "longT", glyph: "T", label: "标题超 60 字符", hint: "搜索结果标题会被截断，卖点说不完", color: "var(--amber)" },
+    { key: "missK", glyph: "K", label: "缺主攻关键词", hint: "没有主攻词，搜索时页面排不上去", color: "var(--amber)" },
+    { key: "missD", glyph: "D", label: "缺 meta 描述", hint: "Google 会自己截一段正文当摘要", color: "var(--red)" },
+    { key: "longT", glyph: "T", label: "标题超 60 字符", hint: "搜索结果里标题会被截断", color: "var(--amber)" },
     { key: "longD", glyph: "D", label: "描述超 160 字符", hint: "超出部分不展示，写了等于没写", color: "var(--amber)" },
-    { key: "shortT", glyph: "T", label: "标题短于 25 字符", hint: "浪费了一次表达差异化的机会", color: "var(--blue)" },
-    { key: "shortD", glyph: "D", label: "描述短于 70 字符", hint: "摘要太短，不足以说服点击", color: "var(--blue)" },
-    { key: "clash", glyph: "!", label: "多页争同一主攻词", hint: "站内互相稀释排名，需要合并或分词", color: "var(--violet)" },
-    { key: "missT", glyph: "T", label: "缺 SEO 标题", hint: "交付的标题为空", color: "var(--red)" },
+    { key: "shortT", glyph: "T", label: "标题短于 25 字符", hint: "太短，还有位置放限定词", color: "var(--blue)" },
+    { key: "shortD", glyph: "D", label: "描述短于 70 字符", hint: "摘要太短，说明不了卖点", color: "var(--blue)" },
+    { key: "clash", glyph: "!", label: "多页争同一主攻词", hint: "几个页面抢同一个词，排名互相抵消，要合并或分词", color: "var(--violet)" },
+    { key: "missT", glyph: "T", label: "缺 SEO 标题", hint: "标题是空的", color: "var(--red)" },
 ];
 
 export type IssueKey =
@@ -156,6 +159,11 @@ export function pathOf(u: string): string {
     }
 }
 
+export type SyncMode = "fast" | "full";
+
+/** 同步进度：frac 是 0–1 的真实完成比例，拿不到分母时不传，界面就只显示文字。 */
+export type Progress = (label: string, frac?: number) => void;
+
 export type SyncReport = {
     rows: Row[];
     indexed: Set<string>;
@@ -164,6 +172,11 @@ export type SyncReport = {
     suffixVerified: boolean;
     failed: string[];
     ms: number;
+    mode: SyncMode;
+    /** 内容库行数（分页累加）与静态页的抓/复用数，用来向业主解释时间花在哪 */
+    dbRows: number;
+    htmlFetched: number;
+    htmlReused: number;
 };
 
 const str = (v: unknown): string => (typeof v === "string" ? v : "");
@@ -217,35 +230,60 @@ export async function fetchSitemapPaths(): Promise<Set<string>> {
     return set;
 }
 
+// 每页 1000 行：Free 档 Worker 10ms CPU/调用，一次 select 三万行光 JSON.parse 就超预算。
+// 代理侧硬上限 2000，这里取 1000 留一倍余量。
+const DB_PAGE = 1000;
+// 死循环止损：total 若异常（例如代理返回了一个天文数字），最多拉 40 万行就停并说明。
+const DB_MAX_PAGES = 400;
+
 export async function fetchDbRows(
-    onProgress: (s: string) => void,
+    onProgress: Progress,
 ): Promise<{ rows: Row[]; notices: string[] }> {
     const out: Row[] = [];
     const notices: string[] = [];
-    for (const table of Object.keys(TABLES)) {
+    const names = Object.keys(TABLES);
+    for (let ti = 0; ti < names.length; ti++) {
+        const table = names[ti];
         const cfg = TABLES[table];
-        onProgress("读内容库 " + table);
-        const j = await getJSON("/api/seo/db?table=" + table);
-        if (j.error) throw new Error(table + " 读取失败：" + String(j.error));
-        if (j.truncated) notices.push(table + " 表行数达到代理上限 5000，该表清单可能不完整");
-        const rows = (j.rows || []) as Array<Record<string, unknown>>;
-        for (const r of rows) {
-            const lang = str(r.lang) || "en";
-            const prefix = lang === "en" ? cfg.prefix : "/" + lang + cfg.prefix;
-            const kws = arr(r.keywords);
-            out.push(blankRow({
-                url: pathOf(prefix + str(r.slug) + "/"),
-                type: cfg.label,
-                source: table,
-                lang: lang,
-                status: str(r.status) || "published",
-                kw: kws[0] || "",
-                srcKw: kws[0] || "",
-                allKw: kws,
-                desc: str(r.seo_description).trim() || str(r.description).trim(),
-                rawTitle: str(r.seo_title).trim() || str(r[cfg.titleCol]),
-                titleSource: "DB",
-            }));
+        let offset = 0;
+        let total = 0;
+        for (let page = 0; page < DB_MAX_PAGES; page++) {
+            const j = await getJSON(
+                "/api/seo/db?table=" + table + "&offset=" + offset + "&limit=" + DB_PAGE,
+            );
+            if (j.error) throw new Error(table + " 读取失败：" + String(j.error));
+            const rows = (j.rows || []) as Array<Record<string, unknown>>;
+            total = typeof j.total === "number" ? j.total : offset + rows.length;
+            const got = Math.min(offset + rows.length, total);
+            // 进度按「第几张表 + 表内比例」折算，五张表平权。表内比例是真的，
+            // 表间权重是估的——所以只用来画进度条，不当百分比数字显示。
+            onProgress(
+                `读内容库 ${table} ${got}/${total}`,
+                (ti + (total ? got / total : 1)) / names.length,
+            );
+            for (const r of rows) {
+                const lang = str(r.lang) || "en";
+                const prefix = lang === "en" ? cfg.prefix : "/" + lang + cfg.prefix;
+                const kws = arr(r.keywords);
+                out.push(blankRow({
+                    url: pathOf(prefix + str(r.slug) + "/"),
+                    type: cfg.label,
+                    source: table,
+                    lang: lang,
+                    status: str(r.status) || "published",
+                    kw: kws[0] || "",
+                    srcKw: kws[0] || "",
+                    allKw: kws,
+                    desc: str(r.seo_description).trim() || str(r.description).trim(),
+                    rawTitle: str(r.seo_title).trim() || str(r[cfg.titleCol]),
+                    titleSource: "DB",
+                }));
+            }
+            offset += rows.length;
+            if (j.done === true || rows.length === 0 || offset >= total) break;
+            if (page === DB_MAX_PAGES - 1) {
+                notices.push(`${table} 表超过 ${DB_MAX_PAGES * DB_PAGE} 行，本次只读到前 ${offset} 行`);
+            }
         }
     }
     return { rows: out, notices: notices };
@@ -291,25 +329,50 @@ async function fetchHtmlMeta(url: string): Promise<HtmlMeta | null> {
     }
 }
 
-export async function loadAll(onProgress: (s: string) => void): Promise<SyncReport> {
+/**
+ * 两种同步口径，回答「几万条是不是每次都要等几十分钟」：
+ *
+ *   full：内容库分页拉全 + 逐个抓静态页 HTML。静态页（/about/ /tools/* …）的数量
+ *         是 sitemap 减五表覆盖，大约四十个，**不随产品数增长**，所以它不是瓶颈。
+ *   fast：内容库仍拉全（那是会变的部分），静态页直接复用上次快照里的行，
+ *         只抓新增 URL。改了 .astro 源码并重新部署后要用 full；看板的快照带着
+ *         build 标识，站点一旦重新构建会自动走一次 full，不靠人记得切。
+ */
+export async function loadAll(
+    onProgress: Progress,
+    opts: { mode?: SyncMode; prev?: Row[]; suffix?: string; suffixVerified?: boolean } = {},
+): Promise<SyncReport> {
     const t0 = performance.now();
     const notices: string[] = [];
+    const mode: SyncMode = opts.mode === "fast" ? "fast" : "full";
 
-    onProgress("读取 sitemap");
+    onProgress("读取 sitemap", 0);
     const indexed = await fetchSitemapPaths();
-    const db = await fetchDbRows(onProgress);
+    const db = await fetchDbRows((s, f) => onProgress(s, typeof f === "number" ? f * 0.7 : undefined));
     notices.push(...db.notices);
 
     const covered = new Set(db.rows.map(r => r.url));
     const rest = [...indexed].filter(p => !covered.has(p)).sort();
-    const htmlRows: Row[] = [];
+    const prevHtml = new Map<string, Row>();
+    if (mode === "fast") {
+        for (const r of opts.prev || []) {
+            if (r.source === "html") prevHtml.set(r.url, r);
+        }
+    }
+    const reuse = rest.filter(p => prevHtml.has(p));
+    const need = rest.filter(p => !prevHtml.has(p));
+    const htmlRows: Row[] = reuse.map(p => prevHtml.get(p)!);
     const failed: string[] = [];
 
     // 并发 6：冷缓存的 SSR 列表页可能要几秒，串行四十页会拖到一分钟以上
     const BATCH = 6;
-    for (let i = 0; i < rest.length; i += BATCH) {
-        const batch = rest.slice(i, i + BATCH);
-        onProgress("读交付页面 " + Math.min(i + BATCH, rest.length) + "/" + rest.length);
+    for (let i = 0; i < need.length; i += BATCH) {
+        const batch = need.slice(i, i + BATCH);
+        const done = Math.min(i + BATCH, need.length);
+        onProgress(
+            `读线上页面 ${done}/${need.length}` + (reuse.length ? `（复用 ${reuse.length}）` : ""),
+            0.7 + (done / need.length) * 0.3,
+        );
         const got = await Promise.all(batch.map(async p => {
             try {
                 const m = await fetchHtmlMeta(p);
@@ -339,26 +402,37 @@ export async function loadAll(onProgress: (s: string) => void): Promise<SyncRepo
         }
     }
     if (failed.length) {
-        notices.push(failed.length + " 个交付页面抓取失败已跳过（404 或超时），清单不含它们");
+        notices.push(failed.length + " 个页面没抓到（404 或超时），已跳过，表里不含它们");
     }
 
     const rows = db.rows.concat(htmlRows);
     const check = verifySuffix(rows, DEFAULT_SUFFIX);
-    if (!check.verified) {
+    let suffix = check.suffix;
+    let verified = check.verified;
+    if (!verified && opts.suffixVerified && opts.suffix) {
+        // 快速同步没抓到任何静态页时沿用上次反查到的后缀，别报一个假警告
+        suffix = opts.suffix;
+        verified = true;
+    } else if (!verified) {
         notices.push(
-            "未能从真实页面反查到标题后缀，内容库行的「渲染后长度」是按「"
-            + DEFAULT_SUFFIX + "」估算的，与线上可能有偏差",
+            "没能从线上页面确认标题后缀，内容库行的「渲染后长度」按「"
+            + DEFAULT_SUFFIX + "」估算，可能和线上有出入",
         );
     }
+    onProgress("完成", 1);
 
     return {
         rows: rows,
         indexed: indexed,
         notices: notices,
-        suffix: check.suffix,
-        suffixVerified: check.verified,
+        suffix: suffix,
+        suffixVerified: verified,
         failed: failed,
         ms: Math.round(performance.now() - t0),
+        mode: mode,
+        dbRows: db.rows.length,
+        htmlFetched: need.length - failed.length,
+        htmlReused: reuse.length,
     };
 }
 
@@ -478,4 +552,116 @@ export function poolCoverage(targets: Target[], rows: Row[]): { done: number; ow
         }
     }
     return { done: done, owner: owner };
+}
+
+// ── 统一台账 ────────────────────────────────────────────────
+// 业主口径：所有词在同一张表里从上往下排，做过内容的右侧显示真实标题与
+// 描述，没做过的显示「待补充内容」，不拆成两个页面。所以台账的行不是「页面」
+// 而是「词条」：页面贡献它的主攻词，关键词池贡献还没落地的词。
+export type LedgerState = "done" | "todo" | "noword";
+
+export type LedgerEntry = {
+    key: string;
+    kw: string;
+    state: LedgerState;
+    note: string;
+    url: string;
+    type: string;
+    title: string;
+    desc: string;
+    titleLen: number;
+    descLen: number;
+    score: number;
+    clash: boolean;
+    noindex: boolean;
+    indexed: boolean;
+    lang: string;
+    /** 搜索意图 / 内容类型。空串 = 未判定，不硬套一个类别。 */
+    intent: string;
+    intentWhy: string;
+    intentManual: boolean;
+    /** 指向真实页面行；待补词条没有页面，为 undefined */
+    row?: Row;
+};
+
+export const STATE_LABEL: Record<LedgerState, string> = {
+    done: "已做内容",
+    todo: "待补内容",
+    noword: "未定词",
+};
+
+export const STATE_ORDER: Record<LedgerState, number> = { done: 0, noword: 1, todo: 2 };
+
+/**
+ * 页面行 + 池内未落地词 → 一张台账。
+ *
+ * 去重口径：页面先按 URL 入表（没定词的页面也要出现，否则那些页就从清单里
+ * 消失了）；池内词只在「它不等于某页的主攻词」时补一行——否则同一个词会出现两次。
+ * 池内词命中了某页的副词时仍补行，但标为已做并指向那页，因为那个词确实有内容了。
+ */
+export function buildLedger(rows: Row[], targets: Target[], overrides: Overrides = {}): LedgerEntry[] {
+    const out: LedgerEntry[] = [];
+    const primary = new Set<string>();
+    const byUrl = new Map<string, Row>();
+    for (const r of rows) {
+        byUrl.set(r.url, r);
+        if (r.kw) primary.add(normKw(r.kw));
+        const it = resolveIntent(r.kw, r.url, overrides[r.url]?.intent);
+        out.push({
+            key: "p:" + r.url,
+            kw: r.kw,
+            state: r.kw ? "done" : "noword",
+            note: "",
+            url: r.url,
+            type: r.type,
+            title: r.rendered,
+            desc: r.desc,
+            titleLen: r.titleLen,
+            descLen: r.descLen,
+            score: r.score,
+            clash: r.clash,
+            noindex: r.noindex,
+            indexed: r.indexed,
+            lang: r.lang,
+            intent: it.key,
+            intentWhy: it.why,
+            intentManual: it.manual,
+            row: r,
+        });
+    }
+    const cov = poolCoverage(targets, rows);
+    for (const t of targets) {
+        const n = normKw(t.kw);
+        if (!n || primary.has(n)) continue;
+        const ownerUrl = cov.owner[t.kw];
+        const r = ownerUrl ? byUrl.get(ownerUrl) : undefined;
+        // 池词命中了某页时，改判以页面为准（同一个词不应该在两处有两个意图）
+        const it = resolveIntent(t.kw, r ? r.url : "", r ? overrides[r.url]?.intent : t.intent);
+        out.push({
+            key: "t:" + n,
+            kw: t.kw,
+            state: r ? "done" : "todo",
+            note: t.note,
+            url: r ? r.url : "",
+            type: r ? r.type : "",
+            title: r ? r.rendered : "",
+            desc: r ? r.desc : "",
+            titleLen: r ? r.titleLen : 0,
+            descLen: r ? r.descLen : 0,
+            score: r ? r.score : -1,
+            clash: r ? r.clash : false,
+            noindex: r ? r.noindex : false,
+            indexed: r ? r.indexed : false,
+            lang: r ? r.lang : "en",
+            intent: it.key,
+            intentWhy: it.why,
+            intentManual: it.manual,
+            row: r,
+        });
+    }
+    return out;
+}
+
+export function entryIssue(e: LedgerEntry): boolean {
+    return !!e.row && hasIssue(e.row);
 }

@@ -10,11 +10,12 @@
  * 与其给一个改了没用的输入框，不如明写它从哪来、该去哪改。
  */
 
-import { clear, copyText, cutAt, el, id, toast } from "./seoBoardKit";
+import { clear, copyText, cutAt, el, id, nextFrame, toast } from "./seoBoardKit";
 import {
     DESC_MAX, DESC_MIN, ORIGIN, TITLE_MAX, TITLE_MIN, typeColor,
 } from "./seoBoardData";
 import type { Overrides, Row } from "./seoBoardData";
+import { intentColor, intentHint, intentLabel, resolveIntent } from "./seoBoardIntent";
 
 export type DrawerCtx = {
     row: Row;
@@ -24,16 +25,13 @@ export type DrawerCtx = {
     onOpen: (url: string) => void;
 };
 
-let escHandler: ((e: KeyboardEvent) => void) | null = null;
 let lastFocus: HTMLElement | null = null;
 
+// Escape 不在这里接：主控已经有一个逐层关闭的全局处理（弹窗 → 改判菜单 → 编辑行 → 抽屉）。
+// 这里再装一个 document 监听的后果是：菜单与抽屉同时开着时，一次 Escape 会把两层一起关掉。
 export function closeDrawer(): void {
     const root = document.getElementById("drawer-root");
     if (root) clear(root);
-    if (escHandler) {
-        document.removeEventListener("keydown", escHandler);
-        escHandler = null;
-    }
     if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
     lastFocus = null;
 }
@@ -74,7 +72,7 @@ function meter(label: string, len: number, max: number, min: number): HTMLElemen
     mark.style.left = Math.min(100, (max / (max * 1.25)) * 100) + "%";
     track.appendChild(mark);
     wrap.appendChild(track);
-    requestAnimationFrame(() => {
+    nextFrame(() => {
         fill.style.width = Math.min(100, (len / (max * 1.25)) * 100) + "%";
     });
     return wrap;
@@ -86,15 +84,15 @@ function secTitle(t: string): HTMLElement {
 
 function diagnose(r: Row): Array<{ label: string; hint: string; color: string }> {
     const out: Array<{ label: string; hint: string; color: string }> = [];
-    if (r.missK) out.push({ label: "没有主攻关键词", hint: "先定一个目标词，标题与描述围绕它写", color: "var(--amber)" });
-    if (r.missT) out.push({ label: "标题为空", hint: "交付页面没有 title", color: "var(--red)" });
-    if (r.missD) out.push({ label: "没有 meta 描述", hint: "Google 会自行截取正文当摘要", color: "var(--red)" });
-    if (r.longT) out.push({ label: `标题 ${r.titleLen} 字符，超 ${TITLE_MAX}`, hint: "搜索结果里会被截断，把卖点提到前面", color: "var(--amber)" });
+    if (r.missK) out.push({ label: "没有主攻关键词", hint: "先定一个目标词，标题和描述都围着它写", color: "var(--amber)" });
+    if (r.missT) out.push({ label: "标题是空的", hint: "这页没有 title", color: "var(--red)" });
+    if (r.missD) out.push({ label: "没有 meta 描述", hint: "Google 会自己截一段正文当摘要", color: "var(--red)" });
+    if (r.longT) out.push({ label: `标题 ${r.titleLen} 字符，超 ${TITLE_MAX}`, hint: "搜索结果里会被截断，把卖点放到前半段", color: "var(--amber)" });
     if (r.shortT) out.push({ label: `标题仅 ${r.titleLen} 字符`, hint: `建议 ${TITLE_MIN}–${TITLE_MAX}，还有空间放限定词`, color: "var(--blue)" });
     if (r.longD) out.push({ label: `描述 ${r.descLen} 字符，超 ${DESC_MAX}`, hint: "超出部分不展示", color: "var(--amber)" });
-    if (r.shortD) out.push({ label: `描述仅 ${r.descLen} 字符`, hint: `建议 ${DESC_MIN}–${DESC_MAX}，补一句差异化与行动号召`, color: "var(--blue)" });
-    if (r.clash) out.push({ label: "主攻词与其他页面重复", hint: "两页争同一个词会互相稀释，改词或合并", color: "var(--violet)" });
-    if (r.noindex) out.push({ label: "此页刻意不收（noindex）", hint: "薄分类或未发布，不参与排名，长度问题不计分", color: "var(--txt-3)" });
+    if (r.shortD) out.push({ label: `描述仅 ${r.descLen} 字符`, hint: `建议 ${DESC_MIN}–${DESC_MAX}，再补一句卖点和引导点击的话`, color: "var(--blue)" });
+    if (r.clash) out.push({ label: "主攻词与其他页面重复", hint: "两个页面抢同一个词，排名互相抵消，改词或合并", color: "var(--violet)" });
+    if (r.noindex) out.push({ label: "这页设置成不收（noindex）", hint: "薄分类或未发布，不参与排名，长度问题不计分", color: "var(--ink-3)" });
     return out;
 }
 
@@ -125,6 +123,13 @@ export function openDrawer(ctx: DrawerCtx): void {
     tags.appendChild(tp);
     tags.appendChild(el("span", "sb-pill " + (r.noindex ? "p-mute" : "p-ok"), r.noindex ? "noindex" : "已进 sitemap"));
     tags.appendChild(el("span", "sb-pill p-info", r.titleSource === "DB" ? "内容库 " + r.source : "源码交付页"));
+    const it = resolveIntent(r.kw, r.url, ctx.overrides[r.url]?.intent);
+    const ip = el("span", "sb-pill", "意图 · " + intentLabel(it.key));
+    ip.style.color = intentColor(it.key);
+    ip.style.borderColor = `color-mix(in srgb, ${intentColor(it.key)} 34%, transparent)`;
+    ip.style.background = `color-mix(in srgb, ${intentColor(it.key)} 10%, #ffffff)`;
+    ip.title = it.why;
+    tags.appendChild(ip);
     const score = el("span", "sb-pill " + (r.score >= 90 ? "p-ok" : r.score >= 60 ? "p-warn" : "p-bad"), "健康分 " + r.score);
     tags.appendChild(score);
     ht.appendChild(tags);
@@ -152,7 +157,7 @@ export function openDrawer(ctx: DrawerCtx): void {
     st.appendChild(document.createTextNode(tc.head));
     if (tc.tail) st.appendChild(el("span", "sb-serp-cut", " …"));
     serp.appendChild(st);
-    const dc = cutAt(r.desc || "（没有 meta 描述，Google 会从正文里自行截取一段。）", DESC_MAX);
+    const dc = cutAt(r.desc || "（没有 meta 描述，Google 会从正文里自己截一段。）", DESC_MAX);
     const sd = el("p", "sb-serp-desc");
     sd.appendChild(document.createTextNode(dc.head));
     if (dc.tail) sd.appendChild(el("span", "sb-serp-cut", " …"));
@@ -166,6 +171,18 @@ export function openDrawer(ctx: DrawerCtx): void {
         note.textContent = "灰色省略号之后不会展示：" + bits.join("，");
         b.appendChild(note);
     }
+
+    b.appendChild(secTitle("搜索意图 / 内容类型"));
+    const ib = el("div", "sb-intent-box");
+    ib.style.setProperty("--ic", intentColor(it.key));
+    const ih = el("div", "sb-intent-box-h");
+    ih.appendChild(el("b", undefined, intentLabel(it.key)));
+    ih.appendChild(el("span", "sb-pill " + (it.manual ? "p-warn" : "p-mute"), it.manual ? "人工改判" : "规则自动"));
+    ib.appendChild(ih);
+    ib.appendChild(el("p", "sb-intent-box-hint", intentHint(it.key)));
+    ib.appendChild(el("p", "sb-intent-box-why", it.why));
+    ib.appendChild(el("p", "sb-intent-box-tip", "要改它：回到页面清单，点这一行的意图标签，或用勾选后的「改判意图」批量处理。"));
+    b.appendChild(ib);
 
     b.appendChild(secTitle("长度"));
     b.appendChild(meter("标题（含品牌后缀）", r.titleLen, TITLE_MAX, TITLE_MIN));
@@ -274,9 +291,5 @@ export function openDrawer(ctx: DrawerCtx): void {
     d.appendChild(f);
 
     root.appendChild(d);
-    escHandler = (e: KeyboardEvent) => {
-        if (e.key === "Escape") closeDrawer();
-    };
-    document.addEventListener("keydown", escHandler);
     x.focus();
 }

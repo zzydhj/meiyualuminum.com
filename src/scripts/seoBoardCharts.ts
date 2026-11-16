@@ -6,19 +6,23 @@
  * 需要占比感的地方用迷你环（miniRing），它画的是当下真实比例。
  */
 
-import { clear, countUp, el, id, miniRing, pct } from "./seoBoardKit";
+import { clear, countUp, el, id, miniRing, nextFrame, pct } from "./seoBoardKit";
 import {
-    DESC_MAX, ISSUE_DEFS, TITLE_MAX, clashGroups, issueCount,
-    poolCoverage, typeColor,
+    DESC_MAX, ISSUE_DEFS, TITLE_MAX, clashGroups, issueCount, typeColor,
 } from "./seoBoardData";
-import type { Row, Target } from "./seoBoardData";
+import type { LedgerEntry, Row, Target } from "./seoBoardData";
+import { INTENTS, intentColor } from "./seoBoardIntent";
 
 export type OverviewCtx = {
     rows: Row[];
     live: Row[];
     targets: Target[];
+    /** 台账词条。总览与页面清单必须同一口径，否则客户在两个视图里数出不同的总数。 */
+    ledger: LedgerEntry[];
     onIssue: (key: string) => void;
     onType: (type: string) => void;
+    onState: (state: "done" | "noword" | "todo") => void;
+    onIntent: (key: string) => void;
     onOpen: (url: string) => void;
 };
 
@@ -39,7 +43,7 @@ function kpi(
     sub: string,
     color: string,
     ratio: number,
-    suffixText?: string,
+    onClick?: () => void,
 ): HTMLElement {
     const card = el("div", "sb-panel sb-kpi");
     card.style.setProperty("--kc", color);
@@ -51,14 +55,24 @@ function kpi(
     const spark = el("div", "sb-kpi-spark");
     spark.innerHTML = miniRing(ratio, color);
     card.appendChild(spark);
-    countUp(v, value, n => (suffixText ? n + suffixText : String(n)));
+    countUp(v, value, n => String(n));
+    if (onClick) {
+        card.classList.add("sb-kpi-act");
+        card.title = "点击查看「" + label + "」的全部词条";
+        card.addEventListener("click", onClick);
+    }
     return card;
 }
 
 export function renderOverview(ctx: OverviewCtx): void {
-    const { rows, live, targets } = ctx;
-    const done = live.filter(r => !r.missK).length;
-    const coverage = pct(done, live.length);
+    const { rows, live, targets, ledger } = ctx;
+    // 三种状态就是业主的口径：有词有页面 / 没词有页面 / 有词没页面。
+    // 环与 KPI 全部从台账数，不再用「参与排名页面」当分母——那会把待补的词漏在外面。
+    const done = ledger.filter(e => e.state === "done").length;
+    const noword = ledger.filter(e => e.state === "noword").length;
+    const todo = ledger.filter(e => e.state === "todo").length;
+    const total = ledger.length;
+    const coverage = pct(done, total);
     const hidden = rows.filter(r => r.noindex).length;
     const problems = live.filter(r =>
         r.missK || r.missD || r.missT || r.longT || r.longD || r.shortT || r.shortD || r.clash,
@@ -66,58 +80,131 @@ export function renderOverview(ctx: OverviewCtx): void {
     const groups = clashGroups(rows);
     const longT = issueCount(live, "longT");
     const descBad = live.filter(r => r.missD || r.longD).length;
-    const pool = poolCoverage(targets, rows);
     // 「问题」的口径统一按项数算，与下方问题清单的合计一致；
     // 页面数放在副文案里。两个口径混用会让客户加不出同一个总数。
     const issueTotal = ISSUE_DEFS.reduce((n, d) => n + issueCount(live, d.key), 0);
 
-    // ── 覆盖率环 ────────────────────────────────────────────────
-    // 452.4 = 2πr，r=72，与模板里的 stroke-dasharray 必须一致
+    // ── 三段覆盖率环 ────────────────────────────────
+    // 452.4 = 2πr，r=72，与模板里的周长必须一致。三段依次接在圆周上，
+    // 段间留 2px 缝当分隔；都用 butt 端点，圆头会互相压叠把比例画歪。
     const CIRC = 452.4;
-    const bg = id("ring-bg");
-    bg.setAttribute("stroke-dashoffset", "0");
-    const fg = id("ring-fg");
-    // 先落到 0 再落真值，重复同步时也能看见动画重新走一遍
-    fg.setAttribute("stroke-dashoffset", String(CIRC));
-    requestAnimationFrame(() => {
-        fg.setAttribute("stroke-dashoffset", (CIRC * (1 - coverage / 100)).toFixed(1));
-    });
+    const denom = Math.max(1, total);
+    let acc = 0;
+    for (const seg of [
+        { key: "ring-fg", n: done },
+        { key: "ring-noword", n: noword },
+        { key: "ring-todo", n: todo },
+    ]) {
+        const node = id(seg.key);
+        const len = (seg.n / denom) * CIRC;
+        const draw = Math.max(0, len - (len > 6 ? 2 : 0));
+        node.setAttribute("stroke-dasharray", "0 " + CIRC);
+        node.setAttribute("stroke-dashoffset", (-acc).toFixed(1));
+        // 隐藏标签页里 nextFrame 直接落终值，不会停在空环
+        nextFrame(() => {
+            node.setAttribute("stroke-dasharray", draw.toFixed(1) + " " + (CIRC - draw).toFixed(1));
+        });
+        acc += len;
+    }
 
     // 环心数字直接写在模板里（#ring-num），不在这里 createElement：
     // 动态插一个 span 会被 .sb-ring-c 的后代选择器当成副标题，38px 变 10.5px。
     countUp(id("ring-num"), coverage, undefined, 1100);
     countUp(id("lg-done"), done);
-    countUp(id("lg-todo"), live.length - done);
+    countUp(id("lg-noword"), noword);
+    countUp(id("lg-todo"), todo);
 
-    // ── KPI ─────────────────────────────────────────────────────
+    // ── KPI ─────────────────────────────────────────
     const box = id("kpis");
     clear(box);
-    box.appendChild(kpi("参与排名页面", live.length,
-        `共 ${rows.length} 行 · ${hidden} 页不收`, C.blue, 1));
-    box.appendChild(kpi("已定主攻词", done,
-        `覆盖率 ${coverage}%`, C.brass, done / Math.max(1, live.length)));
-    box.appendChild(kpi("待补主攻词", live.length - done,
-        "还没有目标词的页面", C.amber, (live.length - done) / Math.max(1, live.length)));
+    box.appendChild(kpi("台账词条", total,
+        `页面 ${rows.length} 行 · 参与排名 ${live.length} · ${hidden} 页不收`, C.blue, 1));
+    box.appendChild(kpi("已做内容", done,
+        `有词也有页面 · 覆盖率 ${coverage}%`, C.brass, done / denom, () => ctx.onState("done")));
+    box.appendChild(kpi("未定词页面", noword,
+        "有页面但还没定主攻词", C.teal, noword / denom, () => ctx.onState("noword")));
+    box.appendChild(kpi("待补内容", todo,
+        `已登记还没页面 · ${targets.length} 个词`, C.amber, todo / denom, () => ctx.onState("todo")));
     box.appendChild(kpi("待处理问题", issueTotal,
         issueTotal ? `涉及 ${problems} 个页面` : "全部达标", issueTotal ? C.red : C.green,
         problems / Math.max(1, live.length)));
-    box.appendChild(kpi("关键词池", targets.length,
-        `已落地 ${pool.done} · 仍待做 ${targets.length - pool.done}`, C.violet,
-        pool.done / Math.max(1, targets.length)));
     box.appendChild(kpi("标题会被截断", longT,
         `渲染后超过 ${TITLE_MAX} 字符`, longT ? C.amber : C.green,
         longT / Math.max(1, live.length)));
     box.appendChild(kpi("描述缺失或超限", descBad,
-        `空描述或超 ${DESC_MAX} 字符`, descBad ? C.teal : C.green,
+        `空描述或超 ${DESC_MAX} 字符`, descBad ? C.violet : C.green,
         descBad / Math.max(1, live.length)));
     box.appendChild(kpi("抢词冲突", groups.length,
         groups.length ? "多页争同一个词" : "主攻词互不重叠", groups.length ? C.violet : C.green,
         groups.length / Math.max(1, done)));
 
     renderTypeBars(ctx);
+    renderIntentMix(ctx);
     renderHistogram(live);
     renderIssueList(ctx);
     renderClashBox(ctx, groups);
+}
+
+/**
+ * 搜索意图分布。这张图回答的是「我们的内容结构偏在哪边」：
+ * 全是产品场景词 = 只接得住已经知道要买什么的人；询价 / 对比 / 指南太少
+ * = 买家在做决策的那一段搜不到我们。数字全部从台账数，与那一列同口径。
+ */
+function renderIntentMix(ctx: OverviewCtx): void {
+    const bar = id("intent-bar");
+    const grid = id("intent-mix");
+    clear(bar);
+    clear(grid);
+    const total = ctx.ledger.length;
+    const counts = new Map<string, number>();
+    for (const e of ctx.ledger) counts.set(e.intent, (counts.get(e.intent) || 0) + 1);
+    const rows = INTENTS
+        .map(d => ({ key: d.key as string, label: d.label, hint: d.hint, n: counts.get(d.key) || 0 }))
+        .filter(x => x.n > 0);
+    const none = counts.get("") || 0;
+    if (none) rows.push({ key: "none", label: "未判定", hint: "认不出是哪类，不硬套类别", n: none });
+
+    if (!total) {
+        grid.appendChild(emptyBlock("还没有数据", "同步一次，这里就按八种意图分开显示"));
+        return;
+    }
+
+    rows.sort((a, b) => b.n - a.n);
+    for (const r of rows) {
+        const seg = el("i");
+        const c = intentColor(r.key === "none" ? "" : r.key);
+        seg.style.background = c;
+        seg.style.width = "0%";
+        seg.title = `${r.label}：${r.n} 条 · ${pct(r.n, total)}%`;
+        seg.addEventListener("click", () => ctx.onIntent(r.key));
+        bar.appendChild(seg);
+        nextFrame(() => { seg.style.width = pct(r.n, total) + "%"; });
+    }
+
+    for (const r of rows) {
+        const c = intentColor(r.key === "none" ? "" : r.key);
+        const tile = el("button", "sb-itile");
+        tile.style.setProperty("--ic", c);
+        tile.title = r.hint + "\n点击筛出这 " + r.n + " 条词";
+        const head = el("span", "sb-itile-h");
+        const dot = el("i");
+        dot.style.background = c;
+        head.appendChild(dot);
+        head.appendChild(el("b", undefined, r.label));
+        head.appendChild(el("em", undefined, pct(r.n, total) + "%"));
+        tile.appendChild(head);
+        tile.appendChild(el("span", "sb-itile-n num", String(r.n)));
+        const track = el("span", "sb-itile-t");
+        const fill = el("i");
+        fill.style.background = c;
+        fill.style.width = "0%";
+        track.appendChild(fill);
+        tile.appendChild(track);
+        tile.appendChild(el("span", "sb-itile-s", r.hint));
+        tile.addEventListener("click", () => ctx.onIntent(r.key));
+        grid.appendChild(tile);
+        nextFrame(() => { fill.style.width = pct(r.n, total) + "%"; });
+    }
 }
 
 function renderTypeBars(ctx: OverviewCtx): void {
@@ -149,7 +236,7 @@ function renderTypeBars(ctx: OverviewCtx): void {
         const outer = el("div", "sb-bar-outer");
         outer.style.width = pct(v.total, max) + "%";
         const fill = el("div", "sb-bar-fill");
-        fill.style.background = `linear-gradient(90deg, ${typeColor(type)}, color-mix(in srgb, ${typeColor(type)} 55%, #ffffff))`;
+        fill.style.background = `linear-gradient(90deg, color-mix(in srgb, ${typeColor(type)} 62%, #ffffff), ${typeColor(type)})`;
         fill.style.width = "0%";
         outer.appendChild(fill);
         track.appendChild(outer);
@@ -157,7 +244,7 @@ function renderTypeBars(ctx: OverviewCtx): void {
         row.appendChild(el("div", "sb-bar-val", `${v.done} / ${v.total}`));
         row.addEventListener("click", () => ctx.onType(type));
         box.appendChild(row);
-        requestAnimationFrame(() => {
+        nextFrame(() => {
             fill.style.width = pct(v.done, v.total) + "%";
         });
     }
@@ -183,12 +270,12 @@ function renderHistogram(live: Row[]): void {
         const col = el("div", "sb-hist-col");
         const bar = el("div", "sb-hist-bar");
         bar.dataset.v = `${b[2]} 字符：${counts[i]} 页`;
-        bar.style.background = `linear-gradient(180deg, ${b[3]}, color-mix(in srgb, ${b[3]} 35%, #0b0e13))`;
+        bar.style.background = `linear-gradient(180deg, ${b[3]}, color-mix(in srgb, ${b[3]} 68%, #ffffff))`;
         bar.style.height = "0%";
         col.appendChild(bar);
         col.appendChild(el("div", "sb-hist-x", b[2]));
         box.appendChild(col);
-        requestAnimationFrame(() => {
+        nextFrame(() => {
             bar.style.height = Math.max(3, Math.round((counts[i] / max) * 100)) + "%";
         });
     });

@@ -81,6 +81,21 @@ export function toast(
 
 const RAF = new WeakMap<HTMLElement, number>();
 
+/**
+ * “下一帧再落终值”的入场动画助手。
+ *
+ * 不能无条件用 requestAnimationFrame：后台标签页里 rAF 被暂停，先置 0
+ * 再等下一帧的写法会让图表永远停在 0（实测截图里环形弧、条形图、
+ * 直方图全部空白）。隐藏或要求减少动画时直接落终值。
+ */
+export function nextFrame(fn: () => void): void {
+    if (document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        fn();
+        return;
+    }
+    requestAnimationFrame(fn);
+}
+
 /** 数字滚动。同一节点重复调用会先取消上一轮，避免两次同步的数字互相打架。 */
 export function countUp(
     node: HTMLElement,
@@ -116,7 +131,7 @@ export function miniRing(ratio: number, color: string, size = 34): string {
     const off = c * (1 - Math.max(0, Math.min(1, ratio)));
     return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
 <g transform="rotate(-90 ${size / 2} ${size / 2})">
-<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#222a37" stroke-width="4"/>
+<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#e4e9f2" stroke-width="4"/>
 <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${color}" stroke-width="4"
  stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/>
 </g></svg>`;

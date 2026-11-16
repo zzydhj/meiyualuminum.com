@@ -137,19 +137,32 @@ template. Files under `public/` are served verbatim and have no compile-time com
 
 ## Internal Tools
 
-`/seo-board/` — the owner's SEO keyword board: every indexed URL with its target keyword,
-description and rendered title, plus a pool of keywords not covered yet. It is prerendered
+`/seo-board/` — the owner's SEO keyword ledger: one table with every indexed URL and every
+planned keyword, covering the three states the owner cares about (word + page, page without
+word, word without page). Editing happens **in the table itself** (Excel-style insert row,
+inline edit, shift-select for ranges, bulk delete with undo) — there is no separate keyword
+pool module anymore, and none should be reintroduced: it became a second editing surface over
+the same data and only created "I deleted it in the pool, where did my row go". Real pages
+can only be hidden (`seob:hidden` KV), never deleted, from the board. It is prerendered
 (the shell costs the Worker nothing), `noindex, nofollow`, absent from `sitemap.xml`, and
-linked from no page. Data comes through `/api/seo/db?table=…` and `/api/seo/store?key=…`,
-both gated by a token in the `SESSION` KV namespace; the password lives in the
-`SEO_BOARD_PASSWORD` Worker secret (`npx wrangler secret put SEO_BOARD_PASSWORD`).
+linked from no page. Data comes through `/api/seo/db?table=…` (paged proxy) and
+`/api/seo/store?key=…` (whitelist: targets / overrides / hidden), both gated by a token in
+the `SESSION` KV namespace; the password lives in the `SEO_BOARD_PASSWORD` Worker secret
+(`npx wrangler secret put SEO_BOARD_PASSWORD`).
 
 The client is split across `src/scripts/seoBoard*.ts` — `seoBoard.ts` (session, views, table,
-events), `seoBoardData.ts` (fetch + scoring), `seoBoardCharts.ts` (overview),
-`seoBoardDrawer.ts` (per-page detail), `seoBoardPool.ts` (keyword pool), `seoBoardKit.ts`
-(DOM/toast/format primitives). Every metric is derived from real rows: there is no rank,
-search-volume or trend data anywhere, because no such source exists and inventing it would
-be a lie the client can check.
+selection, events), `seoBoardData.ts` (paged fetch + scoring + ledger), `seoBoardIntent.ts`
+(rule-based search-intent classification, 8 buckets, never invents a category it cannot back
+with a matched signal), `seoBoardCharts.ts` (overview), `seoBoardDrawer.ts` (per-page detail),
+`seoBoardEdit.ts` (bulk paste / JSON import-export), `seoBoardCache.ts` (IndexedDB snapshot),
+`seoBoardKit.ts` (DOM/toast/format primitives). Opening the board is **not** a sync: the table
+renders from the IndexedDB snapshot with zero network reads, sync is an explicit action
+(fast = reuse prerendered-page rows, full = re-read them; the snapshot's `build` stamp comes
+from `#app[data-build]` and a stamp mismatch forces a full re-read). Every metric is derived
+from real rows: there is no rank, search-volume or trend data anywhere, because no such
+source exists and inventing it would be a lie the client can check. All board-visible copy is
+plain Chinese house style ("密码存在 Cloudflare 里，不在代码里"), no SaaS-speak — the owner
+asked for the AI flavour gone on 2026-11-16; keep new strings that way.
 
 Traps specific to it:
 
@@ -179,6 +192,21 @@ Traps specific to it:
   segments ahead of `[page]`, verified with its own `compileCacheRoutes`/`matchCacheRoute`.
   `/api/seo/*` is three segments deep, matches no rule, and the adapter defaults unmatched
   routes to `Cloudflare-CDN-Cache-Control: no-store` — do not add a rule for it.
+- The paged proxy needs a **total order**: `order=slug` alone is not one (products holds two
+  rows sharing `aluminum-wall-panels`, a parked translation), and Postgres returns ties in an
+  unstable order, which duplicates/drops rows at page boundaries. Order by `slug` **then `id`**.
+  An offset past the end is not an empty array: PostgREST answers `PGRST103`, which must be
+  turned into "empty last page + real head-count total", not a 502.
+- The board table is a selection surface: `tbody tr` uses `user-select:none` and Shift-click
+  calls `preventDefault` on mousedown/click so range-select never drags blue text. Inputs
+  inside cells opt back in. Header is `sticky` inside `.sb-table-wrap` — that wrapper must
+  stay the scroll container (`#scroll` gets `.sb-scroll-table` and stops scrolling in table
+  views) or the frozen header silently stops working.
+- In HTTP probes against dev: Python's cookiejar drops `Secure` cookies (browsers accept them
+  on localhost) — grab `Set-Cookie` manually; and extensionless DELETE needs an `Origin` header
+  for Astro's checkOrigin.
+- rAF and CSS transitions are paused in hidden tabs, so the "set 0 then animate" pattern
+  freezes rings at zero — `visibilitychange` toggles `.no-anim` and values land directly.
 
 `docs/dist-leak-gate.py` exempts exactly one path from the no-Chinese rule
 (`dist/client/seo-board/index.html`) and prints the exempted character count so the exception

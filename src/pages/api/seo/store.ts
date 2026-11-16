@@ -1,10 +1,11 @@
 /**
- * /api/seo/store — 后台的两份私有数据，存 KV
+ * /api/seo/store — 看板的三份私有数据，存 KV
  *
- *   ?key=targets    未做的关键词池（你说的那 3000 个词）
- *   ?key=overrides  静态页的核心关键词补充（源码里没有这个字段，只能人工填）
+ *   ?key=targets    规划词（还没写页面的词，台账里可直接增删改）
+ *   ?key=overrides  页面级人工补充：主攻词与搜索意图改判
+ *   ?key=hidden     从台账里收起的页面 URL（可恢复，不动线上页面）
  *
- * 为什么这两份存 KV 而不是 Supabase：
+ * 为什么这三份存 KV 而不是 Supabase：
  *   1. Supabase 的 anon key 是公开的，新表若不配 RLS 就等于把整份关键词规划挂在
  *      公网让人白读——那正是你花钱做排名想守住的东西。
  *   2. 配 RLS 要你在 Dashboard 跑 DDL，多一步就多一个出错面。
@@ -13,8 +14,9 @@
  * ⚠ key 必须走白名单。少了这道白名单，登录后的请求就能往 SESSION namespace
  *   里写任意 key，把借来的命名空间变成公共草稿纸。
  *
- * 数据本身（五表的 seo 字段）不在这里代理：它本来就由公开站点的 HTML 与
- * 公开 anon key 决定，代理一层只会把 CPU 花在一个伪装成隐私的东西上。
+ * ⚠ 这里永远不代理业务表的写入。台账里删一个规划词 = 删 KV 里的一条；
+ *   删一个真实页面不在看板的能力范围内，只能「收起」，否则一个多选删除
+ *   就能把线上产品抹掉。
  */
 export const prerender = false;
 
@@ -25,7 +27,11 @@ import { readToken, tokenValid } from "../../../lib/seoAuth";
 const ALLOWED: Record<string, { kv: string; max: number }> = {
     targets: { kv: "seob:targets", max: 20000 },
     overrides: { kv: "seob:overrides", max: 5000 },
+    hidden: { kv: "seob:hidden", max: 5000 },
 };
+
+/** 数组形的 key（targets / hidden）读不到时回 []，对象形的回 {}。 */
+const ARRAY_KEYS = new Set(["targets", "hidden"]);
 
 const MAX_BYTES = 1_500_000;
 
@@ -59,12 +65,13 @@ export const GET: APIRoute = async ({ request, url }) => {
     if (!s) return json({ error: "KV 绑定 SESSION 不可用" }, 500);
 
     const raw = await s.get(cfg.kv);
-    if (!raw) return json({ key, value: key === "targets" ? [] : {} });
+    const empty = ARRAY_KEYS.has(key) ? [] : {};
+    if (!raw) return json({ key, value: empty });
     try {
         return json({ key, value: JSON.parse(raw) });
     } catch {
         // 存进去的东西读不出来时别 500 到底：回空值并说明，页面不至于整块打不开
-        return json({ key, value: key === "targets" ? [] : {}, warning: "KV 里的内容不是合法 JSON，已按空处理" });
+        return json({ key, value: empty, warning: "KV 里的内容不是合法 JSON，已按空处理" });
     }
 };
 
