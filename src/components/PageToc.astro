@@ -189,7 +189,9 @@ const { items } = Astro.props;
             background: rgba(255, 255, 255, 0.94);
             border: 1px solid #e2e8f0;
             border-left: 2px solid #d8c6b2;
-            border-radius: 0 12px 12px 0;
+            /* 常驻模式浮在版心外的 gutter 里，并不贴浏览器左沿（left 由
+               --inner-w 算出 >0），所以四周都圆角；贴边的抽屉模式才用右圆角。 */
+            border-radius: 12px;
             box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
             padding: 1rem 1rem 1.25rem;
         }

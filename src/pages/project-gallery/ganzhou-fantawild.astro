@@ -866,9 +866,10 @@ const toc = [
         margin-top: 26px;
     }
     .gc-pair {
-        /* 设计 ↔ 完工同屏并排；两图强制同一 4:3 画面高，图注底线对齐。
-           效果图本是 1:1，cover + 顶部对齐只裁掉底部广场地面，拱尖不碰；
-           夜景实拍本就是 4:3，零裁切。 */
+        /* 设计 ↔ 完工同屏并排，两图同一 4:3 画框高、图注底线对齐。
+           用 contain 不用 cover：效果图是 1:1，cover 会裁掉拱洞里的入口商店
+           街景（画面主体之一，业主 2026-11-16 指出）；contain 让两图都完整入框，
+           效果图两侧留白与白卡底同色，读作装裱留边而不是裁切。 */
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 22px;
@@ -876,8 +877,9 @@ const toc = [
     }
     .gc-pair .gc-fig img {
         aspect-ratio: 4 / 3;
-        object-fit: cover;
-        object-position: center top;
+        object-fit: contain;
+        object-position: center;
+        background: #fff;
     }
 
     .gc-models {
