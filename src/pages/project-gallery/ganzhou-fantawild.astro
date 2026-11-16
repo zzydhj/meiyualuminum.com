@@ -1,0 +1,999 @@
+---
+// 本页纯静态预渲染（下方显式 prerender = true）：内容全部写死在源码里。
+// 图片在 R2 products/ganzhou-fantawild/ 命名空间（真实项目素材，不是 AI 渲染）；
+// 文件名里的 6 位哈希由 docs/r2-image-pipeline.py 按内容算——换图即换键，
+// 不需要 mediaVersions 抬键。
+//
+// 叙事骨架（业主 2026-11-16 口径）：围绕一个具体难题——钢架怎样测量、曲面板怎样贴合——
+// 把三维扫描 → 数字建模 → 深化加工 → 安装配合四幕串起来；采购经理看完能列出
+// 我们在项目里承担的工作。数字只写有出处的（出处表在「Numbers」一节），
+// 附录 A 没授权的口径一律用不带数字的能力句。
+// 图纸扫描件发布前已白掉图签人名/印章/数字签名章，保留图名、比例与红字工艺注记。
+export const prerender = true;
+
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHero from "../../components/PageHero.astro";
+import InquiryButton from "../../components/InquiryButton.astro";
+
+const pageTitle = "Curved Aluminium Panels: Ganzhou Case Study";
+const pageDescription =
+    "How a 66 m theme-park gate arch and a 15.8 m stage ring were surveyed from erected steel, modelled panel by panel, shop-detailed, fabricated and clad in double-curved and wood-grain aluminium.";
+const keywords = [
+    "curved aluminium panels",
+    "double curved aluminium veneer",
+    "theme park facade cladding",
+    "aluminium curtain wall shop drawings",
+    "as-built survey aluminium cladding",
+];
+
+const CDN = "https://file.meiyualuminum.com/products/ganzhou-fantawild";
+const IMG = {
+    night: `${CDN}/gate-arch-night-as-built-b65035.webp`,
+    archRender: `${CDN}/gate-arch-design-render-74c88f.webp`,
+    wingModel: `${CDN}/arch-wing-panel-breakdown-model-ae5978.webp`,
+    ringModel: `${CDN}/stage-ring-panel-breakdown-model-e9c031.webp`,
+    archElevation: `${CDN}/gate-arch-elevation-shop-drawing-cec84a.webp`,
+    soffitPlan: `${CDN}/gate-arch-soffit-lighting-plan-8431c4.webp`,
+    steelNote: `${CDN}/shop-drawing-steel-frame-note-63b9fb.webp`,
+    mt06: `${CDN}/shop-drawing-mt06-aluminium-panel-2734e9.webp`,
+    stageRender: `${CDN}/stage-design-render-3963be.webp`,
+    ringDrawing: `${CDN}/stage-ring-panel-shop-drawing-3b68cf.webp`,
+    wingDrawing: `${CDN}/stage-wing-panel-shop-drawing-9edd75.webp`,
+};
+
+const acts = [
+    { no: "01", en: "Survey", cn: "Measure the steel that was actually erected" },
+    { no: "02", en: "Model", cn: "Break every surface into individual panels" },
+    { no: "03", en: "Fabricate", cn: "Shop-draw, unroll, form and coat each panel" },
+    { no: "04", en: "Install", cn: "Number, ship, fix — and check against the model" },
+];
+---
+
+<BaseLayout
+    pageTitle={pageTitle}
+    description={pageDescription}
+    keywords={keywords}
+    hideTitle
+>
+    <PageHero
+        image={IMG.night}
+        imageAlt={pageTitle}
+        eyebrow="Featured Project Case Study"
+        titleWhite="Curved Aluminium, Panel by Panel,"
+        titleGold="at Ganzhou Fantawild Water Park"
+        subtitle="A 66-metre-wide gate arch carrying 2,160.7 m² of double-curved aluminium veneer, and a 15.8-metre stage ring clad in wood-grain aluminium panels — surveyed from the erected steel, modelled panel by panel, shop-detailed, fabricated in our own plant and installed to the model. This page walks the whole chain, front to back."
+        stats={[
+            { value: "2,160.7 m²", label: "Arch panel surface" },
+            { value: "66 m", label: "Gate elevation width" },
+            { value: "15.8 m", label: "Stage screen ring" },
+            { value: "2023–2025", label: "Engineering window" },
+        ]}
+        crumb={{
+            items: [
+                { name: "Home", url: "/" },
+                { name: "Project Gallery", url: "/project-gallery/" },
+                {
+                    name: "Ganzhou Fantawild Case Study",
+                    url: "/project-gallery/ganzhou-fantawild/",
+                },
+            ],
+        }}
+    >
+        <InquiryButton
+            label="Send Us Your Steel Model"
+            message="We have a steel structure (or design model) for a curved aluminium facade — like the Ganzhou Fantawild gate arch project. We would like to talk about survey, modelling and panel breakdown."
+        />
+        <a class="gc-hero-link" href="/categories/aluminum-veneer/">
+            Curved Aluminium Veneer →
+        </a>
+    </PageHero>
+
+    <section class="gc-wrap">
+        <div class="gc-acts">
+            {
+                acts.map((a) => (
+                    <div class="gc-act">
+                        <span class="gc-act-no">{a.no}</span>
+                        <b>{a.en}</b>
+                        <em>{a.cn}</em>
+                    </div>
+                ))
+            }
+        </div>
+    </section>
+
+    <section class="gc-wrap">
+        <h2 class="gc-h2">The problem this project actually had to solve</h2>
+        <div class="gc-prose">
+            <p>
+                Theme-park architecture is the worst case for a facade
+                fabricator. The gate arch is not a repeated module — it is one
+                continuous double-curved shell that narrows, twists and meets
+                angular triangular fins at its springing. The stage screen ring
+                is a 360° sawtooth of faceted panels, each wedge a different
+                size and angle. And none of it lands on a theoretical frame:
+                it lands on a <strong>steel structure that has already been
+                erected</strong>, with its own tolerances, its own deviations
+                and its own anchor points.
+            </p>
+        </div>
+        <div class="gc-pain">
+            <div class="gc-pain-card">
+                <span class="gc-pain-tag">Difficulty 1</span>
+                <h3>The steel is not the drawing</h3>
+                <p>
+                    Once a space frame is welded and standing, its real
+                    geometry drifts from the design model by centimetres, not
+                    millimetres. Panels cut from the design model will not fit
+                    the built frame. So the cladding has to be measured
+                    against — and re-engineered onto — the as-built condition.
+                </p>
+            </div>
+            <div class="gc-pain-card">
+                <span class="gc-pain-tag">Difficulty 2</span>
+                <h3>Every curved panel is unique</h3>
+                <p>
+                    A double-curved shell cannot be sliced into repeating
+                    modules. Each panel has its own curvature, its own edge
+                    fold angles and its own corner coordinates. There is no
+                    template — every sheet has to be generated, unrolled and
+                    numbered individually.
+                </p>
+            </div>
+            <div class="gc-pain-card">
+                <span class="gc-pain-tag">Difficulty 3</span>
+                <h3>The transition zones</h3>
+                <p>
+                    The hardest panels are not in the middle of a surface, they
+                    are where two geometries meet: arch into triangular fins,
+                    ring into wing, curved into faceted. Those junction panels
+                    absorb the tolerance of both sides — and they were modelled
+                    as explicitly as the feature panels themselves.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="gc-wrap">
+        <h2 class="gc-h2">
+            <span class="gc-act-chip">Act 01</span> Survey — measuring the
+            steel that was actually erected
+        </h2>
+        <div class="gc-duo">
+            <div class="gc-prose">
+                <p>
+                    The chain starts before a single sheet is cut: the erected
+                    steel is captured as it actually stands, and the cladding
+                    design is anchored to that capture rather than to the
+                    original design model. On the shop drawings for this
+                    project the coordination is written into the drawings
+                    themselves — red notes read <em>“add decorative encasement
+                    according to the steel structure points”</em> and
+                    <em>“manufacturer to return detailed shop drawings for
+                    confirmation”</em>.
+                </p>
+                <p>
+                    That note is the whole philosophy in one line: the
+                    decoration follows the steel, not the other way round.
+                    Every encasement, every column wrap and every panel edge
+                    is re-dimensioned against surveyed anchor points, and the
+                    fabricator's shop drawing goes back through the design
+                    institute for confirmation before production opens.
+                </p>
+                <p>
+                    For a procurement manager, the practical value is
+                    concrete: no on-site cutting, no packing gaps with sealant
+                    to hide frame deviation, and no panel that arrives and
+                    sits in a crate because the steel moved.
+                </p>
+            </div>
+            <figure class="gc-fig">
+                <img
+                    src={IMG.steelNote}
+                    alt="Shop drawing section of the main entrance portal, 1:50, with a red coordination note requiring decorative encasement to follow the erected steel structure points"
+                    loading="lazy"
+                    decoding="async"
+                    width="1800"
+                    height="1273"
+                />
+                <figcaption>
+                    Shop drawing, section through the main entrance portal
+                    (1:50). The red note binds the decorative encasement to
+                    the as-built steel points.
+                </figcaption>
+            </figure>
+        </div>
+    </section>
+
+    <section class="gc-wrap">
+        <h2 class="gc-h2">
+            <span class="gc-act-chip">Act 02</span> Model — breaking every
+            surface into individual panels
+        </h2>
+        <div class="gc-prose">
+            <p>
+                The surveyed reality and the design intent are merged into one
+                fabrication model in Rhinoceros 3D. In this model the arch is
+                not one surface — it is a numbered set of singly-curved and
+                double-curved panels, each one a separate solid with its own
+                fold geometry, exactly as it will be cut, rolled and folded.
+                The exploded views below are taken straight from that model.
+            </p>
+        </div>
+        <div class="gc-duo gc-duo-flip">
+            <figure class="gc-fig">
+                <img
+                    src={IMG.wingModel}
+                    alt="Exploded Rhino 3D model of the gate arch wing, every curved aluminium panel modelled and colour-coded as an individual component"
+                    loading="lazy"
+                    decoding="async"
+                    width="1500"
+                    height="1371"
+                />
+                <figcaption>
+                    Gate arch wing, exploded from the fabrication model — each
+                    curved panel an individual numbered component.
+                </figcaption>
+            </figure>
+            <figure class="gc-fig">
+                <img
+                    src={IMG.ringModel}
+                    alt="Rhino 3D model of the 15.8-metre stage screen ring, its sawtooth edge built from individually modelled wood-grain aluminium panels"
+                    loading="lazy"
+                    decoding="async"
+                    width="1500"
+                    height="1544"
+                />
+                <figcaption>
+                    The stage screen ring — a 360° sawtooth of faceted panels,
+                    modelled wedge by wedge before any sheet was ordered.
+                </figcaption>
+            </figure>
+        </div>
+        <div class="gc-models">
+            <h3>What the model delivered</h3>
+            <ul>
+                <li>
+                    <b>Central gate arch</b> — 2,160.7 m² of panel surface
+                    modelled net, explicitly excluding folded edges, sealant
+                    joints and the junction zones with the triangular fins.
+                </li>
+                <li>
+                    <b>Gate columns, left and right</b> — modelled as separate
+                    solids so their wraps could be unrolled independently of
+                    the arch.
+                </li>
+                <li>
+                    <b>Stage wings</b> — the faceted feather panels either
+                    side of the screen ring, each wedge its own geometry.
+                </li>
+                <li>
+                    <b>Stage screen ring</b> — the 15.8 m sawtooth ring around
+                    the LED screen, broken into individually numbered panels
+                    with their coating colour assigned per zone.
+                </li>
+            </ul>
+            <p class="gc-note">
+                Why the exclusions matter: 2,160.7 m² is the visible surface.
+                Folded edges, joint gaps and transition panels are modelled
+                and fabricated on top of that figure — a quantity take-off
+                that quotes only the flat number will always come up short on
+                a double-curved job.
+            </p>
+        </div>
+    </section>
+
+    <section class="gc-wrap">
+        <h2 class="gc-h2">
+            <span class="gc-act-chip">Act 03</span> Fabricate — shop-draw,
+            unroll, form and coat each panel
+        </h2>
+        <div class="gc-duo">
+            <div class="gc-prose">
+                <p>
+                    From the model come the shop drawings the site and the
+                    design institute sign off on: the gate elevations at
+                    1:100, the arch soffit grid with its luminaire positions,
+                    the 1:30 entrance detail where the aluminium veneer
+                    (material code MT-06) meets alloy trim (MT-01), and the
+                    stage ring's panel-by-panel decoration drawings at a
+                    1000 × 1000 mm reference grid.
+                </p>
+                <p>
+                    Each curved shell is unrolled to a flat cutting pattern,
+                    formed on the roll and brake line to its double curvature,
+                    then stiffened on the back: stiffener ribs and angle
+                    frames welded and riveted behind the visible face, hanging
+                    points drilled from the same model coordinates that
+                    generated the panel. The front is architecture; the back
+                    is the reason it fits.
+                </p>
+                <p>
+                    Finishes follow the drawing palette zone by zone. The
+                    stage ring and wings carry a wood-grain powder-coat set —
+                    Red Brick Tile P282, Pumpkin P44, Afternoon Sun P45,
+                    Agate P298, Daybreak Moon P44, plus Chestnut P283,
+                    Arabica P283, Cocoa P130, Vivid Orange P282, Vast Desert
+                    124, Wheat Wind P124 and Indian Sandalwood P283 on the
+                    wings — every colour tied on the drawing to the exact
+                    panels that carry it, so a batch never gets painted into
+                    the wrong zone.
+                </p>
+            </div>
+            <div class="gc-stack">
+                <figure class="gc-fig">
+                    <img
+                        src={IMG.archElevation}
+                        alt="Gate arch exterior and interior elevation shop drawings at 1:100 showing the full 66-metre arch geometry, triangular fins and level markers up to plus sixteen metres"
+                        loading="lazy"
+                        decoding="async"
+                        width="1800"
+                        height="1271"
+                    />
+                    <figcaption>
+                        Gate arch exterior and interior elevations, 1:100 —
+                        the full 66 m geometry with the triangular fin
+                        junctions, crowned at +16.000 m.
+                    </figcaption>
+                </figure>
+                <figure class="gc-fig">
+                    <img
+                        src={IMG.soffitPlan}
+                        alt="Arch soffit ceiling plan shop drawing at 1:100 showing the panel grid over the gate opening with luminaire positions"
+                        loading="lazy"
+                        decoding="async"
+                        width="1800"
+                        height="1271"
+                    />
+                    <figcaption>
+                        Arch soffit plan, 1:100 — the panel grid over the
+                        opening coordinated with the lighting layout.
+                    </figcaption>
+                </figure>
+            </div>
+        </div>
+        <div class="gc-duo gc-duo-flip">
+            <figure class="gc-fig">
+                <img
+                    src={IMG.mt06}
+                    alt="Entrance sign portal detail shop drawing at 1:30 annotating aluminium veneer material code MT-06 and aluminium alloy MT-01"
+                    loading="lazy"
+                    decoding="async"
+                    width="1800"
+                    height="1273"
+                />
+                <figcaption>
+                    Entrance portal detail, 1:30 — aluminium veneer MT-06 and
+                    alloy trim MT-01 called out panel by panel.
+                </figcaption>
+            </figure>
+            <figure class="gc-fig">
+                <img
+                    src={IMG.ringDrawing}
+                    alt="Stage screen ring decoration shop drawing on a 1000 by 1000 millimetre grid, each sawtooth panel assigned its wood-grain aluminium panel colour code"
+                    loading="lazy"
+                    decoding="async"
+                    width="1800"
+                    height="1013"
+                />
+                <figcaption>
+                    Stage ring decoration drawing, 15.8 m elevation on a
+                    1000 × 1000 mm grid — every sawtooth panel carries its own
+                    wood-grain aluminium colour code.
+                </figcaption>
+            </figure>
+        </div>
+        <figure class="gc-fig gc-fig-wide">
+            <img
+                src={IMG.wingDrawing}
+                alt="Stage wing decoration shop drawing showing top, front and side elevations of the faceted feather with per-panel wood-grain metal panel colour codes"
+                loading="lazy"
+                decoding="async"
+                width="1800"
+                height="1013"
+            />
+            <figcaption>
+                Stage wing decoration drawing — 7,535 × 5,700 mm faceted
+                feather in top, front and side views, coating codes tied to
+                individual wedges.
+            </figcaption>
+        </figure>
+    </section>
+
+    <section class="gc-wrap">
+        <h2 class="gc-h2">
+            <span class="gc-act-chip">Act 04</span> Install — the same part,
+            designed and standing
+        </h2>
+        <div class="gc-duo">
+            <div class="gc-prose">
+                <p>
+                    Panels arrive numbered against the model, in the sequence
+                    the erection crew needs. Because the geometry was taken
+                    from the erected steel, installation is assembly: fix to
+                    the anchor points, close the joints, and the line reads
+                    true. The pair below is the same gate arch — the design
+                    intent first, then the building after handover, lit at
+                    night with the finish crews still on the boom lifts.
+                </p>
+                <p>
+                    The joint widths, the crown profile and the fin junctions
+                    in the night photograph are the ones drawn on the 1:100
+                    elevations and broken apart in the fabrication model.
+                    Nothing in between was guessed.
+                </p>
+            </div>
+            <div class="gc-pair">
+                <figure class="gc-fig">
+                    <img
+                        src={IMG.archRender}
+                        alt="Design render of the park gate arch before construction, showing the curved aluminium panel divisions and gold wood-grain zones"
+                        loading="lazy"
+                        decoding="async"
+                        width="1244"
+                        height="1254"
+                    />
+                    <figcaption>Design intent — the arch as drawn.</figcaption>
+                </figure>
+                <figure class="gc-fig">
+                    <img
+                        src={IMG.night}
+                        alt="Completed park gate arch at night after handover, the same double-curved aluminium panels and lighting as the design render"
+                        loading="lazy"
+                        decoding="async"
+                        width="1800"
+                        height="1350"
+                    />
+                    <figcaption>
+                        As built — the same arch after handover.
+                    </figcaption>
+                </figure>
+            </div>
+        </div>
+        <figure class="gc-fig gc-fig-wide">
+            <img
+                src={IMG.stageRender}
+                alt="Wide design view of the water-park main stage with the 15.8-metre wood-grain aluminium screen ring and wing panels over the performance lagoon"
+                loading="lazy"
+                decoding="async"
+                width="1800"
+                height="1013"
+            />
+            <figcaption>
+                The stage complex in context — screen ring, wings and columns,
+                all clad in the wood-grain aluminium panel set above.
+            </figcaption>
+        </figure>
+    </section>
+
+    <section class="gc-wrap">
+        <h2 class="gc-h2">What MEIYU carried on this project</h2>
+        <p class="gc-sub">
+            The short answer a procurement manager needs: everything between
+            the erected steel and the finished, numbered panel package.
+        </p>
+        <table class="gc-table">
+            <thead>
+                <tr>
+                    <th>Stage</th>
+                    <th>Our work on this project</th>
+                    <th>Why it matters commercially</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Survey coordination</td>
+                    <td>
+                        Cladding re-anchored to the as-built steel points;
+                        encasements re-dimensioned against the erected frame.
+                    </td>
+                    <td>
+                        Deviation absorbed in engineering, not in on-site
+                        cutting or sealant.
+                    </td>
+                </tr>
+                <tr>
+                    <td>3D modelling</td>
+                    <td>
+                        Full fabrication model — arch, columns, wings, screen
+                        ring — broken into individually numbered panels,
+                        junction zones included.
+                    </td>
+                    <td>
+                        One geometry source for cutting, coating, packing and
+                        installation sequence.
+                    </td>
+                </tr>
+                <tr>
+                    <td>Shop drawings</td>
+                    <td>
+                        Elevations, soffit grids, 1:30 material details and
+                        per-panel colour drawings returned through the design
+                        institute for confirmation.
+                    </td>
+                    <td>
+                        Approvals before production — no rework after coating.
+                    </td>
+                </tr>
+                <tr>
+                    <td>Fabrication</td>
+                    <td>
+                        Unrolled patterns cut, rolled and folded to double
+                        curvature; stiffeners, angles and drilled fixing
+                        points behind every face.
+                    </td>
+                    <td>
+                        Panels that bolt to the points they were modelled on.
+                    </td>
+                </tr>
+                <tr>
+                    <td>Surface finish</td>
+                    <td>
+                        Wood-grain powder-coat palette applied per drawing
+                        zone, colour codes tracked panel by panel.
+                    </td>
+                    <td>
+                        A repainted or replaced panel matches the original
+                        zone, not just the product.
+                    </td>
+                </tr>
+                <tr>
+                    <td>Delivery &amp; install interface</td>
+                    <td>
+                        Numbered packing to erection sequence; installation
+                        detail carried in the same model.
+                    </td>
+                    <td>
+                        Fewer crews on the boom lift, shorter site programme.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="gc-wrap">
+        <h2 class="gc-h2">Numbers on this page, and where they come from</h2>
+        <p class="gc-sub">
+            Every figure is traceable to a drawing, a model file or a
+            project-date stamp. Where a number is not ours to publish, the
+            page says so in words instead.
+        </p>
+        <table class="gc-table gc-sources">
+            <thead>
+                <tr>
+                    <th>Figure</th>
+                    <th>Source</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>2,160.7 m² arch panel surface</td>
+                    <td>
+                        Fabrication model file for the central gate arch,
+                        recorded net of folded edges, sealant joints and the
+                        triangular-fin junction zones.
+                    </td>
+                </tr>
+                <tr>
+                    <td>66 m gate elevation / +16.000 m crown</td>
+                    <td>
+                        Gate arch exterior and interior elevation shop
+                        drawings, 1:100.
+                    </td>
+                </tr>
+                <tr>
+                    <td>15.8 m × 13.4 m stage screen ring</td>
+                    <td>
+                        Stage ring decoration shop drawing, elevation on the
+                        1000 × 1000 mm reference grid.
+                    </td>
+                </tr>
+                <tr>
+                    <td>7,535 × 5,700 mm stage wing</td>
+                    <td>Stage wing decoration shop drawing.</td>
+                </tr>
+                <tr>
+                    <td>MT-06 / MT-01 material codes</td>
+                    <td>
+                        Entrance portal detail drawing, 1:30 (aluminium veneer
+                        / aluminium alloy).
+                    </td>
+                </tr>
+                <tr>
+                    <td>Nov 2023 → May 2024 → Jan 2025</td>
+                    <td>
+                        Drawing-set dates: stage scheme set, gate lighting
+                        construction set V2, service-centre decoration set V2.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="gc-wrap">
+        <h2 class="gc-h2">Questions procurement teams ask us about jobs like this</h2>
+        <details class="gc-faq" open>
+            <summary>
+                Do you need the steel to be finished before you can start?
+            </summary>
+            <p>
+                No — but the panel geometry must be frozen against it. On this
+                project the cladding was re-anchored to the erected steel's
+                actual points, and the shop drawings carried that condition in
+                writing. If your steel is still going up, we model against the
+                design frame first and re-tie to survey data before release to
+                fabrication.
+            </p>
+        </details>
+        <details class="gc-faq">
+            <summary>
+                How do you quote a double-curved facade — by the square metre?
+            </summary>
+            <p>
+                A flat rate per square metre flatters a job like this arch.
+                The honest take-off counts the visible surface, the folded
+                edges, the joint bands and the transition panels separately —
+                which is exactly how the fabrication model carries them. Send
+                us the model and the quote follows the geometry, not a guess.
+            </p>
+        </details>
+        <details class="gc-faq">
+            <summary>
+                Who does the 3D scanning and modelling — you or the site
+                contractor?
+            </summary>
+            <p>
+                Both routes work. We run the fabrication modelling in-house
+                (Rhino), and we accept either a point cloud from your survey
+                contractor or our own scan service on site. What we insist on
+                is one thing: panels are cut from the as-built condition, never
+                from the tender drawing alone.
+            </p>
+        </details>
+        <details class="gc-faq">
+            <summary>
+                Can you repeat this for a project outside China?
+            </summary>
+            <p>
+                The chain — survey tie-in, model, shop drawings, fabrication,
+                numbered delivery — is exactly how we ship curved aluminium
+                veneer, honeycomb and composite facade packages worldwide,
+                with the same drawing discipline and panel marking. Site
+                support is arranged per project.
+            </p>
+        </details>
+    </section>
+
+    <section class="gc-cta">
+        <div class="gc-cta-inner">
+            <h2>Have a curved job of your own?</h2>
+            <p>
+                Send the steel model, a point cloud or even just the design
+                render — we will come back with the panel breakdown, the
+                take-off and the shop-drawing plan, the same way this project
+                ran.
+            </p>
+            <div class="gc-cta-btns">
+                <InquiryButton
+                    label="Start a Facade Enquiry"
+                    message="I have a curved / theme-park style facade project and would like the survey-to-panel process explained for it (see the Ganzhou Fantawild case study)."
+                />
+                <a class="gc-cta-link" href="/project-gallery/">
+                    More projects →
+                </a>
+                <a class="gc-cta-link" href="/categories/aluminum-veneer/">
+                    Aluminium veneer systems →
+                </a>
+            </div>
+        </div>
+    </section>
+</BaseLayout>
+
+<style>
+    .gc-wrap {
+        max-width: 1180px;
+        margin: 0 auto 4.5rem;
+        padding: 0 0.25rem;
+    }
+    .gc-h2 {
+        font-size: clamp(1.5rem, 3vw, 2.1rem);
+        font-weight: 800;
+        color: #2b2119;
+        margin: 0 0 1.25rem;
+        line-height: 1.25;
+    }
+    .gc-sub {
+        color: #6b5d50;
+        margin: -0.5rem 0 1.5rem;
+        font-size: 1.02rem;
+    }
+    .gc-prose p {
+        color: #4a3f35;
+        line-height: 1.95;
+        margin: 0 0 1.1rem;
+        font-size: 1.02rem;
+    }
+    .gc-prose em {
+        color: #8a5a18;
+        font-style: italic;
+    }
+    .gc-note {
+        background: #faf6ee;
+        border-left: 4px solid #c09020;
+        padding: 0.9rem 1.1rem;
+        border-radius: 0 10px 10px 0;
+        color: #5d4c33;
+        line-height: 1.8;
+        font-size: 0.95rem;
+        margin: 1rem 0 0;
+    }
+
+    .gc-acts {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+        margin: 0 0 4.5rem;
+    }
+    .gc-act {
+        background: #fff;
+        border: 1px solid #e8e0d4;
+        border-radius: 14px;
+        padding: 18px 20px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        box-shadow: 0 2px 10px rgba(105, 87, 74, 0.06);
+    }
+    .gc-act-no {
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 2px;
+        color: #c09020;
+    }
+    .gc-act b {
+        font-size: 1.12rem;
+        color: #2b2119;
+    }
+    .gc-act em {
+        font-style: normal;
+        font-size: 0.85rem;
+        color: #7c6c5a;
+        line-height: 1.5;
+    }
+
+    .gc-pain {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+        margin-top: 1.5rem;
+    }
+    .gc-pain-card {
+        background: #f6f1e8;
+        border-radius: 14px;
+        padding: 22px 22px 20px;
+    }
+    .gc-pain-tag {
+        display: inline-block;
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        color: #fff;
+        background: #69574a;
+        border-radius: 999px;
+        padding: 3px 12px;
+        margin-bottom: 12px;
+    }
+    .gc-pain-card h3 {
+        margin: 0 0 10px;
+        font-size: 1.08rem;
+        color: #2b2119;
+    }
+    .gc-pain-card p {
+        margin: 0;
+        font-size: 0.92rem;
+        line-height: 1.8;
+        color: #5a4c3e;
+    }
+
+    .gc-act-chip {
+        display: inline-block;
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        color: #8a5a18;
+        background: #f4e8d2;
+        border-radius: 999px;
+        padding: 4px 14px;
+        margin-right: 10px;
+        vertical-align: 0.18em;
+    }
+
+    .gc-duo {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+        gap: 30px;
+        align-items: start;
+    }
+    .gc-duo-flip {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 22px;
+    }
+
+    .gc-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+    .gc-fig {
+        margin: 0;
+        background: #fff;
+        border: 1px solid #e8e0d4;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 4px 18px rgba(105, 87, 74, 0.08);
+    }
+    .gc-fig img {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+    .gc-fig figcaption {
+        padding: 12px 18px 15px;
+        font-size: 0.85rem;
+        line-height: 1.65;
+        color: #6b5d50;
+        border-top: 1px dashed #e4d9c8;
+        background: #fdfbf7;
+    }
+    .gc-fig-wide {
+        margin-top: 26px;
+    }
+    .gc-pair {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .gc-models {
+        margin-top: 2rem;
+        background: #fff;
+        border: 1px solid #e8e0d4;
+        border-radius: 14px;
+        padding: 26px 30px 24px;
+    }
+    .gc-models h3 {
+        margin: 0 0 14px;
+        color: #2b2119;
+        font-size: 1.15rem;
+    }
+    .gc-models ul {
+        margin: 0;
+        padding-left: 1.2rem;
+        color: #4a3f35;
+        line-height: 1.9;
+    }
+    .gc-models b {
+        color: #2b2119;
+    }
+
+    .gc-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: #fff;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 2px 12px rgba(105, 87, 74, 0.07);
+        font-size: 0.93rem;
+    }
+    .gc-table th {
+        background: #69574a;
+        color: #fff;
+        text-align: left;
+        padding: 12px 16px;
+        font-weight: 700;
+    }
+    .gc-table td {
+        padding: 13px 16px;
+        border-bottom: 1px solid #f0e9dd;
+        color: #4a3f35;
+        line-height: 1.7;
+        vertical-align: top;
+    }
+    .gc-table tr:last-child td {
+        border-bottom: none;
+    }
+    .gc-table td:first-child {
+        font-weight: 700;
+        color: #2b2119;
+        white-space: nowrap;
+    }
+    .gc-sources td:first-child {
+        white-space: normal;
+        color: #8a5a18;
+    }
+
+    .gc-faq {
+        background: #fff;
+        border: 1px solid #e8e0d4;
+        border-radius: 12px;
+        padding: 6px 20px;
+        margin-bottom: 12px;
+    }
+    .gc-faq summary {
+        cursor: pointer;
+        font-weight: 700;
+        color: #2b2119;
+        padding: 10px 0;
+        font-size: 1rem;
+    }
+    .gc-faq p {
+        color: #4a3f35;
+        line-height: 1.85;
+        margin: 4px 0 14px;
+        font-size: 0.95rem;
+    }
+
+    .gc-cta {
+        background: linear-gradient(135deg, #4a3d32 0%, #69574a 100%);
+        color: #fff;
+        padding: 4rem 1.5rem;
+        margin: 5rem 0 0;
+    }
+    .gc-cta-inner {
+        max-width: 900px;
+        margin: 0 auto;
+        text-align: center;
+    }
+    .gc-cta h2 {
+        font-size: clamp(1.5rem, 3vw, 2rem);
+        margin: 0 0 1rem;
+    }
+    .gc-cta p {
+        color: rgba(255, 255, 255, 0.85);
+        line-height: 1.9;
+        margin: 0 0 1.8rem;
+    }
+    .gc-cta-btns {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        justify-content: center;
+        align-items: center;
+    }
+    .gc-cta-link {
+        color: #f0c96a;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.95rem;
+    }
+    .gc-cta-link:hover {
+        text-decoration: underline;
+    }
+    .gc-hero-link {
+        color: #f0c96a;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.95rem;
+        align-self: center;
+    }
+    .gc-hero-link:hover {
+        text-decoration: underline;
+    }
+
+    @media (max-width: 960px) {
+        .gc-acts {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        .gc-pain,
+        .gc-duo,
+        .gc-duo-flip {
+            grid-template-columns: 1fr;
+        }
+    }
+    @media (max-width: 560px) {
+        .gc-acts {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>

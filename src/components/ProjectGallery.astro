@@ -79,6 +79,37 @@ const firstPageUrl = category
 <!-- Gallery -->
 <section class="pg-gallery">
     <div class="pg-container">
+        {/* 重点案例横幅：只在画廊主页出现（分类页/分页页不重复），
+           链向赣州方特深度案例页——静态页，不走 posts 表。 */}
+        {category === null && (
+            <a class="pg-feature" href="/project-gallery/ganzhou-fantawild/">
+                <img
+                    class="pg-feature-img"
+                    src="https://file.meiyualuminum.com/products/ganzhou-fantawild/gate-arch-night-as-built-b65035.webp"
+                    alt="Completed theme park gate arch clad in double-curved aluminium panels at night"
+                    loading="lazy"
+                    decoding="async"
+                    width="1800"
+                    height="1350"
+                />
+                <div class="pg-feature-body">
+                    <span class="pg-feature-tag">Featured Case Study</span>
+                    <h3>
+                        How a 66 m Theme-Park Gate Arch Was Surveyed, Modelled
+                        and Clad Panel by Panel
+                    </h3>
+                    <p>
+                        Ganzhou Fantawild Water Park, China — 2,160.7 m² of
+                        double-curved aluminium veneer over erected steel, plus
+                        a 15.8 m wood-grain aluminium stage ring. The full
+                        chain: as-built survey, Rhino panel breakdown, shop
+                        drawings, fabrication, numbered delivery.
+                    </p>
+                    <span class="pg-feature-cta">Read the case study →</span>
+                </div>
+            </a>
+        )}
+
         {/* Category Filters：链接式筛选（服务端过滤 + 分页正确），当前分类高亮 */}
         <nav class="pg-filters" aria-label="Project categories">
             <a
@@ -214,6 +245,79 @@ const firstPageUrl = category
         max-width: 1400px;
         margin: 0 auto;
         padding: 0 24px;
+    }
+
+    /* ===== Feature banner（重点案例，仅画廊主页） ===== */
+    .pg-feature {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        gap: 0;
+        background: #fff;
+        border-radius: 18px;
+        overflow: hidden;
+        border: 1px solid #ece8e3;
+        box-shadow: 0 6px 26px rgba(105, 87, 74, 0.12);
+        text-decoration: none;
+        color: inherit;
+        margin-bottom: 40px;
+        transition: box-shadow 0.3s ease, transform 0.3s ease;
+    }
+    .pg-feature:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 18px 44px rgba(105, 87, 74, 0.2);
+    }
+    .pg-feature-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        min-height: 280px;
+    }
+    .pg-feature-body {
+        padding: 30px 32px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        justify-content: center;
+    }
+    .pg-feature-tag {
+        align-self: flex-start;
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        color: #fff;
+        background: linear-gradient(135deg, #c09020, #a07414);
+        border-radius: 999px;
+        padding: 5px 14px;
+    }
+    .pg-feature-body h3 {
+        margin: 0;
+        font-size: 1.3rem;
+        line-height: 1.4;
+        color: #1e293b;
+    }
+    .pg-feature-body p {
+        margin: 0;
+        font-size: 0.92rem;
+        line-height: 1.75;
+        color: #64748b;
+    }
+    .pg-feature-cta {
+        font-weight: 700;
+        color: #c09020;
+        font-size: 0.95rem;
+    }
+    @media (max-width: 860px) {
+        .pg-feature {
+            grid-template-columns: 1fr;
+        }
+        .pg-feature-img {
+            min-height: 200px;
+            max-height: 240px;
+        }
+        .pg-feature-body {
+            padding: 22px 22px 26px;
+        }
     }
 
     /* ===== Filters（元素是 <a>：链接式筛选） ===== */

@@ -86,6 +86,9 @@ export const GET: APIRoute = async ({ site }) => {
         // /inspiration/ 要收：这页是给人逛的，也是「aluminium ceiling design ideas」
         // 那一类搜索词唯一真正对得上的着陆页。
         "/inspiration/",
+        // 赣州方特深度案例页：字面路由，盖在 project-gallery/[category].astro 动态段
+        // 之上（CATEGORY_MAP 里没有这个 slug，不会撞车）；画廊主页精选横幅链向它。
+        "/project-gallery/ganzhou-fantawild/",
         // /privacy-policy/ 与 /terms-of-use/ 故意不收：它们要能被抓到（页脚全页都有链），
         // 但没人会搜索一个厂商的隐私条款，列进清单只是把抓取配额花在无竞争价值的页面上。
     ];
