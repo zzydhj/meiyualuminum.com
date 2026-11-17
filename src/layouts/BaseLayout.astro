@@ -247,5 +247,20 @@ const orgJsonLd = {
 
     <!-- Global inquiry modal — triggered from any [data-open-inquiry-modal] button -->
     <InquiryModal />
+
+    {
+      /* OKKI（小满）访客追踪，2026-11-17 业主绑定。放在 </body> 前、async 加载，
+        不阻塞渲染，首页首屏带宽规则不受影响。全站页面都走 BaseLayout
+        （DocPage / ToolLayout 也套它），一处即全覆盖；/seo-board 是内部工具页，
+        自带 </body>，刻意不挂，免得业主自己的浏览混进访客数据。
+        表单抓取条件已核对：InquiryForm 是随 HTML 下发的静态 <form>，含
+        type="email" 输入项与 button[type=submit]，弹窗表单在页面加载时已在 DOM。 */
+    }
+    <script is:inline>
+      window.okkiConfigs = window.okkiConfigs || [];
+      function okkiAdd() { okkiConfigs.push(arguments); }
+      okkiAdd("analytics", { siteId: "498287-34539", gId: "" });
+    </script>
+    <script is:inline async src="https://tfile.xiaoman.cn/okki/analyze.js?id=498287-34539-"></script>
   </body>
 </html>
