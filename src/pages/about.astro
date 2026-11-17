@@ -45,8 +45,9 @@ const CDN = "https://file.meiyualuminum.com/";
 const IMG_STORY = `${CDN}home/custom-aluminum-single-panel-design-factory-installation-building-facade.webp`;
 const IMG_TEAM = `${CDN}home/meiyu-engineer-architectural-3d-modeling-laser-scanner-construction-site.webp`;
 
-// WhatsApp 链接统一走 companyProfile.whatsappUrl（号码唯一来源是 companyFacts.phone），
-// 本页沿用 waUrl 这个短名；BaseLayout 全局监听 wa.me 上报 GA4 whatsapp_click。
+// WhatsApp 链接统一走 companyProfile.whatsappUrl（号码唯一来源是 companyFacts.whatsappPhone），
+// 本页沿用 waUrl 这个短名。GA 已于 2026-11-06 应业主要求整体移除；2026-11-17 起
+// OKKI 追踪（BaseLayout 挂载）的全局点击监听会把 wa.me 点击记为 click 事件。
 
 // BaseLayout 会把标题拼成 `{pageTitle} | MEIYU`（后缀 8 字），所以这里必须按
 // 「总长 ≤ 60」反推：42 + 8 = 50。品牌名不写在 pageTitle 里，后缀已经带了，
