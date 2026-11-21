@@ -30,23 +30,35 @@ const keywords = [
 const CDN = "https://file.meiyualuminum.com/products/ganzhou-fantawild";
 const IMG = {
     night: `${CDN}/gate-arch-night-as-built-524781.webp`,
-    archRender: `${CDN}/gate-arch-design-render-e17047.webp`,
-    wingModel: `${CDN}/arch-wing-panel-breakdown-model-ae5978.webp`,
-    ringModel: `${CDN}/stage-ring-panel-breakdown-model-e9c031.webp`,
+    archRender: `${CDN}/gate-arch-design-render-d30281.webp`,
+    wingModel: `${CDN}/arch-wing-panel-breakdown-model-f8c939.webp`,
+    ringModel: `${CDN}/stage-ring-panel-breakdown-model-90ebc9.webp`,
     archElevation: `${CDN}/gate-arch-elevation-shop-drawing-cec84a.webp`,
     soffitPlan: `${CDN}/gate-arch-soffit-lighting-plan-8431c4.webp`,
     steelNote: `${CDN}/shop-drawing-steel-frame-note-63b9fb.webp`,
-    mt06: `${CDN}/shop-drawing-mt06-aluminium-panel-2734e9.webp`,
-    stageRender: `${CDN}/stage-design-render-1b28ae.webp`,
-    ringDrawing: `${CDN}/stage-ring-panel-shop-drawing-3b68cf.webp`,
-    wingDrawing: `${CDN}/stage-wing-panel-shop-drawing-9edd75.webp`,
+    mt06: `${CDN}/shop-drawing-mt06-aluminium-panel-3fed1c.webp`,
+    stageRender: `${CDN}/stage-design-render-77a775.webp`,
+    ringDrawing: `${CDN}/stage-ring-panel-shop-drawing-e0f131.webp`,
+    wingDrawing: `${CDN}/stage-wing-panel-shop-drawing-8cef62.webp`,
 };
 
 const acts = [
-    { no: "01", en: "Survey", cn: "Measure the steel that was actually erected" },
+    {
+        no: "01",
+        en: "Survey",
+        cn: "Measure the steel that was actually erected",
+    },
     { no: "02", en: "Model", cn: "Break every surface into individual panels" },
-    { no: "03", en: "Fabricate", cn: "Shop-draw, unroll, form and coat each panel" },
-    { no: "04", en: "Install", cn: "Number, ship, fix — and check against the model" },
+    {
+        no: "03",
+        en: "Fabricate",
+        cn: "Shop-draw, unroll, form and coat each panel",
+    },
+    {
+        no: "04",
+        en: "Install",
+        cn: "Number, ship, fix — and check against the model",
+    },
 ];
 
 // 目录条目与下方各 h2 的 id 一一对应（静态页手写，blog 页是解析出来的）；
@@ -106,20 +118,20 @@ const toc = [
 
     <section class="gc-wrap">
         <div class="gc-acts">
-            {
-                acts.map((a) => (
-                    <div class="gc-act">
-                        <span class="gc-act-no">{a.no}</span>
-                        <b>{a.en}</b>
-                        <em>{a.cn}</em>
-                    </div>
-                ))
-            }
+            {acts.map((a) => (
+                <div class="gc-act">
+                    <span class="gc-act-no">{a.no}</span>
+                    <b>{a.en}</b>
+                    <em>{a.cn}</em>
+                </div>
+            ))}
         </div>
     </section>
 
     <section class="gc-wrap">
-        <h2 class="gc-h2" id="problem">The problem this project actually had to solve</h2>
+        <h2 class="gc-h2" id="problem">
+            The problem this project actually had to solve
+        </h2>
         <div class="gc-prose">
             <p>
                 Theme-park architecture is the worst case for a facade
@@ -127,10 +139,11 @@ const toc = [
                 continuous double-curved shell that narrows, twists and meets
                 angular triangular fins at its springing. The stage screen ring
                 is a 360° sawtooth of faceted panels, each wedge a different
-                size and angle. And none of it lands on a theoretical frame:
-                it lands on a <strong>steel structure that has already been
-                erected</strong>, with its own tolerances, its own deviations
-                and its own anchor points.
+                size and angle. And none of it lands on a theoretical frame: it
+                lands on a{" "}
+                <strong>steel structure that has already been erected</strong>,
+                with its own tolerances, its own deviations and its own anchor
+                points.
             </p>
         </div>
         <div class="gc-pain">
@@ -138,11 +151,11 @@ const toc = [
                 <span class="gc-pain-tag">Difficulty 1</span>
                 <h3>The steel is not the drawing</h3>
                 <p>
-                    Once a space frame is welded and standing, its real
-                    geometry drifts from the design model by centimetres, not
+                    Once a space frame is welded and standing, its real geometry
+                    drifts from the design model by centimetres, not
                     millimetres. Panels cut from the design model will not fit
-                    the built frame. So the cladding has to be measured
-                    against — and re-engineered onto — the as-built condition.
+                    the built frame. So the cladding has to be measured against
+                    — and re-engineered onto — the as-built condition.
                 </p>
             </div>
             <div class="gc-pain-card">
@@ -150,10 +163,10 @@ const toc = [
                 <h3>Every curved panel is unique</h3>
                 <p>
                     A double-curved shell cannot be sliced into repeating
-                    modules. Each panel has its own curvature, its own edge
-                    fold angles and its own corner coordinates. There is no
-                    template — every sheet has to be generated, unrolled and
-                    numbered individually.
+                    modules. Each panel has its own curvature, its own edge fold
+                    angles and its own corner coordinates. There is no template
+                    — every sheet has to be generated, unrolled and numbered
+                    individually.
                 </p>
             </div>
             <div class="gc-pain-card">
@@ -172,8 +185,8 @@ const toc = [
 
     <section class="gc-wrap">
         <h2 class="gc-h2" id="act-1">
-            <span class="gc-act-chip">Act 01</span> Survey — measuring the
-            steel that was actually erected
+            <span class="gc-act-chip">Act 01</span> Survey — measuring the steel
+            that was actually erected
         </h2>
         <div class="gc-duo">
             <div class="gc-prose">
@@ -181,26 +194,33 @@ const toc = [
                     The chain starts before a single sheet is cut: the erected
                     steel is captured as it actually stands, and the cladding
                     design is anchored to that capture rather than to the
-                    original design model. On the shop drawings for this
-                    project the coordination is written into the drawings
-                    themselves — red notes read <em>“add decorative encasement
-                    according to the steel structure points”</em> and
-                    <em>“manufacturer to return detailed shop drawings for
-                    confirmation”</em>.
+                    original design model. On the shop drawings for this project
+                    the coordination is written into the drawings themselves —
+                    red notes read{" "}
+                    <em>
+                        “add decorative encasement according to the steel
+                        structure points”
+                    </em>{" "}
+                    and
+                    <em>
+                        “manufacturer to return detailed shop drawings for
+                        confirmation”
+                    </em>
+                    .
                 </p>
                 <p>
                     That note is the whole philosophy in one line: the
-                    decoration follows the steel, not the other way round.
-                    Every encasement, every column wrap and every panel edge
-                    is re-dimensioned against surveyed anchor points, and the
+                    decoration follows the steel, not the other way round. Every
+                    encasement, every column wrap and every panel edge is
+                    re-dimensioned against surveyed anchor points, and the
                     fabricator's shop drawing goes back through the design
                     institute for confirmation before production opens.
                 </p>
                 <p>
-                    For a procurement manager, the practical value is
-                    concrete: no on-site cutting, no packing gaps with sealant
-                    to hide frame deviation, and no panel that arrives and
-                    sits in a crate because the steel moved.
+                    For a procurement manager, the practical value is concrete:
+                    no on-site cutting, no packing gaps with sealant to hide
+                    frame deviation, and no panel that arrives and sits in a
+                    crate because the steel moved.
                 </p>
             </div>
             <figure class="gc-fig">
@@ -214,8 +234,8 @@ const toc = [
                 />
                 <figcaption>
                     Shop drawing, section through the main entrance portal
-                    (1:50). The red note binds the decorative encasement to
-                    the as-built steel points.
+                    (1:50). The red note binds the decorative encasement to the
+                    as-built steel points.
                 </figcaption>
             </figure>
         </div>
@@ -232,8 +252,8 @@ const toc = [
                 fabrication model in Rhinoceros 3D. In this model the arch is
                 not one surface — it is a numbered set of singly-curved and
                 double-curved panels, each one a separate solid with its own
-                fold geometry, exactly as it will be cut, rolled and folded.
-                The exploded views below are taken straight from that model.
+                fold geometry, exactly as it will be cut, rolled and folded. The
+                exploded views below are taken straight from that model.
             </p>
         </div>
         <div class="gc-duo gc-duo-flip">
@@ -276,12 +296,12 @@ const toc = [
                 </li>
                 <li>
                     <b>Gate columns, left and right</b> — modelled as separate
-                    solids so their wraps could be unrolled independently of
-                    the arch.
+                    solids so their wraps could be unrolled independently of the
+                    arch.
                 </li>
                 <li>
-                    <b>Stage wings</b> — the faceted feather panels either
-                    side of the screen ring, each wedge its own geometry.
+                    <b>Stage wings</b> — the faceted feather panels either side
+                    of the screen ring, each wedge its own geometry.
                 </li>
                 <li>
                     <b>Stage screen ring</b> — the 15.8 m sawtooth ring around
@@ -291,10 +311,10 @@ const toc = [
             </ul>
             <p class="gc-note">
                 Why the exclusions matter: 2,160.7 m² is the visible surface.
-                Folded edges, joint gaps and transition panels are modelled
-                and fabricated on top of that figure — a quantity take-off
-                that quotes only the flat number will always come up short on
-                a double-curved job.
+                Folded edges, joint gaps and transition panels are modelled and
+                fabricated on top of that figure — a quantity take-off that
+                quotes only the flat number will always come up short on a
+                double-curved job.
             </p>
         </div>
     </section>
@@ -308,32 +328,31 @@ const toc = [
             <div class="gc-prose">
                 <p>
                     From the model come the shop drawings the site and the
-                    design institute sign off on: the gate elevations at
-                    1:100, the arch soffit grid with its luminaire positions,
-                    the 1:30 entrance detail where the aluminium veneer
-                    (material code MT-06) meets alloy trim (MT-01), and the
-                    stage ring's panel-by-panel decoration drawings at a
-                    1000 × 1000 mm reference grid.
+                    design institute sign off on: the gate elevations at 1:100,
+                    the arch soffit grid with its luminaire positions, the 1:30
+                    entrance detail where the aluminium veneer (material code
+                    MT-06) meets alloy trim (MT-01), and the stage ring's
+                    panel-by-panel decoration drawings at a 1000 × 1000 mm
+                    reference grid.
                 </p>
                 <p>
                     Each curved shell is unrolled to a flat cutting pattern,
                     formed on the roll and brake line to its double curvature,
-                    then stiffened on the back: stiffener ribs and angle
-                    frames welded and riveted behind the visible face, hanging
-                    points drilled from the same model coordinates that
-                    generated the panel. The front is architecture; the back
-                    is the reason it fits.
+                    then stiffened on the back: stiffener ribs and angle frames
+                    welded and riveted behind the visible face, hanging points
+                    drilled from the same model coordinates that generated the
+                    panel. The front is architecture; the back is the reason it
+                    fits.
                 </p>
                 <p>
-                    Finishes follow the drawing palette zone by zone. The
-                    stage ring and wings carry a wood-grain powder-coat set —
-                    Red Brick Tile P282, Pumpkin P44, Afternoon Sun P45,
-                    Agate P298, Daybreak Moon P44, plus Chestnut P283,
-                    Arabica P283, Cocoa P130, Vivid Orange P282, Vast Desert
-                    124, Wheat Wind P124 and Indian Sandalwood P283 on the
-                    wings — every colour tied on the drawing to the exact
-                    panels that carry it, so a batch never gets painted into
-                    the wrong zone.
+                    Finishes follow the drawing palette zone by zone. The stage
+                    ring and wings carry a wood-grain powder-coat set — Red
+                    Brick Tile P282, Pumpkin P44, Afternoon Sun P45, Agate P298,
+                    Daybreak Moon P44, plus Chestnut P283, Arabica P283, Cocoa
+                    P130, Vivid Orange P282, Vast Desert 124, Wheat Wind P124
+                    and Indian Sandalwood P283 on the wings — every colour tied
+                    on the drawing to the exact panels that carry it, so a batch
+                    never gets painted into the wrong zone.
                 </p>
             </div>
             <figure class="gc-fig">
@@ -346,9 +365,9 @@ const toc = [
                     height="1271"
                 />
                 <figcaption>
-                    Gate arch exterior and interior elevations, 1:100 —
-                    the full 66 m geometry with the triangular fin
-                    junctions, crowned at +16.000 m.
+                    Gate arch exterior and interior elevations, 1:100 — the full
+                    66 m geometry with the triangular fin junctions, crowned at
+                    +16.000 m.
                 </figcaption>
             </figure>
         </div>
@@ -363,8 +382,8 @@ const toc = [
                     height="1271"
                 />
                 <figcaption>
-                    Arch soffit plan, 1:100 — the panel grid over the
-                    opening coordinated with the lighting layout.
+                    Arch soffit plan, 1:100 — the panel grid over the opening
+                    coordinated with the lighting layout.
                 </figcaption>
             </figure>
             <figure class="gc-fig">
@@ -393,8 +412,8 @@ const toc = [
                     height="1013"
                 />
                 <figcaption>
-                    Stage ring decoration drawing, 15.8 m elevation on a
-                    1000 × 1000 mm grid — every sawtooth panel carries its own
+                    Stage ring decoration drawing, 15.8 m elevation on a 1000 ×
+                    1000 mm grid — every sawtooth panel carries its own
                     wood-grain aluminium colour code.
                 </figcaption>
             </figure>
@@ -409,8 +428,8 @@ const toc = [
                 />
                 <figcaption>
                     Stage wing decoration drawing — 7,535 × 5,700 mm faceted
-                    feather in top, front and side views, coating codes tied
-                    to individual wedges.
+                    feather in top, front and side views, coating codes tied to
+                    individual wedges.
                 </figcaption>
             </figure>
         </div>
@@ -426,19 +445,19 @@ const toc = [
            本来就是对照读法。 */}
         <div class="gc-prose">
             <p>
-                Panels arrive numbered against the model, in the sequence
-                the erection crew needs. Because the geometry was taken
-                from the erected steel, installation is assembly: fix to
-                the anchor points, close the joints, and the line reads
-                true. The pair below is the same gate arch — the design
-                intent first, then the building after handover, lit at
-                night with the finish crews still on the boom lifts.
+                Panels arrive numbered against the model, in the sequence the
+                erection crew needs. Because the geometry was taken from the
+                erected steel, installation is assembly: fix to the anchor
+                points, close the joints, and the line reads true. The pair
+                below is the same gate arch — the design intent first, then the
+                building after handover, lit at night with the finish crews
+                still on the boom lifts.
             </p>
             <p>
-                The joint widths, the crown profile and the fin junctions
-                in the night photograph are the ones drawn on the 1:100
-                elevations and broken apart in the fabrication model.
-                Nothing in between was guessed.
+                The joint widths, the crown profile and the fin junctions in the
+                night photograph are the ones drawn on the 1:100 elevations and
+                broken apart in the fabrication model. Nothing in between was
+                guessed.
             </p>
         </div>
         <div class="gc-pair">
@@ -484,10 +503,12 @@ const toc = [
     </section>
 
     <section class="gc-wrap">
-        <h2 class="gc-h2" id="scope">What MEIYU carried on this project</h2>
+        <h2 class="gc-h2" id="scope">
+            What MEIYU carried on this project
+        </h2>
         <p class="gc-sub">
-            The short answer a procurement manager needs: everything between
-            the erected steel and the finished, numbered panel package.
+            The short answer a procurement manager needs: everything between the
+            erected steel and the finished, numbered panel package.
         </p>
         <table class="gc-table">
             <thead>
@@ -536,8 +557,8 @@ const toc = [
                     <td>Fabrication</td>
                     <td>
                         Unrolled patterns cut, rolled and folded to double
-                        curvature; stiffeners, angles and drilled fixing
-                        points behind every face.
+                        curvature; stiffeners, angles and drilled fixing points
+                        behind every face.
                     </td>
                     <td>
                         Panels that bolt to the points they were modelled on.
@@ -546,12 +567,12 @@ const toc = [
                 <tr>
                     <td>Surface finish</td>
                     <td>
-                        Wood-grain powder-coat palette applied per drawing
-                        zone, colour codes tracked panel by panel.
+                        Wood-grain powder-coat palette applied per drawing zone,
+                        colour codes tracked panel by panel.
                     </td>
                     <td>
-                        A repainted or replaced panel matches the original
-                        zone, not just the product.
+                        A repainted or replaced panel matches the original zone,
+                        not just the product.
                     </td>
                 </tr>
                 <tr>
@@ -569,11 +590,13 @@ const toc = [
     </section>
 
     <section class="gc-wrap">
-        <h2 class="gc-h2" id="numbers">Numbers on this page, and where they come from</h2>
+        <h2 class="gc-h2" id="numbers">
+            Numbers on this page, and where they come from
+        </h2>
         <p class="gc-sub">
             Every figure is traceable to a drawing, a model file or a
-            project-date stamp. Where a number is not ours to publish, the
-            page says so in words instead.
+            project-date stamp. Where a number is not ours to publish, the page
+            says so in words instead.
         </p>
         <table class="gc-table gc-sources">
             <thead>
@@ -594,8 +617,8 @@ const toc = [
                 <tr>
                     <td>66 m gate elevation / +16.000 m crown</td>
                     <td>
-                        Gate arch exterior and interior elevation shop
-                        drawings, 1:100.
+                        Gate arch exterior and interior elevation shop drawings,
+                        1:100.
                     </td>
                 </tr>
                 <tr>
@@ -612,8 +635,8 @@ const toc = [
                 <tr>
                     <td>MT-06 / MT-01 material codes</td>
                     <td>
-                        Entrance portal detail drawing, 1:30 (aluminium veneer
-                        / aluminium alloy).
+                        Entrance portal detail drawing, 1:30 (aluminium veneer /
+                        aluminium alloy).
                     </td>
                 </tr>
                 <tr>
@@ -628,7 +651,9 @@ const toc = [
     </section>
 
     <section class="gc-wrap">
-        <h2 class="gc-h2" id="faq">Questions procurement teams ask us about jobs like this</h2>
+        <h2 class="gc-h2" id="faq">
+            Questions procurement teams ask us about jobs like this
+        </h2>
         <details class="gc-faq" open>
             <summary>
                 Do you need the steel to be finished before you can start?
@@ -647,11 +672,11 @@ const toc = [
                 How do you quote a double-curved facade — by the square metre?
             </summary>
             <p>
-                A flat rate per square metre flatters a job like this arch.
-                The honest take-off counts the visible surface, the folded
-                edges, the joint bands and the transition panels separately —
-                which is exactly how the fabrication model carries them. Send
-                us the model and the quote follows the geometry, not a guess.
+                A flat rate per square metre flatters a job like this arch. The
+                honest take-off counts the visible surface, the folded edges,
+                the joint bands and the transition panels separately — which is
+                exactly how the fabrication model carries them. Send us the
+                model and the quote follows the geometry, not a guess.
             </p>
         </details>
         <details class="gc-faq">
@@ -662,21 +687,19 @@ const toc = [
             <p>
                 Both routes work. We run the fabrication modelling in-house
                 (Rhino), and we accept either a point cloud from your survey
-                contractor or our own scan service on site. What we insist on
-                is one thing: panels are cut from the as-built condition, never
+                contractor or our own scan service on site. What we insist on is
+                one thing: panels are cut from the as-built condition, never
                 from the tender drawing alone.
             </p>
         </details>
         <details class="gc-faq">
-            <summary>
-                Can you repeat this for a project outside China?
-            </summary>
+            <summary>Can you repeat this for a project outside China?</summary>
             <p>
                 The chain — survey tie-in, model, shop drawings, fabrication,
                 numbered delivery — is exactly how we ship curved aluminium
-                veneer, honeycomb and composite facade packages worldwide,
-                with the same drawing discipline and panel marking. Site
-                support is arranged per project.
+                veneer, honeycomb and composite facade packages worldwide, with
+                the same drawing discipline and panel marking. Site support is
+                arranged per project.
             </p>
         </details>
     </section>
