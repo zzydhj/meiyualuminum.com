@@ -95,40 +95,33 @@ Three separate R2 namespaces — never mix them, it is how the owner tells them 
 - `renders/<slug>/` — AI-generated imagery (cross-sections, exploded assemblies, installation-step
   diagrams, finish samples, packaging, scene renders). Everything here is a placeholder to be
   replaced; never let an AI render be described as a completed project.
-- `certs/` — certificate and test-report cover pages, **selectively redacted, never blurred**
-  (owner's call, 2026-12-01: "too blurred and too small reads as a lack of confidence"). Ink out only
-  the identifiers — report / certificate number, applicant and holder legal name (Chinese and
-  English), address lines, unified social credit code, inventor name, patent and gazette numbers,
-  QR codes, barcodes, the three ISO validity dates, the red number at the foot of the SGS cover.
-  Keep the gold frame, letterhead band, issuer logo and accreditation number, the standard tested
-  against, the sample name and specification, the conclusion, the red seal and the signature
-  legible — those are the parts that carry the claim. The recipe is three scripts under
-  `.tmp-work/`: `certs_red_spec.py` (the only source of the boxes and of the text-pixel rule),
-  `certs-redact3.py` (renders; each box grows to the full bounding box of every glyph component it
-  touches, so a half-letter is never left outside) and `certs-leakcheck.py` (independent re-check —
-  non-zero exit means something leaked; run it after any edit to the spec or to a source scan).
-  The city-name red line is now held by redaction instead of by blur: our own scans print
-  佛山市三水区 and 东莞市南城街道 in the address row, so those rows must go entirely. An issuer
-  whose *own* name contains a city (佛山市质量计量监督检测中心, SGS Shanghai/Anji) stays legible —
-  the red line is about where our plant is, and page copy still describes such bodies without a
-  city name. The full write-up lives only on `/certifications/#documents`; the homepage trust strip
-  (4 thumbs) and the About Quality wall (7 thumbs) reuse the same redacted files and link there.
-  A document held by someone else (e.g. an ICC-ES report in a steel manufacturer's name) must not
-  be added here at all — redacting the holder is what turns an omission into an implied claim.
+- `certs/` — certificate and test-report cover pages, **published unaltered** (owner's decision,
+  2026-12-01: "no covering of any kind, put them all out" — after a blurred generation and a
+  selectively-redacted generation were both rejected as reading like a lack of confidence). Encode
+  the scan as-is with `.tmp-work/certs-clean.py` (no downscale, no blur, no ink, no crop, webp q85);
+  the patent scan is 800x800 and gets padded onto the same 597x800 paper canvas — padding only, not
+  one original pixel touched — so all seven share one aspect ratio and the three layouts line up.
+  What this now publishes: report and certificate numbers, the applicant and holder legal names,
+  our own address lines (佛山市三水区 / 东莞市南城街道), the unified social credit code, QR codes,
+  barcodes, the inventor, and the ISO validity dates **which have expired**. The owner was told each
+  of those, item by item, and chose to publish anyway; the expired ISO pair was a separate explicit
+  call ("leave them up, dates visible"). Two red lines therefore now govern **text only, not these
+  images**: no report numbers and no city names may be written into copy, alt text, titles or blog
+  articles — the images are not a licence to start typing them. Never write "current", "valid" or
+  "currently certified" about the ISO scans; the captions point at the printed dates instead.
+  The redaction toolchain (`certs_red_spec.py`, `certs-redact3.py`, `certs-leakcheck.py`) and its
+  output stay in `.tmp-work/` and R2 with no site references, in case the call is reversed.
+  The full write-up lives only on `/certifications/#documents`; the homepage trust strip (4 thumbs)
+  and the About Quality wall (7 thumbs) reuse the same files and link there. A document held by
+  someone else (e.g. an ICC-ES report in a steel manufacturer's name) must still not be added here —
+  publishing it unaltered would name a holder who is not us, and redacting that holder is what turns
+  an omission into an implied claim.
 
-Redaction rather than blur is still the same posture: "the frame is real, the seal is red, the body
-is readable — and the number that would let anyone pull the file at the issuer's counter is inked
-out" signals a document that exists and is controlled, which reads better than a fully legible scan
-(anyone could download that; it is not a selling point). The quotation-stage deliverable is a
-**manually redacted PDF using the same redaction set** — body, tables, conclusions and test
-photographs readable, report number, registration number, unified social credit code and
-verification QR inked out — so a public cover never shows more than the file we send against a
-serious enquiry. Page copy says exactly that (see the `doc-note` in `certifications.astro`); never
-promise a "legible original". The two ISO scans have expired (validity printed 2021-08-16 →
-2024-08-15) and stay up with those dates inked and no date in the copy until the owner supplies
-the renewed certificates. Retired recipes stay registered: the 1/5 + radius 4 blur generation
-(c08861 / 2b20a5 / 4547dd / ef2b9d / 267a99 / 17d73e / c08a2d) and the older 1/8 generation are
-still in the bucket with no site reference; deleting them from R2 is the owner's call.
+Publishing the scans whole does not mean publishing the documents: a cover page defers its measured
+values to later pages, so the enquiry-stage deliverable is now **the complete file as a PDF** — body,
+tables, classification sheet and test photographs, the pages the cover points to — not a redacted one,
+since the site already gives more than a redacted PDF would. Page copy says exactly that (see the
+`doc-note` in `certifications.astro`); never describe a cover page as if it were the evidence.
 
 Upload any of the three with `python docs/r2-image-pipeline.py --plan plan.json` (set `prefix` to the
 namespace; it names files by content hash and verifies each public URL returns 200).

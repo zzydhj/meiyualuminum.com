@@ -23,16 +23,23 @@
  * 2026-11-30 业主给了 8 张带金框的新扫描件并拍板重新开放：showDocuments = true。
  * ICC-ES ESR-2641 维持不上站（业主同次确认）。
  *
- * 2026-12-01 业主看后推翻模糊档：「太模糊、太小，给人信心不足」。拍板改成
- * 定点涂码 + 放大：只涂 identifier（报告号/证书号、委托方中英文名、地址行、
- * 统一社会信用代码、发明人、专利号/授权公告号、二维码、条形码、ISO 三行日期），
- * 金框、信头、红章、依据标准、样品名与结论全部保持清晰。ISO 两张印面已过期，
- * 业主拍板「涂掉日期继续挂着」；文案不写日期。
+ * 2026-12-01 业主看后推翻模糊档：「太模糊、太小，给人信心不足」。先拍板定点涂码 +
+ * 放大；同日再次拍板：**不做任何遮盖，七张原扫描件直接上站**（含报告号、法人名、
+ * 地址、统一社会信用代码、二维码、条形码、日期）。涂码中间档（certs-redact3 /
+ * certs-leakcheck）与素材保留备查，站内已无引用。
+ * ISO 两张印面有效期 2021-08-16 至 2024-08-15 已过期，业主明确选了「照放，过期日期也
+ * 公开」，所以图上日期可读、不编辑；文案不新增「当前有效」这类断言。
+ * 专利那张原图 800x800，已补白边到 597x800（只加边、不动像素），七张同比例。
  *
- * 2026-11-30 业主定的应索口径（写进报价流程，不只是页面措辞）：对外不发清晰原图，
- * 但认真询盘来了要给**人工打码版 PDF**——编号、注册号、统一社会信用代码、二维码涂掉，
- * 正文与结论清晰。买家观感上「框是真的、章是红的、字读不出 + 应索提供」传递的是
- * 「文件真实存在且可控」，比全清晰度更显专业；清晰原件等于把人人可下载的东西当卖点。
+ * ⚠ 业主这一拍板推翻了附录 A 的「报告编号不公开」红线，本页因此可以出现编号
+ * （图里有，文字里仍不主动抄写）。ICC-ES ESR-2641 维持不上站：那张不是我们的。
+ *
+ * 2026-11-30 业主定的应索口径（当时写进报价流程）：对外不发清晰原图，
+ * 认真询盘来了要给**人工打码版 PDF**——编号、注册号、统一社会信用代码、二维码涂掉，
+ * 正文与结论清晰。
+ * ⚠ 本节已被 2026-12-01「完全不遮盖」拍板推翻：站内现在比那份 PDF 给得更多，
+ * 所以应索交付改成「发整份文件的其余页」（封面之外的正文、分级附页、测试照片），
+ * 不再提涂码。下面这段只保留备查，doc-note 已按新口径重写。
  */
 import DocPage from "../layouts/DocPage.astro";
 import {
@@ -45,18 +52,16 @@ import {
 /* 业主 2026-11-30 拍板重新开放。 */
 const showDocuments = true;
 
-/* 封面图的做法（2026-12-01 涂码档）：原尺寸不降采样、不模糊，只把标识符
-   涂成与纸面同色的实心块。涂哪几块由 .tmp-work/certs_red_spec.py 定义、
-   certs-leakcheck.py 复核（同一行相交的字块必须被完整包住、框内零残留）。
-   金框、信头标题带、机构 logo 与认可号、依据标准、样品名、结论、红章、签名
-   都留着 —— 这些才是“这是一份真证书”的证据。对外文案只写图里能看见的事实，
-   结论性数字与日期一个都不写。 */
+/* 封面图的做法（2026-12-01 最终档）：原扫描件不降采样、不模糊、不涂码，直接
+   以 597x800 上站（专利那张补白边到同一尺寸）。所以封面得大到真能读出机构名、
+   依据标准、样品名与结论 —— 104px 那档在 860px 正文宽里只等于一张邮票。
+   对外文案只写图里能看见的事实；结论性数字与子类仍以附页为准，不拿封面当依据。 */
 const documents = [
     {
-        img: "https://file.meiyualuminum.com/certs/sgs-en13501-fire-test-report-redacted-578430.webp",
+        img: "https://file.meiyualuminum.com/certs/sgs-en13501-fire-test-report-full-b66961.webp",
         w: 400,
         h: 536,
-        alt: "Cover page of a third-party fire classification test report with the report number, applicant name and address inked out",
+        alt: "Cover page of a third-party fire classification test report, published exactly as scanned",
         issuer: "SGS — reaction to fire, EN 13501-1",
         subject:
             "Clip-in aluminium ceiling tile classified to the Euroclass system. Six pages.",
@@ -64,10 +69,10 @@ const documents = [
         stops: "the full sub-class. The cover page carries the class letter; the smoke and droplet designations are on the classification sheet, and the class we quote for a job is read from that sheet — not inferred from this cover.",
     },
     {
-        img: "https://file.meiyualuminum.com/certs/sgs-clip-in-tile-test-report-2015-d3f34b.webp",
+        img: "https://file.meiyualuminum.com/certs/sgs-clip-in-tile-test-report-2015-0322c6.webp",
         w: 400,
         h: 536,
-        alt: "Cover page of a multi-page third-party test report on aluminium ceiling tile with the identifiers inked out",
+        alt: "Cover page of a multi-page third-party test report on aluminium ceiling tile, published exactly as scanned",
         issuer: "SGS — full test programme, clip-in tile",
         subject:
             "The same product family in 600 × 600 and 300 × 300 formats. Nineteen pages.",
@@ -75,10 +80,10 @@ const documents = [
         stops: "which property was measured. The cover defers the test method and the results to later pages, so we send the relevant pages against a specific enquiry rather than summarise them here.",
     },
     {
-        img: "https://file.meiyualuminum.com/certs/test-report-clip-in-tile-gqt-2022-1b00ea.webp",
+        img: "https://file.meiyualuminum.com/certs/test-report-clip-in-tile-gqt-2022-c84280.webp",
         w: 400,
         h: 536,
-        alt: "Cover page of a domestic accredited test report issued to MEIYU with the report number and applicant details inked out",
+        alt: "Cover page of a domestic accredited test report issued to MEIYU, published exactly as scanned",
         issuer: "GQT — Guangzhou Quality Supervision and Testing Institute",
         subject:
             "Aluminium clip-in tile, issued to MEIYU. Accredited under the Chinese MA and CNAS schemes.",
@@ -86,10 +91,10 @@ const documents = [
         stops: "a performance figure. This cover carries the sample and the completion date, not the measured result — the numbers are in the body of the report.",
     },
     {
-        img: "https://file.meiyualuminum.com/certs/test-report-aluminium-square-plate-2023-redacted-0cc6e9.webp",
+        img: "https://file.meiyualuminum.com/certs/test-report-aluminium-square-plate-2023-full-8906c3.webp",
         w: 400,
         h: 536,
-        alt: "Cover page of a national accredited test report on aluminium square plate with the report number and client details inked out",
+        alt: "Cover page of a national accredited test report on aluminium square plate, published exactly as scanned",
         issuer: "National accredited centre — aluminium profiles and building products (Guangdong)",
         subject:
             "Aluminium square plate, commission test, issued to MEIYU. Six pages.",
@@ -97,32 +102,32 @@ const documents = [
         stops: "which properties were measured. The cover names the product and the test sort; the measured values sit in the body pages and travel with the quotation.",
     },
     {
-        img: "https://file.meiyualuminum.com/certs/iso-9001-quality-management-certificate-redacted-5b63c0.webp",
+        img: "https://file.meiyualuminum.com/certs/iso-9001-quality-management-certificate-full-1eb1ed.webp",
         w: 400,
         h: 536,
-        alt: "Cover page of an ISO 9001 management system certificate with the certificate number, holder name and address inked out",
+        alt: "Cover page of an ISO 9001 management system certificate, published exactly as scanned",
         issuer: "CQT — ISO 9001 quality management system",
         subject:
             "Management system certificate covering the production and sale of aluminium ceiling and decorative accessory systems.",
         proves: "that a certified quality management system governs how our production, inspection and records are run.",
-        stops: "product performance. A system certificate says nothing about any individual panel — that is what the test reports above are for.",
+        stops: "product performance. A system certificate says nothing about any individual panel — that is what the test reports above are for. Nor does it say the certificate is current: the validity dates printed on this cover are the ones to read.",
     },
     {
-        img: "https://file.meiyualuminum.com/certs/iso-14001-environmental-management-certificate-redacted-cc761a.webp",
+        img: "https://file.meiyualuminum.com/certs/iso-14001-environmental-management-certificate-full-12066f.webp",
         w: 400,
         h: 536,
-        alt: "Cover page of an ISO 14001 environmental management certificate with the certificate number, holder name and address inked out",
+        alt: "Cover page of an ISO 14001 environmental management certificate, published exactly as scanned",
         issuer: "CQT — ISO 14001 environmental management system",
         subject:
             "Management system certificate over the same product family, held by the same plant.",
         proves: "that the environmental aspects of our operations are run under a certified management system.",
-        stops: "any claim about the material itself — it certifies how the site is managed, not what the panels contain.",
+        stops: "any claim about the material itself — it certifies how the site is managed, not what the panels contain. And it does not say the certificate is current; the dates printed on the cover are what we hold.",
     },
     {
-        img: "https://file.meiyualuminum.com/certs/utility-model-patent-certificate-redacted-b29eee.webp",
+        img: "https://file.meiyualuminum.com/certs/utility-model-patent-certificate-full-f3ad80.webp",
         w: 400,
-        h: 400,
-        alt: "Cover page of a utility model patent certificate with the patent number and proprietor details inked out",
+        h: 536,
+        alt: "Cover page of a utility model patent certificate, published exactly as scanned",
         issuer: "CNIPA — utility model patent",
         subject:
             "A registered utility model on a flat combined ceiling structure, granted to MEIYU.",
@@ -132,8 +137,8 @@ const documents = [
 ];
 
 /* 那句限定语只在封面图真的渲染时才成立，否则页面上会说「下面的封面」而底下什么都没有。 */
-const blurNote = showDocuments
-    ? " The cover pages below carry those same fields inked out — you can read what the document is and what it covers; the numbers that would let anyone else pull the file up at the issuer's counter cannot be read."
+const coverNote = showDocuments
+    ? " The cover pages below are published exactly as scanned — the report number, the applicant and the dates are there to be read and checked at the issuer's counter. What a cover does not carry is the body of the document."
     : "";
 ---
 
@@ -195,9 +200,10 @@ const blurNote = showDocuments
     <h3>What we do not claim</h3>
     <ul>
         <li>
-            We do not publish certificate or test report numbers on this
-            website. They are provided to a buyer or consultant on request,
-            against a specific enquiry.{blurNote}
+            A cover page is not the document. It names the sample, the standard
+            and the conclusion reached on that page; the measured values, the
+            classification sheet and the test photographs sit on the later
+            pages, and those are what we send against an enquiry.{coverNote}
         </li>
         <li>
             Code reports that belong to somebody else stay somebody else's. The
@@ -225,15 +231,15 @@ const blurNote = showDocuments
             <p>
                 Seven documents sit in our pack — four test reports, two
                 management system certificates and one registered utility model.
-                What follows are their cover pages, printed at a size you can
-                actually read, with the identifying fields inked out: the
-                applicant details, report numbers and addresses stay off the
-                public internet. Everything else — the issuing body, the
-                standard tested against, the sample, the conclusion — is left
-                legible, because that is the part that carries the claim. The
-                readable copy goes out the same way; see the note under the
-                covers. The frame and the layout are there so you can see the
-                shape of the thing —
+                What follows are their cover pages, published exactly as scanned
+                — nothing blurred, nothing inked out. Read the report number and
+                check it at the issuer's counter if you want to. Two of them
+                carry validity dates that have since run past; we left those
+                visible rather than edit the image, so what you see is what we
+                hold. What a cover page does not carry is the body: the measured
+                values and the test photographs travel with the enquiry — see
+                the note under the covers. The frame and the layout are there so
+                you can see the shape of the thing —
                 <strong>
                     the caption under each one is the claim we are actually
                     making
@@ -266,15 +272,15 @@ const blurNote = showDocuments
             </div>
             <div class="doc-note">
                 Ask for any of these against a live enquiry and we send the
-                document itself as a PDF: body, tables, conclusions and test
-                photographs readable, with the report number, the registration
-                number, the unified social credit code and the verification QR
-                inked out. That is the trade we make deliberately — you can read
-                what was found, while the identifiers that let anyone pull the
-                file up at the issuer's counter stay in our hands. If a
-                consultant needs a number to log into an issuer's verification
-                service, we give that out the same way, on the enquiry. We just
-                do not print it on a page a crawler indexes.
+                complete file as a PDF — not the cover alone, but the body
+                pages, the tables, the classification sheet and the test
+                photographs, the pages a cover page defers to. The covers above
+                are published unaltered, so the report number and the applicant
+                are already yours to verify at the issuer's counter; what the
+                site does not carry is the rest of each document, and that is
+                the part a submittal pack actually needs. If a consultant needs
+                a specific property evidenced rather than a certificate shown,
+                ask for the page that carries it.
             </div>
         </>
     )}

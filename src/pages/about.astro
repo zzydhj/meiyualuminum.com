@@ -142,66 +142,66 @@ const certCards = [
     },
 ];
 
-/* 证书墙（2026-12-01 业主拍板改成定点涂码 + 放大）：7 份真实文档的涂码封面，
+/* 证书墙（2026-12-01 业主最终拍板：不做任何遮盖）：7 份原扫描件直接上站，
    点任意一张到 /certifications/#documents 看每份的「能证明/不能证明」口径。
-   涂码档：只涂报告号/证书号、法人名中英文、地址行、统一社会信用代码、
-   二维码/条形码、ISO 三行日期；金框、信头、红章、依据标准与结论保持清晰。 */
+   七张已统一成 597x800（专利原图 800x800，只补白边、不动像素），所以
+   width:100% / height:auto 就能等高对齐，不需要 object-fit 留白。 */
 const CERT_CDN = "https://file.meiyualuminum.com/certs/";
 const certShots = [
     {
-        img: CERT_CDN + "sgs-en13501-fire-test-report-redacted-578430.webp",
+        img: CERT_CDN + "sgs-en13501-fire-test-report-full-b66961.webp",
         label: "SGS · EN 13501-1",
-        alt: "Cover of an EN 13501-1 fire classification test report, inked out so the numbers cannot be read",
+        alt: "Cover of an EN 13501-1 fire classification test report, published complete and legible",
         w: 400,
         h: 536,
     },
     {
-        img: CERT_CDN + "sgs-clip-in-tile-test-report-2015-d3f34b.webp",
+        img: CERT_CDN + "sgs-clip-in-tile-test-report-2015-0322c6.webp",
         label: "SGS · tile programme",
-        alt: "Cover of a nineteen-page SGS test report on aluminium ceiling tile, inked out so the numbers cannot be read",
+        alt: "Cover of a nineteen-page SGS test report on aluminium ceiling tile, published complete and legible",
         w: 400,
         h: 536,
     },
     {
-        img: CERT_CDN + "test-report-clip-in-tile-gqt-2022-1b00ea.webp",
+        img: CERT_CDN + "test-report-clip-in-tile-gqt-2022-c84280.webp",
         label: "GQT · clip-in tile",
-        alt: "Cover of an accredited domestic test report issued to MEIYU, inked out so the numbers cannot be read",
+        alt: "Cover of an accredited domestic test report issued to MEIYU, published complete and legible",
         w: 400,
         h: 536,
     },
     {
         img:
             CERT_CDN +
-            "test-report-aluminium-square-plate-2023-redacted-0cc6e9.webp",
+            "test-report-aluminium-square-plate-2023-full-8906c3.webp",
         label: "National centre · square plate",
-        alt: "Cover of a national accredited test report on aluminium square plate, inked out so the numbers cannot be read",
+        alt: "Cover of a national accredited test report on aluminium square plate, published complete and legible",
         w: 400,
         h: 536,
     },
     {
         img:
             CERT_CDN +
-            "iso-9001-quality-management-certificate-redacted-5b63c0.webp",
+            "iso-9001-quality-management-certificate-full-1eb1ed.webp",
         label: "ISO 9001",
-        alt: "Cover of an ISO 9001 management system certificate, inked out so the numbers cannot be read",
+        alt: "Cover of an ISO 9001 management system certificate, published complete and legible",
         w: 400,
         h: 536,
     },
     {
         img:
             CERT_CDN +
-            "iso-14001-environmental-management-certificate-redacted-cc761a.webp",
+            "iso-14001-environmental-management-certificate-full-12066f.webp",
         label: "ISO 14001",
-        alt: "Cover of an ISO 14001 management system certificate, inked out so the numbers cannot be read",
+        alt: "Cover of an ISO 14001 management system certificate, published complete and legible",
         w: 400,
         h: 536,
     },
     {
-        img: CERT_CDN + "utility-model-patent-certificate-redacted-b29eee.webp",
+        img: CERT_CDN + "utility-model-patent-certificate-full-f3ad80.webp",
         label: "Utility model patent",
-        alt: "Cover of a Chinese utility model patent certificate, inked out so the numbers cannot be read",
+        alt: "Cover of a Chinese utility model patent certificate, published complete and legible",
         w: 400,
-        h: 400,
+        h: 536,
     },
 ];
 
@@ -240,7 +240,7 @@ const evidenceIndex = [
         item: "ASTM E84 Class A",
         asks: "What is the surface burning behaviour for a US or Gulf specification?",
         scope: "Flame spread index 0–25 by the Steiner tunnel method. A North American result — it does not substitute for EN 13501-1.",
-        obtain: "Test report on request; report numbers are not published.",
+        obtain: "Test report on request — ask for the page that carries the result.",
     },
     {
         item: "EN 13501-1 B-s1,d0",
@@ -952,13 +952,13 @@ const tourHooks = [
                 ))}
             </div>
             <p class="ab-cert-shots-note">
-                The actual covers — everything that would let someone pull the
-                file up at the issuer's counter is inked out, the rest is left
-                readable, the way we publish them. Each document’s claim and its
-                limits are spelled out on the
+                The actual covers, published exactly as scanned — the report
+                numbers, the applicant and the printed validity dates are all
+                there to read. Each document’s claim and its limits are spelled
+                out on the
                 <a href="/certifications/#documents">certifications page</a>;
-                against a live quotation we send the documents themselves,
-                readable, with the numbers and QR codes inked out.
+                against a live enquiry we send the complete file, body pages and
+                test photographs included.
             </p>
             <ul class="ab-qc-grid">
                 {qcTests.map((t) => (
@@ -969,8 +969,9 @@ const tourHooks = [
                 ))}
             </ul>
             <p class="ab-note">
-                In-house QC lab on site — report and certificate numbers are
-                shared with partners, not published.
+                In-house QC lab on site. Our own records go to the partners who
+                need them; the third-party certificates and test reports we hold
+                are published on the certifications page exactly as issued.
             </p>
         </div>
     </section>
@@ -1727,17 +1728,16 @@ const tourHooks = [
         grid-template-columns: repeat(4, 1fr);
         gap: clamp(12px, 1.8vw, 18px);
     }
-    /* 证书墙：7 份涂码封面缩略，金框与 certifications 页同调。
+    /* 证书墙：7 份原尺寸封面缩略，金框与 certifications 页同调。
        不用 grid repeat(7,1fr)：那在 1120px 带宽里只能给每张 132px，读作「图坏了」。
-       4 列 + 第 5 张从第 2 列起排，末行三张居中，不留空洞；窄屏二列时专利那张占满整行。 */
+       4 列，7 张就是 4+3，末行三张从第 1 列起排（空洞留在右边，跟普通图库一致）。
+       上一版试过给第 5 张写 grid-column-start:2 想居中，实测变成整行右移、
+       左边留 305px 空洞，反而像缺了一张，所以拿掉。窄屏二列时专利那张占满整行。 */
     .ab-cert-shots {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: clamp(12px, 1.8vw, 20px);
         margin-top: clamp(16px, 2.4vw, 22px);
-    }
-    .ab-cert-shots > :nth-child(5) {
-        grid-column-start: 2;
     }
     .ab-cert-shot {
         display: flex;
@@ -2182,15 +2182,12 @@ const tourHooks = [
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 14px;
         }
-        .ab-cert-shots > :nth-child(5) {
-            grid-column-start: auto;
-        }
         /* 7 张在二列里必然多出一张，让专利那张占满整行，而不是留一个空洞 */
         .ab-cert-shot:last-child {
             grid-column: 1 / -1;
         }
         .ab-cert-shot img {
-            max-width: 220px;
+            max-width: 260px;
             margin: 0 auto;
         }
     }

@@ -153,7 +153,7 @@ const faqs = [
     },
     {
         q: "Do you provide the documents our technical approval needs?",
-        a: "Yes: shop drawings, EN 13964 declarations for the configuration quoted, reaction-to-fire data to the standard your project is approved against, and coating QC records from our own lab. Certificate and report numbers go to partners at quotation stage rather than being published on a website. See the evidence index on our About page for what each document does and does not cover.",
+        a: "Yes: shop drawings, EN 13964 declarations for the configuration quoted, reaction-to-fire data to the standard your project is approved against, and coating QC records from our own lab. The certificates and test reports we hold are published on our certifications page exactly as issued, so their numbers are already on the site; what we send at quotation stage is the complete file for the configuration you are buying. See the evidence index on our About page for what each document does and does not cover.",
     },
 ];
 
@@ -173,7 +173,6 @@ const faqJsonLd = {
 
 <BaseLayout pageTitle={pageTitle} description={pageDescription} hideTitle>
     <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
-
     <PageHero
         imageAlt={pageTitle}
         titleWhite="Procurement"
@@ -211,14 +210,12 @@ const faqJsonLd = {
                 </p>
             </div>
             <div class="pg-terms">
-                {
-                    standardTerms.map((t) => (
-                        <div class="pg-term">
-                            <span class="pg-term-label">{t.label}</span>
-                            <p class="pg-term-value">{t.value}</p>
-                        </div>
-                    ))
-                }
+                {standardTerms.map((t) => (
+                    <div class="pg-term">
+                        <span class="pg-term-label">{t.label}</span>
+                        <p class="pg-term-value">{t.value}</p>
+                    </div>
+                ))}
             </div>
             <p class="pg-note">{termsNote}</p>
         </div>
@@ -239,29 +236,27 @@ const faqJsonLd = {
                 </p>
             </div>
             <ul class="pg-scope">
-                {
-                    quoteScope.map((r) => (
-                        <li class="pg-scope-row">
-                            <span class="pg-scope-inc" aria-label="Included">
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2.5"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    aria-hidden="true"
-                                >
-                                    <path d="M20 6L9 17l-5-5" />
-                                </svg>
-                            </span>
-                            <div>
-                                <strong>{r.inc}</strong>
-                                <span>{r.detail}</span>
-                            </div>
-                        </li>
-                    ))
-                }
+                {quoteScope.map((r) => (
+                    <li class="pg-scope-row">
+                        <span class="pg-scope-inc" aria-label="Included">
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2.5"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                            >
+                                <path d="M20 6L9 17l-5-5" />
+                            </svg>
+                        </span>
+                        <div>
+                            <strong>{r.inc}</strong>
+                            <span>{r.detail}</span>
+                        </div>
+                    </li>
+                ))}
             </ul>
         </div>
     </section>
@@ -279,9 +274,10 @@ const faqJsonLd = {
                     The Service <span class="pg-hl">Boundary</span>
                 </h2>
                 <p class="pg-sub">
-                    Before you order, the question is usually which of these services
-                    are already paid for in the panel rate and which arrive as a second
-                    invoice. There is one test, and it is not a price list.
+                    Before you order, the question is usually which of these
+                    services are already paid for in the panel rate and which
+                    arrive as a second invoice. There is one test, and it is not
+                    a price list.
                 </p>
             </div>
             <p class="pg-ss-rule">{serviceScope.rule}</p>
@@ -302,14 +298,12 @@ const faqJsonLd = {
                         Included, no additional charge
                     </p>
                     <ul>
-                        {
-                            serviceScope.included.map((s) => (
-                                <li class="pg-ss-item">
-                                    <strong>{s.name}</strong>
-                                    <span>{s.detail}</span>
-                                </li>
-                            ))
-                        }
+                        {serviceScope.included.map((s) => (
+                            <li class="pg-ss-item">
+                                <strong>{s.name}</strong>
+                                <span>{s.detail}</span>
+                            </li>
+                        ))}
                     </ul>
                 </div>
                 <div class="pg-ss-col">
@@ -329,21 +323,20 @@ const faqJsonLd = {
                         Quoted separately, with the job
                     </p>
                     <ul>
-                        {
-                            serviceScope.quoted.map((s) => (
-                                <li class="pg-ss-item">
-                                    <strong>{s.name}</strong>
-                                    <span>{s.detail}</span>
-                                </li>
-                            ))
-                        }
+                        {serviceScope.quoted.map((s) => (
+                            <li class="pg-ss-item">
+                                <strong>{s.name}</strong>
+                                <span>{s.detail}</span>
+                            </li>
+                        ))}
                     </ul>
                 </div>
             </div>
             <p class="pg-note">
-                Neither list is exhaustive on our side of the line, and the second list
-                is not a tariff — the figures on it depend on where you are and how long
-                we stay. Send the plan and the scope comes back written on the quotation.
+                Neither list is exhaustive on our side of the line, and the
+                second list is not a tariff — the figures on it depend on where
+                you are and how long we stay. Send the plan and the scope comes
+                back written on the quotation.
             </p>
         </div>
     </section>
@@ -354,9 +347,8 @@ const faqJsonLd = {
             <div class="pg-head">
                 <span class="pg-eyebrow">Landed Cost</span>
                 <h2 class="pg-h2">
-                    The Data You Need to <span class="pg-hl"
-                        >Cost the Whole Order</span
-                    >
+                    The Data You Need to{" "}
+                    <span class="pg-hl">Cost the Whole Order</span>
                 </h2>
                 <p class="pg-sub">
                     Freight, packaging and terms are where a per-square-metre
@@ -374,21 +366,17 @@ const faqJsonLd = {
                         </tr>
                     </thead>
                     <tbody>
-                        {
-                            logisticsData.map((d) => (
-                                <tr>
-                                    <th scope="row" data-label="Data point">
-                                        {d.item}
-                                    </th>
-                                    <td data-label="Why you need it">
-                                        {d.why}
-                                    </td>
-                                    <td data-label="Where this stands">
-                                        {d.status}
-                                    </td>
-                                </tr>
-                            ))
-                        }
+                        {logisticsData.map((d) => (
+                            <tr>
+                                <th scope="row" data-label="Data point">
+                                    {d.item}
+                                </th>
+                                <td data-label="Why you need it">{d.why}</td>
+                                <td data-label="Where this stands">
+                                    {d.status}
+                                </td>
+                            </tr>
+                        ))}
                     </tbody>
                 </table>
             </div>
@@ -416,17 +404,15 @@ const faqJsonLd = {
                 </p>
             </div>
             <ol class="pg-claims">
-                {
-                    claimSteps.map((s) => (
-                        <li class="pg-claim">
-                            <span class="pg-claim-n">{s.n}</span>
-                            <div>
-                                <strong>{s.t}</strong>
-                                <span>{s.d}</span>
-                            </div>
-                        </li>
-                    ))
-                }
+                {claimSteps.map((s) => (
+                    <li class="pg-claim">
+                        <span class="pg-claim-n">{s.n}</span>
+                        <div>
+                            <strong>{s.t}</strong>
+                            <span>{s.d}</span>
+                        </div>
+                    </li>
+                ))}
             </ol>
             <div class="pg-warranty">
                 <h3 class="pg-h3">What the warranty actually covers</h3>
@@ -439,16 +425,16 @@ const faqJsonLd = {
                         standard system fail there.
                     </li>
                     <li>
-                        <strong>Material and workmanship — 1 year</strong> from the
-                        date of shipment.
+                        <strong>Material and workmanship — 1 year</strong> from
+                        the date of shipment.
                     </li>
                     <li>
-                        <strong
-                            >Within stated limits and subject to site
-                            conditions.</strong
-                        >{" "}
-                        Installation practice, exposure and cleaning regime all affect
-                        service life, so these are coverage terms, not a blanket promise.
+                        <strong>
+                            Within stated limits and subject to site conditions.
+                        </strong>{" "}
+                        Installation practice, exposure and cleaning regime all
+                        affect service life, so these are coverage terms, not a
+                        blanket promise.
                     </li>
                 </ul>
             </div>
@@ -461,13 +447,14 @@ const faqJsonLd = {
             <div class="pg-head">
                 <span class="pg-eyebrow">Request for Quotation</span>
                 <h2 class="pg-h2">
-                    Send Us This and We Can <span class="pg-hl"
-                        >Price It Properly</span
-                    >
+                    Send Us This and We Can{" "}
+                    <span class="pg-hl">Price It Properly</span>
                 </h2>
             </div>
             <ul class="pg-rfq">
-                {rfqChecklist.map((item) => <li>{item}</li>)}
+                {rfqChecklist.map((item) => (
+                    <li>{item}</li>
+                ))}
             </ul>
             <p class="pg-missing">
                 Missing half of that is normal at an early stage. A room size
@@ -484,11 +471,13 @@ const faqJsonLd = {
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
-                    data-wa-source="procurement_guide">Chat on WhatsApp</a
+                    data-wa-source="procurement_guide"
                 >
-                <a class="pg-cta-link" href="/about/#evidence"
-                    >See the evidence index →</a
-                >
+                    Chat on WhatsApp
+                </a>
+                <a class="pg-cta-link" href="/about/#evidence">
+                    See the evidence index →
+                </a>
             </div>
         </div>
     </section>
@@ -499,19 +488,17 @@ const faqJsonLd = {
             <div class="pg-head">
                 <span class="pg-eyebrow">FAQ</span>
                 <h2 class="pg-h2">
-                    Procurement Questions <span class="pg-hl">We Get Asked</span
-                    >
+                    Procurement Questions{" "}
+                    <span class="pg-hl">We Get Asked</span>
                 </h2>
             </div>
             <div class="pg-faq">
-                {
-                    faqs.map((f) => (
-                        <details class="pg-faq-item">
-                            <summary>{f.q}</summary>
-                            <p>{f.a}</p>
-                        </details>
-                    ))
-                }
+                {faqs.map((f) => (
+                    <details class="pg-faq-item">
+                        <summary>{f.q}</summary>
+                        <p>{f.a}</p>
+                    </details>
+                ))}
             </div>
         </div>
     </section>

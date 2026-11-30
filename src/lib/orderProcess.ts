@@ -184,7 +184,7 @@ export const COMMERCIAL_TERMS = [
     },
     {
         t: "Third-party inspection",
-        d: "Nominated inspectors are accommodated at the packing stage. We do not publish certificate or test report numbers; they are released against a request at quotation stage.",
+        d: "Nominated inspectors are accommodated at the packing stage. The certificates and test reports we hold are published on our certifications page exactly as issued; the report for the build-up you are actually quoting comes with the quotation.",
     },
     {
         t: "Warranty scope",

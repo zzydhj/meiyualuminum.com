@@ -21,7 +21,8 @@ import MegaMenu from "./MegaMenu.astro";
           stroke="currentColor"
           stroke-width="1.6"
           stroke-linecap="round"
-          stroke-linejoin="round"></path>
+          stroke-linejoin="round"
+        ></path>
       </svg>
     </a>
     <MegaMenu />
@@ -45,7 +46,8 @@ import MegaMenu from "./MegaMenu.astro";
           stroke="currentColor"
           stroke-width="1.6"
           stroke-linecap="round"
-          stroke-linejoin="round"></path>
+          stroke-linejoin="round"
+        ></path>
       </svg>
     </a>
     <div class="dropdown">
@@ -54,19 +56,17 @@ import MegaMenu from "./MegaMenu.astro";
       <a href="/video-tags/How%20It's%20Made/">How It's Made</a>
       <a href="/video-tags/Installation%20Guide/">Installation Guide</a>
       <a href="/video-tags/Product%20Showcase/">Product Showcase</a>
-      <a href="/video-tags/Quality%20%26%20Certifications/"
-        >Quality &amp; Certifications</a
-      >
+      <a href="/video-tags/Quality%20%26%20Certifications/">
+        Quality &amp; Certifications
+      </a>
     </div>
   </div>
 
   <div class="has-dropdown">
-    {
-      /* Resource 本身没有着陆页（子项才有）。以前写成不带 href 的 <a>：比 href="#"
+    {/* Resource 本身没有着陆页（子项才有）。以前写成不带 href 的 <a>：比 href="#"
          诚实（不会把页面弹回顶部），但 Lighthouse 的 SEO 审计仍会把每个无 href 的
          <a> 记一条「无法抓取的链接」。它本来就不是链接，所以用 <span>；
-         下拉仍由 .has-dropdown 的 hover/focus-within 触发。 */
-    }
+         下拉仍由 .has-dropdown 的 hover/focus-within 触发。 */}
     <span class="nav-static">
       Resource
       <svg
@@ -82,7 +82,8 @@ import MegaMenu from "./MegaMenu.astro";
           stroke="currentColor"
           stroke-width="1.6"
           stroke-linecap="round"
-          stroke-linejoin="round"></path>
+          stroke-linejoin="round"
+        ></path>
       </svg>
     </span>
     <div class="dropdown">
@@ -100,8 +101,10 @@ import MegaMenu from "./MegaMenu.astro";
             stroke-width="2.4"
             stroke-linecap="round"
             stroke-linejoin="round"
-            aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg
+            aria-hidden="true"
           >
+            <path d="M9 18l6-6-6-6"></path>
+          </svg>
         </a>
         <div class="flyout">
           <a href="/tools/ceiling-take-off/">Ceiling Take-off</a>
@@ -110,28 +113,26 @@ import MegaMenu from "./MegaMenu.astro";
         </div>
       </div>
       <a href="/blog/">Blog</a>
-      {
-        /* 2026-10-30 灵感瀑布流：与 Blog 同类（都是「有得逛」的浏览型内容），
-          不占顶栏一级位——Products 的全宽面板已经把顶栏挤满了。 */
-      }
+      {/* 2026-10-30 灵感瀑布流：与 Blog 同类（都是「有得逛」的浏览型内容），
+          不占顶栏一级位——Products 的全宽面板已经把顶栏挤满了。 */}
       <a href="/inspiration/">Design Inspiration</a>
-      {
-        /* /categories/ 从这一栏拿掉（2026-10-31）：它是产品浏览页，不是阅读资源，
+      {/* /categories/ 从这一栏拿掉（2026-10-31）：它是产品浏览页，不是阅读资源，
           而 Resource 里其余全是工具 / 文章 / 指南 / 商业文件。入口换到 Products
-          的 Mega Menu 底栏（MegaMenu.astro 的 .mega-foot）——那里才是找分类的人会在的位置。 */
-      }
+          的 Mega Menu 底栏（MegaMenu.astro 的 .mega-foot）——那里才是找分类的人会在的位置。 */}
       <a href="/tags/">Tags</a>
       <a href="/faq/">FAQ</a>
       <a href="/surface-treatment-comparison/">Surface Treatment Guide</a>
       <a href="/installation-guides/">Installation Guides</a>
       <a href="/interactive-guides/">3D Build-Up Guides</a>
       <a href="/procurement-guide/">Procurement Guide</a>
-      {
-        /* 2026-10-30 业主指令单开的售后页：放在采购指南后面（两者都是「下单前要看
-          的商业文件」），不新开一级菜单——顶栏再加一栏会把 Products 的全宽面板挤窄。 */
-      }
+      {/* 2026-10-30 业主指令单开的售后页：放在采购指南后面（两者都是「下单前要看
+          的商业文件」），不新开一级菜单——顶栏再加一栏会把 Products 的全宽面板挤窄。 */}
       <a href="/after-sales/">After-Sales &amp; Warranty</a>
       <a href="/technical-documentation/">Technical Documentation</a>
+      {/* 2026-12-01 业主拍板给 /certifications/ 加顶栏入口：以前只能从页脚和
+           首页/About 的证书缩略进去。放在 Technical Documentation 后面（同属
+           「下单前要看的商业文件」），不新开一级菜单。 */}
+      <a href="/certifications/">Certifications</a>
     </div>
   </div>
 

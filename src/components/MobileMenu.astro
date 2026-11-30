@@ -55,17 +55,21 @@ const videoTags = [...groupVideosByTag(await fetchAllVideos()).keys()].sort();
   <nav class="m-menu-body" aria-label="Mobile navigation">
     <ul class="m-list m-l1">
       <!-- Home -->
-      <li><a class="m-link" href="/">Home</a></li>
+      <li>
+        <a class="m-link" href="/">
+          Home
+        </a>
+      </li>
 
-      {
-        /* Aluminum Solutions：删项。它没有子菜单也没有对应页面，
-           与下面的 Products 完全重叠，留着只会多一个点不动的行。 */
-      }
+      {/* Aluminum Solutions：删项。它没有子菜单也没有对应页面，
+           与下面的 Products 完全重叠，留着只会多一个点不动的行。 */}
 
       {/* Products（三级结构） */}
       <li class="m-acc">
         <div class="m-row">
-          <a class="m-link" href="/products/">Products</a>
+          <a class="m-link" href="/products/">
+            Products
+          </a>
           <button
             type="button"
             class="m-toggle"
@@ -81,19 +85,19 @@ const videoTags = [...groupVideosByTag(await fetchAllVideos()).keys()].sort();
               stroke="currentColor"
               stroke-width="2.2"
               stroke-linecap="round"
-              stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg
+              stroke-linejoin="round"
             >
+              <path d="M6 9l6 6 6-6"></path>
+            </svg>
           </button>
         </div>
         <div class="m-panel">
           <div class="m-panel-in">
-            {
-              /* 2026-10-26 与用户 18 系列口径表对齐：二级 = 4 条产品线（不可点行，
+            {/* 2026-10-26 与用户 18 系列口径表对齐：二级 = 4 条产品线（不可点行，
                  线级分类页无产品挂载不放链接），三级 = 18 个系列真链接，
                  与桌面端 MegaMenu 同口径同目标。
                  2026-10-29 加第 5 个二级组「Non-Standard & Bespoke」（见下方注释），
-                 所以现在是 5 组 / 18+1 个系列链接 + 1 个送图入口。 */
-            }
+                 所以现在是 5 组 / 18+1 个系列链接 + 1 个送图入口。 */}
             <ul class="m-list m-l2">
               <li class="m-acc">
                 <div class="m-row">
@@ -114,8 +118,9 @@ const videoTags = [...groupVideosByTag(await fetchAllVideos()).keys()].sort();
                       stroke-width="2.2"
                       stroke-linecap="round"
                       stroke-linejoin="round"
-                      ><path d="M6 9l6 6 6-6"></path></svg
                     >
+                      <path d="M6 9l6 6 6-6"></path>
+                    </svg>
                   </button>
                 </div>
                 <div class="m-panel">
@@ -125,45 +130,48 @@ const videoTags = [...groupVideosByTag(await fetchAllVideos()).keys()].sort();
                         <a
                           class="m-link"
                           href="/categories/aluminum-ceiling-tile/"
-                          >Clip-In &amp; Lay-In Ceiling Tiles</a
                         >
+                          Clip-In &amp; Lay-In Ceiling Tiles
+                        </a>
                       </li>
                       <li>
                         <a
                           class="m-link"
                           href="/categories/baffle-blade-ceilings/"
-                          >Baffle &amp; Blade Ceilings</a
                         >
+                          Baffle &amp; Blade Ceilings
+                        </a>
                       </li>
                       <li>
                         <a
                           class="m-link"
                           href="/products/aluminum-strip-ceiling/"
-                          >Linear Strip Ceilings</a
                         >
+                          Linear Strip Ceilings
+                        </a>
                       </li>
                       <li>
-                        <a class="m-link" href="/categories/open-cell-ceiling/"
-                          >Open Cell Ceilings</a
-                        >
+                        <a class="m-link" href="/categories/open-cell-ceiling/">
+                          Open Cell Ceilings
+                        </a>
                       </li>
                       <li>
-                        {
-                          /* 与 MegaMenu 同步（2026-11-09）：单产品分类的卡片直进产品页，
-                            不再经一道只列一张卡的目录页；分类页 URL 保留但已退回薄分类 */
-                        }
+                        {/* 与 MegaMenu 同步（2026-11-09）：单产品分类的卡片直进产品页，
+                            不再经一道只列一张卡的目录页；分类页 URL 保留但已退回薄分类 */}
                         <a
                           class="m-link"
                           href="/products/aluminum-mesh-ceiling/"
-                          >Mesh Ceilings</a
                         >
+                          Mesh Ceilings
+                        </a>
                       </li>
                       <li>
                         <a
                           class="m-link"
                           href="/categories/aluminum-honeycomb-ceiling/"
-                          >Honeycomb Ceiling Panels</a
                         >
+                          Honeycomb Ceiling Panels
+                        </a>
                       </li>
                     </ul>
                   </div>
@@ -171,8 +179,9 @@ const videoTags = [...groupVideosByTag(await fetchAllVideos()).keys()].sort();
               </li>
               <li class="m-acc">
                 <div class="m-row">
-                  <span class="m-link m-link--static">Interior Wall Panels</span
-                  >
+                  <span class="m-link m-link--static">
+                    Interior Wall Panels
+                  </span>
                   <button
                     type="button"
                     class="m-toggle"
@@ -189,8 +198,9 @@ const videoTags = [...groupVideosByTag(await fetchAllVideos()).keys()].sort();
                       stroke-width="2.2"
                       stroke-linecap="round"
                       stroke-linejoin="round"
-                      ><path d="M6 9l6 6 6-6"></path></svg
                     >
+                      <path d="M6 9l6 6 6-6"></path>
+                    </svg>
                   </button>
                 </div>
                 <div class="m-panel">
@@ -200,34 +210,41 @@ const videoTags = [...groupVideosByTag(await fetchAllVideos()).keys()].sort();
                         <a
                           class="m-link"
                           href="/categories/aluminum-wall-panels/"
-                          >Solid Aluminum Wall Panels</a
                         >
+                          Solid Aluminum Wall Panels
+                        </a>
                       </li>
                       <li>
                         <a
                           class="m-link"
                           href="/products/interior-fluted-wall-panel/"
-                          >Fluted Wall Panels</a
                         >
+                          Fluted Wall Panels
+                        </a>
                       </li>
                       <li>
                         <a
                           class="m-link"
                           href="/products/perforated-aluminum-panel/"
-                          >Perforated Aluminum Panels</a
                         >
+                          Perforated Aluminum Panels
+                        </a>
                       </li>
                       <li>
                         <a
                           class="m-link"
                           href="/products/curved-aluminum-veneer-panel/"
-                          >Curved &amp; Custom Aluminum Panels</a
                         >
+                          Curved &amp; Custom Aluminum Panels
+                        </a>
                       </li>
                       <li>
-                        <a class="m-link" href="/products/honeycomb-wall-panel/"
-                          >Honeycomb Wall Panels</a
+                        <a
+                          class="m-link"
+                          href="/products/honeycomb-wall-panel/"
                         >
+                          Honeycomb Wall Panels
+                        </a>
                       </li>
                     </ul>
                   </div>
@@ -235,9 +252,9 @@ const videoTags = [...groupVideosByTag(await fetchAllVideos()).keys()].sort();
               </li>
               <li class="m-acc">
                 <div class="m-row">
-                  <span class="m-link m-link--static"
-                    >Facade &amp; Exterior Cladding</span
-                  >
+                  <span class="m-link m-link--static">
+                    Facade &amp; Exterior Cladding
+                  </span>
                   <button
                     type="button"
                     class="m-toggle"
@@ -254,38 +271,42 @@ const videoTags = [...groupVideosByTag(await fetchAllVideos()).keys()].sort();
                       stroke-width="2.2"
                       stroke-linecap="round"
                       stroke-linejoin="round"
-                      ><path d="M6 9l6 6 6-6"></path></svg
                     >
+                      <path d="M6 9l6 6 6-6"></path>
+                    </svg>
                   </button>
                 </div>
                 <div class="m-panel">
                   <div class="m-panel-in">
                     <ul class="m-list m-l3">
                       <li>
-                        <a class="m-link" href="/categories/aluminum-veneer/"
-                          >Solid Aluminum Cladding</a
-                        >
+                        <a class="m-link" href="/categories/aluminum-veneer/">
+                          Solid Aluminum Cladding
+                        </a>
                       </li>
                       <li>
                         <a
                           class="m-link"
                           href="/categories/aluminum-honeycomb-core-panel/"
-                          >Honeycomb Cladding Panels</a
                         >
+                          Honeycomb Cladding Panels
+                        </a>
                       </li>
                       <li>
                         <a
                           class="m-link"
                           href="/products/exterior-fluted-facade-panel/"
-                          >Fluted Cladding Panels</a
                         >
+                          Fluted Cladding Panels
+                        </a>
                       </li>
                       <li>
                         <a
                           class="m-link"
                           href="/products/insulated-facade-panel/"
-                          >Insulated Facade Panels</a
                         >
+                          Insulated Facade Panels
+                        </a>
                       </li>
                     </ul>
                   </div>
@@ -293,8 +314,9 @@ const videoTags = [...groupVideosByTag(await fetchAllVideos()).keys()].sort();
               </li>
               <li class="m-acc">
                 <div class="m-row">
-                  <span class="m-link m-link--static">Skirting &amp; Trims</span
-                  >
+                  <span class="m-link m-link--static">
+                    Skirting &amp; Trims
+                  </span>
                   <button
                     type="button"
                     class="m-toggle"
@@ -311,8 +333,9 @@ const videoTags = [...groupVideosByTag(await fetchAllVideos()).keys()].sort();
                       stroke-width="2.2"
                       stroke-linecap="round"
                       stroke-linejoin="round"
-                      ><path d="M6 9l6 6 6-6"></path></svg
                     >
+                      <path d="M6 9l6 6 6-6"></path>
+                    </svg>
                   </button>
                 </div>
                 <div class="m-panel">
@@ -322,38 +345,39 @@ const videoTags = [...groupVideosByTag(await fetchAllVideos()).keys()].sort();
                         <a
                           class="m-link"
                           href="/products/surface-mount-aluminum-skirting/"
-                          >Surface-Mount Skirting</a
                         >
+                          Surface-Mount Skirting
+                        </a>
                       </li>
                       <li>
                         <a
                           class="m-link"
                           href="/products/recessed-aluminum-skirting/"
-                          >Recessed Skirting</a
                         >
+                          Recessed Skirting
+                        </a>
                       </li>
                       <li>
                         <a
                           class="m-link"
                           href="/products/aluminum-trim-profiles/"
-                          >Trim &amp; Closing Profiles</a
                         >
+                          Trim &amp; Closing Profiles
+                        </a>
                       </li>
                     </ul>
                   </div>
                 </div>
               </li>
-              {
-                /* 2026-10-29 与桌面端 MegaMenu 同步的第 5 组「Non-Standard &
+              {/* 2026-10-29 与桌面端 MegaMenu 同步的第 5 组「Non-Standard &
                   Bespoke」（非标品定制）。语义与前四条不同：前四条按工程部位
                   分产品，这一条按交付方式分能力。子项只有1 个占位产品
-                  + 1 个送图入口，等业主给出这一栏真正要列哪几类再补。 */
-              }
+                  + 1 个送图入口，等业主给出这一栏真正要列哪几类再补。 */}
               <li class="m-acc">
                 <div class="m-row">
-                  <span class="m-link m-link--static"
-                    >Non-Standard &amp; Bespoke</span
-                  >
+                  <span class="m-link m-link--static">
+                    Non-Standard &amp; Bespoke
+                  </span>
                   <button
                     type="button"
                     class="m-toggle"
@@ -370,8 +394,9 @@ const videoTags = [...groupVideosByTag(await fetchAllVideos()).keys()].sort();
                       stroke-width="2.2"
                       stroke-linecap="round"
                       stroke-linejoin="round"
-                      ><path d="M6 9l6 6 6-6"></path></svg
                     >
+                      <path d="M6 9l6 6 6-6"></path>
+                    </svg>
                   </button>
                 </div>
                 <div class="m-panel">
@@ -381,25 +406,26 @@ const videoTags = [...groupVideosByTag(await fetchAllVideos()).keys()].sort();
                         <a
                           class="m-link"
                           href="/products/fire-rated-honeycomb-panel/"
-                          >Fire-Rated Honeycomb Panels</a
                         >
+                          Fire-Rated Honeycomb Panels
+                        </a>
                       </li>
                       <li>
-                        <a class="m-link" href="/contact/">Send a drawing</a>
+                        <a class="m-link" href="/contact/">
+                          Send a drawing
+                        </a>
                       </li>
                     </ul>
                   </div>
                 </div>
               </li>
-              {
-                /* 与桌面端 MegaMenu 底栏同一条：上面 5 组列的是主推分类，全站分类比这多一倍，
+              {/* 与桌面端 MegaMenu 底栏同一条：上面 5 组列的是主推分类，全站分类比这多一倍，
                    剩下那些（含 aluminum-ceilings 这种 12 个产品的父页）在菜单层只有
-                   /categories/ 这一个入口，所以以前它挂在 Resource 里、现在挂回 Products 尾部。 */
-              }
+                   /categories/ 这一个入口，所以以前它挂在 Resource 里、现在挂回 Products 尾部。 */}
               <li class="m-all">
-                <a class="m-link" href="/categories/"
-                  >Browse all product categories</a
-                >
+                <a class="m-link" href="/categories/">
+                  Browse all product categories
+                </a>
               </li>
             </ul>
           </div>
@@ -407,12 +433,18 @@ const videoTags = [...groupVideosByTag(await fetchAllVideos()).keys()].sort();
       </li>
 
       <!-- About -->
-      <li><a class="m-link" href="/about/">About</a></li>
+      <li>
+        <a class="m-link" href="/about/">
+          About
+        </a>
+      </li>
 
       <!-- Videos -->
       <li class="m-acc">
         <div class="m-row">
-          <a class="m-link" href="/videos/">Videos</a>
+          <a class="m-link" href="/videos/">
+            Videos
+          </a>
           <button
             type="button"
             class="m-toggle"
@@ -428,39 +460,35 @@ const videoTags = [...groupVideosByTag(await fetchAllVideos()).keys()].sort();
               stroke="currentColor"
               stroke-width="2.2"
               stroke-linecap="round"
-              stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg
+              stroke-linejoin="round"
             >
+              <path d="M6 9l6 6 6-6"></path>
+            </svg>
           </button>
         </div>
         <div class="m-panel">
           <div class="m-panel-in">
             <ul class="m-list m-l2">
-              {
-                videoTags.map((tag) => (
-                  <li>
-                    <a
-                      class="m-link"
-                      href={`/video-tags/${encodeURIComponent(tag)}/`}
-                    >
-                      {tag}
-                    </a>
-                  </li>
-                ))
-              }
+              {videoTags.map((tag) => (
+                <li>
+                  <a
+                    class="m-link"
+                    href={`/video-tags/${encodeURIComponent(tag)}/`}
+                  >
+                    {tag}
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
         </div>
       </li>
 
-      {
-        /* Distributor：删项。全站没有经销商相关页面，href="#" 的死行不如不放；
-           真要开经销商招募，建完 /distributors/ 再加回来。 */
-      }
+      {/* Distributor：删项。全站没有经销商相关页面，href="#" 的死行不如不放；
+           真要开经销商招募，建完 /distributors/ 再加回来。 */}
 
-      {
-        /* Resource：子项都是真页面，但父项本身没有着陆页。
-           不给 href 的 <a> 不是链接也不可聚焦，展开仍由旁边的按钮负责。 */
-      }
+      {/* Resource：子项都是真页面，但父项本身没有着陆页。
+           不给 href 的 <a> 不是链接也不可聚焦，展开仍由旁边的按钮负责。 */}
       <li class="m-acc">
         <div class="m-row">
           <span class="m-link m-link--static">Resource</span>
@@ -479,8 +507,10 @@ const videoTags = [...groupVideosByTag(await fetchAllVideos()).keys()].sort();
               stroke="currentColor"
               stroke-width="2.2"
               stroke-linecap="round"
-              stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg
+              stroke-linejoin="round"
             >
+              <path d="M6 9l6 6 6-6"></path>
+            </svg>
           </button>
         </div>
         <div class="m-panel">
@@ -489,9 +519,9 @@ const videoTags = [...groupVideosByTag(await fetchAllVideos()).keys()].sort();
               {/* 三级：与桌面端飞出菜单同构，移动端用可展开子列表 */}
               <li class="m-acc">
                 <div class="m-row">
-                  <a class="m-link" href="/tools/"
-                    >Free Tools &amp; Calculators</a
-                  >
+                  <a class="m-link" href="/tools/">
+                    Free Tools &amp; Calculators
+                  </a>
                   <button
                     type="button"
                     class="m-toggle"
@@ -508,77 +538,93 @@ const videoTags = [...groupVideosByTag(await fetchAllVideos()).keys()].sort();
                       stroke-width="2.2"
                       stroke-linecap="round"
                       stroke-linejoin="round"
-                      ><path d="M6 9l6 6 6-6"></path></svg
                     >
+                      <path d="M6 9l6 6 6-6"></path>
+                    </svg>
                   </button>
                 </div>
                 <div class="m-panel">
                   <div class="m-panel-in">
                     <ul class="m-list m-l3">
                       <li>
-                        <a class="m-link" href="/tools/ceiling-take-off/"
-                          >Ceiling Take-off</a
-                        >
+                        <a class="m-link" href="/tools/ceiling-take-off/">
+                          Ceiling Take-off
+                        </a>
                       </li>
                       <li>
-                        <a class="m-link" href="/tools/aluminum-weight/"
-                          >Aluminium Weight</a
-                        >
+                        <a class="m-link" href="/tools/aluminum-weight/">
+                          Aluminium Weight
+                        </a>
                       </li>
                       <li>
-                        <a class="m-link" href="/tools/perforation-open-area/"
-                          >Perforation Open Area</a
-                        >
+                        <a class="m-link" href="/tools/perforation-open-area/">
+                          Perforation Open Area
+                        </a>
                       </li>
                     </ul>
                   </div>
                 </div>
               </li>
-              <li><a class="m-link" href="/blog/">Blog</a></li>
-              {
-                /* 与桌面端 Navigation.astro 的 Resource 下拉同位置：Blog 之后 */
-              }
               <li>
-                <a class="m-link" href="/inspiration/">Design Inspiration</a>
+                <a class="m-link" href="/blog/">
+                  Blog
+                </a>
               </li>
-              {
-                /* /categories/ 从 Resource 拿掉（与桌面端 Navigation.astro 同步）：
-                   它是产品浏览页不是阅读资源，入口在 Products 面板尾部那条。 */
-              }
-              <li><a class="m-link" href="/tags/">Tags</a></li>
-              <li><a class="m-link" href="/faq/">FAQ</a></li>
+              {/* 与桌面端 Navigation.astro 的 Resource 下拉同位置：Blog 之后 */}
               <li>
-                <a class="m-link" href="/surface-treatment-comparison/"
-                  >Surface Treatment Guide</a
-                >
+                <a class="m-link" href="/inspiration/">
+                  Design Inspiration
+                </a>
               </li>
+              {/* /categories/ 从 Resource 拿掉（与桌面端 Navigation.astro 同步）：
+                   它是产品浏览页不是阅读资源，入口在 Products 面板尾部那条。 */}
               <li>
-                <a class="m-link" href="/installation-guides/"
-                  >Installation Guides</a
-                >
+                <a class="m-link" href="/tags/">
+                  Tags
+                </a>
               </li>
               <li>
-                <a class="m-link" href="/interactive-guides/"
-                  >3D Build-Up Guides</a
-                >
+                <a class="m-link" href="/faq/">
+                  FAQ
+                </a>
               </li>
               <li>
-                <a class="m-link" href="/procurement-guide/"
-                  >Procurement Guide</a
-                >
-              </li>
-              {
-                /* 与桌面端 Navigation.astro 的 Resource 下拉同位置：采购指南之后 */
-              }
-              <li>
-                <a class="m-link" href="/after-sales/"
-                  >After-Sales &amp; Warranty</a
-                >
+                <a class="m-link" href="/surface-treatment-comparison/">
+                  Surface Treatment Guide
+                </a>
               </li>
               <li>
-                <a class="m-link" href="/technical-documentation/"
-                  >Technical Documentation</a
-                >
+                <a class="m-link" href="/installation-guides/">
+                  Installation Guides
+                </a>
+              </li>
+              <li>
+                <a class="m-link" href="/interactive-guides/">
+                  3D Build-Up Guides
+                </a>
+              </li>
+              <li>
+                <a class="m-link" href="/procurement-guide/">
+                  Procurement Guide
+                </a>
+              </li>
+              {/* 与桌面端 Navigation.astro 的 Resource 下拉同位置：采购指南之后 */}
+              <li>
+                <a class="m-link" href="/after-sales/">
+                  After-Sales &amp; Warranty
+                </a>
+              </li>
+              <li>
+                <a class="m-link" href="/technical-documentation/">
+                  Technical Documentation
+                </a>
+              </li>
+              {/* 2026-12-01 业主拍板给 /certifications/ 加顶栏入口：以前只有页脚
+                   与首页/About 的证书缩略能进。与桌面端 Navigation.astro 同位置。 */}
+              <li>
+                <a class="m-link" href="/certifications/">
+                  Certifications
+                </a>
               </li>
             </ul>
           </div>
@@ -586,10 +632,18 @@ const videoTags = [...groupVideosByTag(await fetchAllVideos()).keys()].sort();
       </li>
 
       <!-- Project Gallery -->
-      <li><a class="m-link" href="/project-gallery/">Project Gallery</a></li>
+      <li>
+        <a class="m-link" href="/project-gallery/">
+          Project Gallery
+        </a>
+      </li>
 
       <!-- Contact Us -->
-      <li><a class="m-link" href="/contact/">Contact Us</a></li>
+      <li>
+        <a class="m-link" href="/contact/">
+          Contact Us
+        </a>
+      </li>
     </ul>
   </nav>
 </div>
