@@ -1321,22 +1321,28 @@ const websiteJsonLd = {
             Where Our Panels <span>Ship</span>
           </div>
         </div>
+        {/* ⚙ 数字必须写终值，不能写 0 让 JS 去填。上一版这里三个都是 0，
+           14 / 40+ / 25+ 只在动效里写进去，于是任何不跑 JS 的读取方（搜索引擎
+           爬虫、Meta/WhatsApp 预览、以及拿 HTML 给 AI 做的网站审计）看到的就是
+           「0 Countries / 0 Projects / 0 Cities」—— 外部审计报告点名的「前端占位
+           符未清」就是这里。现在 HTML 里就是真值，JS 只负责从 0 数上去的动效，
+           无 JS 时直接显示终值。 */}
         <div class="meiyu-map-stats">
           <div>
             <div class="meiyu-map-st-num" id="meiyu-sC">
-              0
+              14
             </div>
             <div class="meiyu-map-st-lbl">Countries</div>
           </div>
           <div>
             <div class="meiyu-map-st-num" id="meiyu-sP">
-              0
+              40+
             </div>
             <div class="meiyu-map-st-lbl">Projects Supplied</div>
           </div>
           <div>
             <div class="meiyu-map-st-num" id="meiyu-sK">
-              0
+              25+
             </div>
             <div class="meiyu-map-st-lbl">Cities</div>
           </div>
@@ -3740,10 +3746,13 @@ const websiteJsonLd = {
   });
 
   function anim(id: string, end: number, sfx = "") {
-    let v = 0;
-    const s = Math.ceil(end / 40);
     const el = document.getElementById(id);
     if (!el) return;
+    /* HTML 里已经写的是终值（见上方注释），所以无 JS / 关动效时什么都不用做。
+       只有开了动效才从 0 数上去；prefers-reduced-motion 直接留在终值。 */
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let v = 0;
+    const s = Math.ceil(end / 40);
     const t = setInterval(() => {
       v = Math.min(v + s, end);
       el.textContent = v + sfx;
