@@ -47,49 +47,49 @@ const heroSubtitle =
 const PRODUCT_LINES = [
   {
     href: "/categories/aluminum-veneer/",
-    img: "https://file.meiyualuminum.com/home/mega-menu/aluminum-veneer.webp",
+    img: "https://file.meiyualuminum.com/home/mega-menu/aluminum-veneer-16x9-517c2d.webp",
     title: "Aluminum Veneer",
     alt: "Aluminum Veneer — curved and flat facade cladding panels",
   },
   {
     href: "/categories/aluminum-strip-panel/",
-    img: "https://file.meiyualuminum.com/home/mega-menu/aluminum-strip-panel.webp",
+    img: "https://file.meiyualuminum.com/home/mega-menu/aluminum-strip-panel-16x9-9e39d0.webp",
     title: "Aluminum Strip Panel",
     alt: "Aluminum Strip Panel — linear facade and soffit cladding",
   },
   {
     href: "/categories/u-shaped-aluminum-square-tube/",
-    img: "https://file.meiyualuminum.com/home/mega-menu/u-shaped-aluminum-square-tube.webp",
+    img: "https://file.meiyualuminum.com/home/mega-menu/u-shaped-aluminum-square-tube-16x9-f6f52e.webp",
     title: "U-Shaped Aluminum Square Tube",
     alt: "U-Shaped Aluminum Square Tube — open baffle ceiling system",
   },
   {
     href: "/categories/aluminum-honeycomb-core-panel/",
-    img: "https://file.meiyualuminum.com/home/mega-menu/aluminum-honeycomb-core-panel.webp",
+    img: "https://file.meiyualuminum.com/home/mega-menu/aluminum-honeycomb-core-panel-16x9-4fcb13.webp",
     title: "Aluminum Honeycomb Core Panel",
     alt: "Aluminum Honeycomb Core Panel — lightweight high-strength cladding",
   },
   {
     href: "/categories/aluminum-ceiling-tile/",
-    img: "https://file.meiyualuminum.com/home/mega-menu/aluminum-ceiling-tile.webp",
+    img: "https://file.meiyualuminum.com/home/mega-menu/aluminum-ceiling-tile-16x9-4e6129.webp",
     title: "Aluminum Ceiling Tile",
     alt: "Aluminum Ceiling Tile — modular lay-in and clip-in panels",
   },
   {
     href: "/categories/aluminum-square-tube/",
-    img: "https://file.meiyualuminum.com/home/mega-menu/aluminum-square-tube.webp",
+    img: "https://file.meiyualuminum.com/home/mega-menu/aluminum-square-tube-16x9-73dc09.webp",
     title: "Aluminum Square Tube",
     alt: "Aluminum Square Tube — linear ceiling and wall baffle system",
   },
   {
     href: "/categories/fluted-aluminum-panel/",
-    img: "https://file.meiyualuminum.com/home/mega-menu/fluted-aluminum-panel.webp",
+    img: "https://file.meiyualuminum.com/home/mega-menu/fluted-aluminum-panel-16x9-f52a10.webp",
     title: "Fluted Aluminum Panel",
     alt: "Fluted Aluminum Panel — decorative wall and ceiling cladding",
   },
   {
     href: "/categories/aluminum-skirting-board/",
-    img: "https://file.meiyualuminum.com/home/mega-menu/aluminum-skirting-board.webp",
+    img: "https://file.meiyualuminum.com/home/mega-menu/aluminum-skirting-board-16x9-dd3a61.webp",
     title: "Aluminum Skirting Board",
     alt: "Aluminum Skirting Board — decorative wall base trim",
   },
@@ -113,11 +113,9 @@ const websiteJsonLd = {
   {/* 预连接 CDN，省去 DNS+TCP+TLS 握手时间 */}
   <Fragment slot="head">
     <link rel="preconnect" href="https://file.meiyualuminum.com" crossorigin />
-    {
-      /* hero 底图就是本页的 LCP 元素：放进 head 让预加载扫描器第一时间排队。
+    {/* hero 底图就是本页的 LCP 元素：放进 head 让预加载扫描器第一时间排队。
         改前它挂在 .video-hero 的 background-image 上，要等 CSS 下载解析完才被发现，
-        冷启动实测 7~8s 才画出来，Lighthouse 桌面/移动双双报 NO_LCP。 */
-    }
+        冷启动实测 7~8s 才画出来，Lighthouse 桌面/移动双双报 NO_LCP。 */}
     <link
       rel="preload"
       as="image"
@@ -127,16 +125,13 @@ const websiteJsonLd = {
   </Fragment>
 
   <script type="application/ld+json" set:html={JSON.stringify(websiteJsonLd)} />
-
   <!-- ===== Full-screen Video Hero Banner ===== -->
   <section class="video-hero">
-    {
-      /* LCP 元素：真实 <img> 垫在视频下面。视频帧不参与 LCP 候选，CSS 背景图又要等
+    {/* LCP 元素：真实 <img> 垫在视频下面。视频帧不参与 LCP 候选，CSS 背景图又要等
         CSS 到达才被发现；<img> 写在 HTML 里，扫描器解析到 body 第一行就排队。
         视频首帧就绪后盖住它；视频失败时它就是兜底画面（取代旧的 CSS 背景）。
         alt 必须非空：Chrome 把 alt="" 当装饰图排除出 LCP 候选，而这张底图
-        就是本页的 LCP 元素——空 alt 会让 DevTools/Lighthouse 报 NO_LCP。 */
-    }
+        就是本页的 LCP 元素——空 alt 会让 DevTools/Lighthouse 报 NO_LCP。 */}
     <img
       class="video-hero-poster"
       src="https://file.meiyualuminum.com/meiyu-video-4.webp"
@@ -146,15 +141,13 @@ const websiteJsonLd = {
       fetchpriority="high"
       decoding="async"
     />
-    {
-      /* markup 一律 preload="none"：HTML 解析阶段不发任何媒体请求，让 hero
+    {/* markup 一律 preload="none"：HTML 解析阶段不发任何媒体请求，让 hero
         底图独占首屏带宽（metadata 也要排队抢连接，移动端实测拖慢底图）；
         下载时机由下方 JS 在 window load + 主线程空闲时接管。
         poster 必须给：<video> 不带 poster 时 Chrome 用「首帧」当 LCP 候选，
         而首帧要等整片下完才画——移动端实测被图片队列堵到 30s+，LCP 直接爆掉。
         poster 与上方 <img> 同一 URL（已在 head preload 命中缓存），秒画，
-        LCP 候选因此锁定在首屏就绪那一刻，不再随视频下载时长漂移。 */
-    }
+        LCP 候选因此锁定在首屏就绪那一刻，不再随视频下载时长漂移。 */}
     <video
       class="video-hero-bg"
       muted
@@ -163,10 +156,8 @@ const websiteJsonLd = {
       preload="metadata"
       poster="https://file.meiyualuminum.com/meiyu-video-4.webp"
     >
-      {
-        /* 版本号由 mediaVersions.ts 统一给，不在这里写死（否则一处一改、
-          其余几处就会漏抬）。#t=0.1 是起播偏移，不属于缓存键的一部分。 */
-      }
+      {/* 版本号由 mediaVersions.ts 统一给，不在这里写死（否则一处一改、
+          其余几处就会漏抬）。#t=0.1 是起播偏移，不属于缓存键的一部分。 */}
       <source src={`${mediaUrl("meiyu-video-3.mp4")}#t=0.1`} type="video/mp4" />
     </video>
     <div class="video-hero-overlay"></div>
@@ -174,24 +165,28 @@ const websiteJsonLd = {
       <h1>{heroTitle}</h1>
       <p>{heroSubtitle}</p>
       <div class="hero-cta-row">
-        <button type="button" class="hero-cta-primary" data-open-inquiry-modal
-          >Get a Quote</button
-        >
-        <a href="/products/" class="hero-cta-outline">View All Products</a>
+        <button type="button" class="hero-cta-primary" data-open-inquiry-modal>
+          Get a Quote
+        </button>
+        <a href="/products/" class="hero-cta-outline">
+          View All Products
+        </a>
       </div>
     </div>
   </section>
 
-  {
-    /* ===== Featured Case Study Band（2026-11-16 业主指定）=====
+  {/* ===== Featured Case Study Band（2026-11-16 业主指定）=====
        首页要一屏特别显眼的入口，用案例页的夜景拱门 banner 引到
        /project-gallery/ganzhou-fantawild/，放在 hero 之后第二屏。
        性能口径（不许拖慢首页）：背景图 markup 里不给 src（挂 data-src），
        P1.5 / P4 都采不到它；由下方 IO 在「带子进视口 且 hero 已拿到画面」时
        才注入——与画廊首格同一套门控哲学，首屏带宽永远先给 hero。
-       用户滚到带子 = 用户动作，与 wireGalleryTabs「切 Tab 全力加载」同级。 */
-  }
-  <section class="hcb-band" id="caseBand" aria-label="Featured project case study">
+       用户滚到带子 = 用户动作，与 wireGalleryTabs「切 Tab 全力加载」同级。 */}
+  <section
+    class="hcb-band"
+    id="caseBand"
+    aria-label="Featured project case study"
+  >
     <div class="hcb-bg" aria-hidden="true">
       <img
         class="hcb-img"
@@ -224,37 +219,69 @@ const websiteJsonLd = {
       <ol class="hcb-chain">
         <li>
           <a href="/project-gallery/ganzhou-fantawild/#act-1">
-            <i>01</i><b>Survey</b><em>Measure the erected steel</em>
+            <i>01</i>
+            <b>Survey</b>
+            <em>Measure the erected steel</em>
           </a>
         </li>
         <li>
           <a href="/project-gallery/ganzhou-fantawild/#act-2">
-            <i>02</i><b>Model</b><em>Break it into numbered panels</em>
+            <i>02</i>
+            <b>Model</b>
+            <em>Break it into numbered panels</em>
           </a>
         </li>
         <li>
           <a href="/project-gallery/ganzhou-fantawild/#act-3">
-            <i>03</i><b>Fabricate</b><em>Shop-draw, form, coat</em>
+            <i>03</i>
+            <b>Fabricate</b>
+            <em>Shop-draw, form, coat</em>
           </a>
         </li>
         <li>
           <a href="/project-gallery/ganzhou-fantawild/#act-4">
-            <i>04</i><b>Install</b><em>Fix to the model, hand over</em>
+            <i>04</i>
+            <b>Install</b>
+            <em>Fix to the model, hand over</em>
           </a>
         </li>
       </ol>
 
       <div class="hcb-stats">
-        <div><b>66 m</b><span>Gate elevation</span></div>
-        <div><b>+16.0 m</b><span>Arch crown</span></div>
-        <div><b>15.8 m</b><span>Stage screen ring</span></div>
-        <div><b>2023–25</b><span>Engineering window</span></div>
+        <div>
+          <b>66 m</b>
+          <span>Gate elevation</span>
+        </div>
+        <div>
+          <b>+16.0 m</b>
+          <span>Arch crown</span>
+        </div>
+        <div>
+          <b>15.8 m</b>
+          <span>Stage screen ring</span>
+        </div>
+        <div>
+          <b>2023–25</b>
+          <span>Engineering window</span>
+        </div>
       </div>
 
       <div class="hcb-cta">
         <a class="hcb-btn" href="/project-gallery/ganzhou-fantawild/">
           Walk the Full Case Study
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <svg
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
         </a>
         <a class="hcb-ghost" href="/project-gallery/ganzhou-fantawild/#scope">
           What MEIYU delivered
@@ -265,28 +292,26 @@ const websiteJsonLd = {
     <span class="hcb-tag">As-built photo · not a render</span>
   </section>
 
-  {
-    /* ===== Video Gallery Section (scroll-triggered autoplay) =====
+  {/* ===== Video Gallery Section (scroll-triggered autoplay) =====
        紧跟 banner 的第一块：这里全是已完工项目的实拍视频（2026-10-13 用户指定），
-       把最强的信任资产放在最前；12 道工序带移到 Explore Our Product Lines 之后。 */
-  }
+       把最强的信任资产放在最前；12 道工序带移到 Explore Our Product Lines 之后。 */}
   <section class="video-gallery-section" id="videoGallery">
     <div class="vg-container">
       <div class="vg-header">
         <span class="vg-eyebrow">Real Projects</span>
         <div class="vg-gold-line"></div>
-        <h2>See MEIYU<sup>&reg;</sup> Projects in <span>Action</span></h2>
+        <h2>
+          See MEIYU<sup>&reg;</sup> Projects in <span>Action</span>
+        </h2>
         <p>
           Installed ceilings and facades filmed after handover — real buildings,
           real sites, not renders.
         </p>
       </div>
-      {
-        /* 六格一律先渲染 <img> 封面（竖屏 9:16 webp，39~63KB）：普通 lazy 队列
+      {/* 六格一律先渲染 <img> 封面（竖屏 9:16 webp，39~63KB）：普通 lazy 队列
           按 DOM 顺序加载，不会比后面章节的图更慢；视频地址挂在 data-vg-src 上，
           首格进视口自播、其余点击才注入 <video> 全力加载（业主 2026-11-06 口径：
-          整站只剩 hero + 首格两个视频请求）。 */
-      }
+          整站只剩 hero + 首格两个视频请求）。 */}
       <div class="vg-grid">
         <div
           class="vg-item"
@@ -311,17 +336,18 @@ const websiteJsonLd = {
               width="13"
               height="13"
               aria-hidden="true"
-              ><path d="M8 5v14l11-7z" fill="currentColor"></path></svg
             >
+              <path d="M8 5v14l11-7z" fill="currentColor"></path>
+            </svg>
             <svg
               class="vg-ic-pause"
               viewBox="0 0 24 24"
               width="13"
               height="13"
               aria-hidden="true"
-              ><path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"
-              ></path></svg
             >
+              <path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"></path>
+            </svg>
             <span class="vg-play-text">Play</span>
           </button>
         </div>
@@ -347,17 +373,18 @@ const websiteJsonLd = {
               width="13"
               height="13"
               aria-hidden="true"
-              ><path d="M8 5v14l11-7z" fill="currentColor"></path></svg
             >
+              <path d="M8 5v14l11-7z" fill="currentColor"></path>
+            </svg>
             <svg
               class="vg-ic-pause"
               viewBox="0 0 24 24"
               width="13"
               height="13"
               aria-hidden="true"
-              ><path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"
-              ></path></svg
             >
+              <path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"></path>
+            </svg>
             <span class="vg-play-text">Play</span>
           </button>
         </div>
@@ -383,17 +410,18 @@ const websiteJsonLd = {
               width="13"
               height="13"
               aria-hidden="true"
-              ><path d="M8 5v14l11-7z" fill="currentColor"></path></svg
             >
+              <path d="M8 5v14l11-7z" fill="currentColor"></path>
+            </svg>
             <svg
               class="vg-ic-pause"
               viewBox="0 0 24 24"
               width="13"
               height="13"
               aria-hidden="true"
-              ><path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"
-              ></path></svg
             >
+              <path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"></path>
+            </svg>
             <span class="vg-play-text">Play</span>
           </button>
         </div>
@@ -421,17 +449,18 @@ const websiteJsonLd = {
               width="13"
               height="13"
               aria-hidden="true"
-              ><path d="M8 5v14l11-7z" fill="currentColor"></path></svg
             >
+              <path d="M8 5v14l11-7z" fill="currentColor"></path>
+            </svg>
             <svg
               class="vg-ic-pause"
               viewBox="0 0 24 24"
               width="13"
               height="13"
               aria-hidden="true"
-              ><path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"
-              ></path></svg
             >
+              <path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"></path>
+            </svg>
             <span class="vg-play-text">Play</span>
           </button>
         </div>
@@ -459,17 +488,18 @@ const websiteJsonLd = {
               width="13"
               height="13"
               aria-hidden="true"
-              ><path d="M8 5v14l11-7z" fill="currentColor"></path></svg
             >
+              <path d="M8 5v14l11-7z" fill="currentColor"></path>
+            </svg>
             <svg
               class="vg-ic-pause"
               viewBox="0 0 24 24"
               width="13"
               height="13"
               aria-hidden="true"
-              ><path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"
-              ></path></svg
             >
+              <path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"></path>
+            </svg>
             <span class="vg-play-text">Play</span>
           </button>
         </div>
@@ -497,17 +527,18 @@ const websiteJsonLd = {
               width="13"
               height="13"
               aria-hidden="true"
-              ><path d="M8 5v14l11-7z" fill="currentColor"></path></svg
             >
+              <path d="M8 5v14l11-7z" fill="currentColor"></path>
+            </svg>
             <svg
               class="vg-ic-pause"
               viewBox="0 0 24 24"
               width="13"
               height="13"
               aria-hidden="true"
-              ><path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"
-              ></path></svg
             >
+              <path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"></path>
+            </svg>
             <span class="vg-play-text">Play</span>
           </button>
         </div>
@@ -521,12 +552,14 @@ const websiteJsonLd = {
       <div class="section-header-bronze">
         <span class="eyebrow-bronze">What We Offer</span>
         <div class="gold-line-bronze"></div>
-        <h2>Tailored Solutions for <span>Every Project</span></h2>
+        <h2>
+          Tailored Solutions for <span>Every Project</span>
+        </h2>
         <p>
-          From concept to completion, MEIYU<sup
-            style="font-size:0.65em;color:#C0A882;">®</sup
-          > delivers precision-engineered aluminum ceiling &amp; wall systems built
-          for performance and lasting aesthetics.
+          From concept to completion, MEIYU
+          <sup style="font-size:0.65em;color:#C0A882;">®</sup> delivers
+          precision-engineered aluminum ceiling &amp; wall systems built for
+          performance and lasting aesthetics.
         </p>
       </div>
       <div class="solutions-grid-bronze">
@@ -557,8 +590,10 @@ const websiteJsonLd = {
             <button
               type="button"
               class="card-cta-bronze"
-              data-open-inquiry-modal>Start Customization</button
+              data-open-inquiry-modal
             >
+              Start Customization
+            </button>
           </div>
         </div>
         <div class="card-bronze card-highlight-bronze">
@@ -586,8 +621,10 @@ const websiteJsonLd = {
             <button
               type="button"
               class="card-cta-bronze"
-              data-open-inquiry-modal>Request 3D Modeling</button
+              data-open-inquiry-modal
             >
+              Request 3D Modeling
+            </button>
           </div>
         </div>
         <div class="card-bronze">
@@ -618,8 +655,10 @@ const websiteJsonLd = {
             <button
               type="button"
               class="card-cta-bronze"
-              data-open-inquiry-modal>Request Shop Drawings</button
+              data-open-inquiry-modal
             >
+              Request Shop Drawings
+            </button>
           </div>
         </div>
       </div>
@@ -631,29 +670,34 @@ const websiteJsonLd = {
     <div class="section-header-bronze">
       <span class="eyebrow-bronze">Project Gallery</span>
       <div class="gold-line-bronze"></div>
-      <h2>Explore Our <span>Product Lines</span></h2>
+      <h2>
+        Explore Our <span>Product Lines</span>
+      </h2>
       <p>
-        From fa&ccedil;ades to acoustic ceilings, MEIYU<sup
-          style="font-size:0.65em;color:#C0A882;">&reg;</sup
-        > delivers complete aluminum surface solutions.<br />Browse our project
-        gallery by product line.
+        From fa&ccedil;ades to acoustic ceilings, MEIYU
+        <sup style="font-size:0.65em;color:#C0A882;">&reg;</sup> delivers
+        complete aluminum surface solutions.
+        <br />
+        Browse our project gallery by product line.
       </p>
     </div>
 
     <div class="gallery-tabs">
-      <button class="gallery-tab active" data-tab="facade"
-        >Aluminum Façade</button
-      >
-      <button class="gallery-tab" data-tab="ceiling"
-        >Aluminum Ceiling Project</button
-      >
-      <button class="gallery-tab" data-tab="acoustic"
-        >Aluminum Baffle Ceiling</button
-      >
-      <button class="gallery-tab" data-tab="interior"
-        >Aluminum Strip Ceiling</button
-      >
-      <button class="gallery-tab" data-tab="acp">Aluminum Fluted Panel</button>
+      <button class="gallery-tab active" data-tab="facade">
+        Aluminum Façade
+      </button>
+      <button class="gallery-tab" data-tab="ceiling">
+        Aluminum Ceiling Project
+      </button>
+      <button class="gallery-tab" data-tab="acoustic">
+        Aluminum Baffle Ceiling
+      </button>
+      <button class="gallery-tab" data-tab="interior">
+        Aluminum Strip Ceiling
+      </button>
+      <button class="gallery-tab" data-tab="acp">
+        Aluminum Fluted Panel
+      </button>
     </div>
 
     <!-- Panel 1: Aluminum Façade -->
@@ -1167,11 +1211,9 @@ const websiteJsonLd = {
     </div>
   </section>
 
-  {
-    /* ===== Factory Tour Rail（12 道工序，横向滑动）=====
+  {/* ===== Factory Tour Rail（12 道工序，横向滑动）=====
        放在 Explore Our Product Lines 之后（2026-10-13 用户指定）：买家先看到
-       项目成果与产品线，再看这些产品怎么一道一道工序做出来。 */
-  }
+       项目成果与产品线，再看这些产品怎么一道一道工序做出来。 */}
   <FactoryTourRail />
 
   <!-- ===== Our Products Section ===== -->
@@ -1180,46 +1222,47 @@ const websiteJsonLd = {
       <div class="section-header-bronze">
         <span class="eyebrow-bronze">Product Lines</span>
         <div class="gold-line-bronze"></div>
-        <h2>Premium Aluminum <span>Building Materials</span></h2>
+        <h2>
+          Premium Aluminum <span>Building Materials</span>
+        </h2>
         <p>
-          MEIYU<sup style="font-size:0.65em;color:#C0A882;">&reg;</sup> offers a comprehensive
-          range of aluminum products engineered for modern architecture &mdash; from
-          fa&ccedil;ade cladding to interior ceiling systems.
+          MEIYU<sup style="font-size:0.65em;color:#C0A882;">&reg;</sup> offers a
+          comprehensive range of aluminum products engineered for modern
+          architecture &mdash; from fa&ccedil;ade cladding to interior ceiling
+          systems.
         </p>
       </div>
       <div class="products-grid">
-        {
-          PRODUCT_LINES.map((p) => (
-            <a href={p.href} class="product-card">
-              <div class="product-card-img">
-                <img
-                  src={p.img}
-                  alt={p.alt}
-                  loading="lazy"
-                  width="480"
-                  height="300"
-                />
-              </div>
-              <div class="product-card-body">
-                <h3>{p.title}</h3>
-                <span class="product-card-arrow">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="16"
-                    height="16"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <path d="M5 12h14M12 5l7 7-7 7" />
-                  </svg>
-                </span>
-              </div>
-            </a>
-          ))
-        }
+        {PRODUCT_LINES.map((p) => (
+          <a href={p.href} class="product-card">
+            <div class="product-card-img">
+              <img
+                src={p.img}
+                alt={p.alt}
+                loading="lazy"
+                width="800"
+                height="450"
+              />
+            </div>
+            <div class="product-card-body">
+              <h3>{p.title}</h3>
+              <span class="product-card-arrow">
+                <svg
+                  viewBox="0 0 24 24"
+                  width="16"
+                  height="16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+              </span>
+            </div>
+          </a>
+        ))}
       </div>
     </div>
   </section>
@@ -1235,29 +1278,28 @@ const websiteJsonLd = {
               Our Work Worldwide——那是「完成工程」的说法，跟 About 直接打架。
               改成供货半径口径，数字也按业主给的 14 / 40+ / 25+ 收。 */}
           <div class="meiyu-map-tl-tag">Global Delivery</div>
-          <div class="meiyu-map-tl-h">Where Our Panels <span>Ship</span></div>
+          <div class="meiyu-map-tl-h">
+            Where Our Panels <span>Ship</span>
+          </div>
         </div>
         <div class="meiyu-map-stats">
           <div>
-            <div class="meiyu-map-st-num" id="meiyu-sC">0</div><div
-              class="meiyu-map-st-lbl"
-            >
-              Countries
+            <div class="meiyu-map-st-num" id="meiyu-sC">
+              0
             </div>
+            <div class="meiyu-map-st-lbl">Countries</div>
           </div>
           <div>
-            <div class="meiyu-map-st-num" id="meiyu-sP">0</div><div
-              class="meiyu-map-st-lbl"
-            >
-              Projects Supplied
+            <div class="meiyu-map-st-num" id="meiyu-sP">
+              0
             </div>
+            <div class="meiyu-map-st-lbl">Projects Supplied</div>
           </div>
           <div>
-            <div class="meiyu-map-st-num" id="meiyu-sK">0</div><div
-              class="meiyu-map-st-lbl"
-            >
-              Cities
+            <div class="meiyu-map-st-num" id="meiyu-sK">
+              0
             </div>
+            <div class="meiyu-map-st-lbl">Cities</div>
           </div>
         </div>
       </div>
@@ -1282,85 +1324,72 @@ const websiteJsonLd = {
             data-id="cn"
             style="left:77.5%;top:38.0%"
           >
-            <div class="ring"></div><div class="ring2"></div><div class="core">
-            </div>
+            <div class="ring"></div>
+            <div class="ring2"></div>
+            <div class="core"></div>
           </div>
           <div
             class="meiyu-map-pin lg"
             data-id="me"
             style="left:63.5%;top:45.0%"
           >
-            <div class="ring" style="animation-delay:.4s"></div><div
-              class="ring2"
-              style="animation-delay:1.2s"
-            >
-            </div><div class="core"></div>
+            <div class="ring" style="animation-delay:.4s"></div>
+            <div class="ring2" style="animation-delay:1.2s"></div>
+            <div class="core"></div>
           </div>
           <div
             class="meiyu-map-pin sm"
             data-id="sea"
             style="left:78.5%;top:56.0%"
           >
-            <div class="ring" style="animation-delay:.8s"></div><div
-              class="ring2"
-              style="animation-delay:1.6s"
-            >
-            </div><div class="core"></div>
+            <div class="ring" style="animation-delay:.8s"></div>
+            <div class="ring2" style="animation-delay:1.6s"></div>
+            <div class="core"></div>
           </div>
           <div
             class="meiyu-map-pin sm"
             data-id="eu"
             style="left:53.0%;top:30.0%"
           >
-            <div class="ring" style="animation-delay:1.2s"></div><div
-              class="ring2"
-              style="animation-delay:2.0s"
-            >
-            </div><div class="core"></div>
+            <div class="ring" style="animation-delay:1.2s"></div>
+            <div class="ring2" style="animation-delay:2.0s"></div>
+            <div class="core"></div>
           </div>
           <div
             class="meiyu-map-pin xs"
             data-id="au"
             style="left:85.0%;top:78.0%"
           >
-            <div class="ring" style="animation-delay:1.6s"></div><div
-              class="ring2"
-              style="animation-delay:2.4s"
-            >
-            </div><div class="core"></div>
+            <div class="ring" style="animation-delay:1.6s"></div>
+            <div class="ring2" style="animation-delay:2.4s"></div>
+            <div class="core"></div>
           </div>
           <div
             class="meiyu-map-pin xs"
             data-id="na"
             style="left:22.0%;top:35.0%"
           >
-            <div class="ring" style="animation-delay:.6s"></div><div
-              class="ring2"
-              style="animation-delay:1.4s"
-            >
-            </div><div class="core"></div>
+            <div class="ring" style="animation-delay:.6s"></div>
+            <div class="ring2" style="animation-delay:1.4s"></div>
+            <div class="core"></div>
           </div>
           <div
             class="meiyu-map-pin xs"
             data-id="af"
             style="left:54.0%;top:62.0%"
           >
-            <div class="ring" style="animation-delay:1.0s"></div><div
-              class="ring2"
-              style="animation-delay:1.8s"
-            >
-            </div><div class="core"></div>
+            <div class="ring" style="animation-delay:1.0s"></div>
+            <div class="ring2" style="animation-delay:1.8s"></div>
+            <div class="core"></div>
           </div>
           <div
             class="meiyu-map-pin xs"
             data-id="sa"
             style="left:32.0%;top:70.0%"
           >
-            <div class="ring" style="animation-delay:1.4s"></div><div
-              class="ring2"
-              style="animation-delay:2.2s"
-            >
-            </div><div class="core"></div>
+            <div class="ring" style="animation-delay:1.4s"></div>
+            <div class="ring2" style="animation-delay:2.2s"></div>
+            <div class="core"></div>
           </div>
 
           {/* 图例已整块下线：原来三个色块按「50+ / 20–50 / <20 个项目」编码，
@@ -1382,32 +1411,40 @@ const websiteJsonLd = {
             <p id="meiyu-pDesc">Ship-to markets we serve</p>
           </div>
           <div class="meiyu-map-filters">
-            <button class="meiyu-map-fb on" data-r="all">All</button>
-            <button class="meiyu-map-fb" data-r="cn">China</button>
-            <button class="meiyu-map-fb" data-r="me">Mid East</button>
-            <button class="meiyu-map-fb" data-r="sea">SE Asia</button>
-            <button class="meiyu-map-fb" data-r="eu">Europe</button>
-            <button class="meiyu-map-fb" data-r="au">Australia</button>
+            <button class="meiyu-map-fb on" data-r="all">
+              All
+            </button>
+            <button class="meiyu-map-fb" data-r="cn">
+              China
+            </button>
+            <button class="meiyu-map-fb" data-r="me">
+              Mid East
+            </button>
+            <button class="meiyu-map-fb" data-r="sea">
+              SE Asia
+            </button>
+            <button class="meiyu-map-fb" data-r="eu">
+              Europe
+            </button>
+            <button class="meiyu-map-fb" data-r="au">
+              Australia
+            </button>
           </div>
           <div class="meiyu-map-clist" id="meiyu-clist"></div>
-          {
-            /* 地图区的「查看全部案例」必须去画廊：以前是 href="#"，
-              买家看完地图想查实绩，点下去只会被弹回页顶。 */
-          }
-          <a class="meiyu-map-cta" href="/project-gallery/"
-            ><span>Browse the Project Gallery →</span></a
-          >
+          {/* 地图区的「查看全部案例」必须去画廊：以前是 href="#"，
+              买家看完地图想查实绩，点下去只会被弹回页顶。 */}
+          <a class="meiyu-map-cta" href="/project-gallery/">
+            <span>Browse the Project Gallery →</span>
+          </a>
         </div>
       </div>
     </div>
   </div>
 
   <!-- ===== Delivery Process Section ===== -->
-  {
-    /* 首页也要能被“AI 审查”读到交付细节，所以这里不是缩略图也不是 JS 注入，
+  {/* 首页也要能被“AI 审查”读到交付细节，所以这里不是缩略图也不是 JS 注入，
      而是与 About 同一数据源（lib/orderProcess.ts）的服务端渲染文本。
-     责任划分表与商务条款只在 About 渲染一次（variant="about"），避免两处口径漂移。 */
-  }
+     责任划分表与商务条款只在 About 渲染一次（variant="about"），避免两处口径漂移。 */}
   <OrderProcess
     variant="home"
     id="delivery-process"
@@ -1423,18 +1460,18 @@ const websiteJsonLd = {
       <div class="section-header-bronze">
         <span class="eyebrow-bronze">Quality Assurance</span>
         <div class="gold-line-bronze"></div>
-        <h2>Certificates &amp; <span>Compliance</span></h2>
+        <h2>
+          Certificates &amp; <span>Compliance</span>
+        </h2>
         <p>
-          MEIYU<sup style="font-size:0.65em;color:#C0A882;">&reg;</sup> products are
-          certified by internationally recognized bodies, ensuring compliance with
-          global building material standards.
+          MEIYU<sup style="font-size:0.65em;color:#C0A882;">&reg;</sup> products
+          are certified by internationally recognized bodies, ensuring
+          compliance with global building material standards.
         </p>
       </div>
       <div class="certificates-grid">
-        {
-          /* 证书扫描件不在 CDN 上（旧 home/certificates/* 已全部 404），
-             改用具名标准卡：只写可核实的标准，不编造编号与图。 */
-        }
+        {/* 证书扫描件不在 CDN 上（旧 home/certificates/* 已全部 404），
+             改用具名标准卡：只写可核实的标准，不编造编号与图。 */}
         <div class="cert-card">
           <span class="cert-seal">
             <svg
@@ -1444,8 +1481,10 @@ const websiteJsonLd = {
               stroke-width="2"
               stroke-linecap="round"
               stroke-linejoin="round"
-              aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg
+              aria-hidden="true"
             >
+              <path d="M20 6L9 17l-5-5"></path>
+            </svg>
           </span>
           <strong>ISO 9001</strong>
           <small>Quality Management System</small>
@@ -1459,12 +1498,15 @@ const websiteJsonLd = {
               stroke-width="2"
               stroke-linecap="round"
               stroke-linejoin="round"
-              aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"></path></svg
+              aria-hidden="true"
             >
+              <path d="M12 3l9 5-9 5-9-5 9-5z"></path>
+            </svg>
           </span>
           <strong>CE Marking</strong>
-          <small>EU conformity under the Construction Products Regulation</small
-          >
+          <small>
+            EU conformity under the Construction Products Regulation
+          </small>
         </div>
         <div class="cert-card">
           <span class="cert-seal">
@@ -1476,9 +1518,9 @@ const websiteJsonLd = {
               stroke-linecap="round"
               stroke-linejoin="round"
               aria-hidden="true"
-              ><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 8v8M8 12h8"
-              ></path></svg
             >
+              <path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 8v8M8 12h8"></path>
+            </svg>
           </span>
           <strong>ASTM E84 Class A</strong>
           <small>Flame spread index 0–25, Steiner tunnel method</small>
@@ -1493,9 +1535,9 @@ const websiteJsonLd = {
               stroke-linecap="round"
               stroke-linejoin="round"
               aria-hidden="true"
-              ><path d="M12 2s6 5.4 6 10a6 6 0 0 1-12 0c0-4.6 6-10 6-10z"
-              ></path></svg
             >
+              <path d="M12 2s6 5.4 6 10a6 6 0 0 1-12 0c0-4.6 6-10 6-10z"></path>
+            </svg>
           </span>
           <strong>EN 13501-1 B-s1,d0</strong>
           <small>Reaction to fire: low smoke, no flaming droplets</small>
@@ -1514,7 +1556,9 @@ const websiteJsonLd = {
       <div class="section-header-bronze">
         <span class="eyebrow-bronze">Partners & Standards</span>
         <div class="gold-line-bronze"></div>
-        <h2>Trusted by <span>Leading Brands</span></h2>
+        <h2>
+          Trusted by <span>Leading Brands</span>
+        </h2>
         <p>
           Our products meet the highest international standards and are
           specified by leading architecture and construction firms worldwide.
@@ -1534,7 +1578,9 @@ const websiteJsonLd = {
 
       <div class="trust-cta">
         <p>Ready to start your next project?</p>
-        <a href="/contact/" class="trust-cta-btn">Request a Quote</a>
+        <a href="/contact/" class="trust-cta-btn">
+          Request a Quote
+        </a>
       </div>
     </div>
   </section>
@@ -2721,14 +2767,20 @@ const websiteJsonLd = {
     position: absolute;
     inset: 0;
     z-index: -2;
-    background: linear-gradient(
+    background:
+      linear-gradient(
         100deg,
         rgba(8, 11, 22, 0.93) 0%,
         rgba(8, 11, 22, 0.74) 40%,
         rgba(8, 11, 22, 0.3) 68%,
         rgba(8, 11, 22, 0.5) 100%
       ),
-      linear-gradient(180deg, rgba(8, 11, 22, 0.5) 0%, transparent 30%, rgba(8, 11, 22, 0.72) 100%);
+      linear-gradient(
+        180deg,
+        rgba(8, 11, 22, 0.5) 0%,
+        transparent 30%,
+        rgba(8, 11, 22, 0.72) 100%
+      );
   }
   .hcb-glow {
     position: absolute;
@@ -2765,12 +2817,24 @@ const websiteJsonLd = {
     opacity: 1;
     transform: none;
   }
-  .hcb-band.hcb-in .hcb-inner > :nth-child(1) { transition-delay: 0.05s; }
-  .hcb-band.hcb-in .hcb-inner > :nth-child(2) { transition-delay: 0.15s; }
-  .hcb-band.hcb-in .hcb-inner > :nth-child(3) { transition-delay: 0.25s; }
-  .hcb-band.hcb-in .hcb-inner > :nth-child(4) { transition-delay: 0.38s; }
-  .hcb-band.hcb-in .hcb-inner > :nth-child(5) { transition-delay: 0.5s; }
-  .hcb-band.hcb-in .hcb-inner > :nth-child(6) { transition-delay: 0.62s; }
+  .hcb-band.hcb-in .hcb-inner > :nth-child(1) {
+    transition-delay: 0.05s;
+  }
+  .hcb-band.hcb-in .hcb-inner > :nth-child(2) {
+    transition-delay: 0.15s;
+  }
+  .hcb-band.hcb-in .hcb-inner > :nth-child(3) {
+    transition-delay: 0.25s;
+  }
+  .hcb-band.hcb-in .hcb-inner > :nth-child(4) {
+    transition-delay: 0.38s;
+  }
+  .hcb-band.hcb-in .hcb-inner > :nth-child(5) {
+    transition-delay: 0.5s;
+  }
+  .hcb-band.hcb-in .hcb-inner > :nth-child(6) {
+    transition-delay: 0.62s;
+  }
 
   .hcb-eyebrow {
     display: inline-flex;
@@ -2827,7 +2891,11 @@ const websiteJsonLd = {
     right: -28px;
     width: 28px;
     height: 2px;
-    background: linear-gradient(90deg, rgba(240, 201, 106, 0.7), rgba(240, 201, 106, 0.12));
+    background: linear-gradient(
+      90deg,
+      rgba(240, 201, 106, 0.7),
+      rgba(240, 201, 106, 0.12)
+    );
   }
   .hcb-chain a {
     display: flex;
@@ -3567,7 +3635,9 @@ const websiteJsonLd = {
     if (!band) return;
     const img = band.querySelector<HTMLImageElement>(".hcb-img");
     const bg = band.querySelector<HTMLElement>(".hcb-bg");
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     const heroV = document.querySelector<HTMLVideoElement>(".video-hero-bg");
 
     let injected = false;
@@ -3577,7 +3647,9 @@ const websiteJsonLd = {
       const src = img.dataset.src;
       if (!src) return;
       img.loading = "eager";
-      img.addEventListener("load", () => band.classList.add("hcb-on"), { once: true });
+      img.addEventListener("load", () => band.classList.add("hcb-on"), {
+        once: true,
+      });
       img.src = src;
       // 缓存命中时 load 可能已错过：complete 就直接亮
       if (img.complete && img.naturalWidth > 0) band.classList.add("hcb-on");
@@ -3632,7 +3704,10 @@ const websiteJsonLd = {
         const r = band.getBoundingClientRect();
         const vh = window.innerHeight || 1;
         // 带子中心相对视口中心的偏移，归一化到 [-1,1]，映射 ±36px
-        const p = Math.max(-1, Math.min(1, (vh / 2 - (r.top + r.height / 2)) / vh));
+        const p = Math.max(
+          -1,
+          Math.min(1, (vh / 2 - (r.top + r.height / 2)) / vh),
+        );
         bg.style.transform = `translate3d(0, ${(p * 36).toFixed(1)}px, 0)`;
       };
       const onScroll = () => {
