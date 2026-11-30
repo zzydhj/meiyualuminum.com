@@ -172,6 +172,19 @@ Maintainer notes belong in `{/* ... */}` (compile-time, never emitted) or in the
 block. Never write a literal `*/}` inside such a note — it closes the comment and breaks the
 template. Files under `public/` are served verbatim and have no compile-time comment form.
 
+`public/_redirects` is live and does real work: Workers static assets apply it **before** the
+Worker runs (official docs: redirects are followed whether or not an asset matches the request),
+so a 301 there costs no CPU, no Worker request and no cold-render. Its comments ship into
+`dist/client` too — English only, exactly like `_headers`, or `dist-leak-gate.py` fails it.
+Verify a new rule locally with `astro preview` (the log prints `Parsed N valid redirect rules`),
+then probe the first hop without `-L` — `curl -w "%{http_code} %{redirect_url}"` — because
+following the redirect turns a 301 into a false 200. It currently carries three 301s for the
+`/resource/…` URLs an external AI audit invented: those routes never existed in git, in any
+page source or in any database row, so there was no link to delete and the redirect exists only
+so a re-audit of the same address cannot read 404. When an audit names a dead URL, prove it was
+ours before "fixing" it — `git log --all -- <path>` and a `-S` search across the repo take two
+minutes and are what turned that finding around.
+
 ## Template whitespace
 
 Astro deletes the whitespace between **a text line's end and an inline element starting the next
