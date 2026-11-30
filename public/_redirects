@@ -14,7 +14,16 @@
 # Handled by the Workers static-assets layer, so the Worker never runs for these
 # two paths (same layer that applies _headers in this directory).
 # Comments are English because this file ships into dist/client.
+#
+# A rule matches one exact path: "/resource" and "/resource/" are two different
+# sources here (measured 2026-12-01 - the trailing-slash variants still answered
+# 404 until listed). Astro's trailingSlash:"ignore" does not help, because the
+# redirect layer sits in front of Astro. Crawl and audit tools are inconsistent
+# about the slash, so both spellings are listed for every path.
 
 /resource/after-sales-and-warranty    /after-sales/          301
+/resource/after-sales-and-warranty/   /after-sales/          301
 /resource/procurement-guide           /procurement-guide/    301
+/resource/procurement-guide/          /procurement-guide/    301
 /resource                             /                      301
+/resource/                            /                      301
