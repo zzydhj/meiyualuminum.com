@@ -96,12 +96,26 @@ Three separate R2 namespaces — never mix them, it is how the owner tells them 
   diagrams, finish samples, packaging, scene renders). Everything here is a placeholder to be
   replaced; never let an AI render be described as a completed project.
 - `certs/` — certificate and test-report cover pages, **always blurred past reading** (downscale to
-  1/8 with LANCZOS, scale back, Gaussian blur ~7). A legible scan would publish the report number,
-  the applicant's legal name and its address, all of which 附录 A keeps off the site, and it would
-  let a visitor read a conclusion we have not verified. Blurred covers live on
-  `/certifications/#documents` only; every other page links there. A document held by someone
-  else (e.g. an ICC-ES report in a steel manufacturer's name) must not be added here at all —
-  blurring the holder is what turns an omission into an implied claim.
+  1/5 with LANCZOS, scale back, Gaussian blur radius 4, webp q85; verify with edge-gradient p99 —
+  9–12 is blurred, legible text measures >30). The gold frame, the dark letterhead band and the red
+  seal must survive: they are the realism anchors, and the retired 1/8 + radius 7 recipe scrubbed
+  them away so the thumbnail read as a failed image load. A legible scan would publish the report
+  number, the applicant's legal name and its address, all of which 附录 A keeps off the site, and it
+  would let a visitor read a conclusion we have not verified. The full write-up lives only on
+  `/certifications/#documents`; the homepage trust strip (4 thumbs) and the About Quality wall (7
+  thumbs) reuse those same blurred files and link there — thumbnails are not a second, clearer
+  exposure. A document held by someone else (e.g. an ICC-ES report in a steel manufacturer's name)
+  must not be added here at all — blurring the holder is what turns an omission into an implied
+  claim.
+
+Blurred is the public posture, not a weakness: to a B2B buyer "the frame is real, the seal is red,
+the text is unreadable — and we send it on request" signals a document that exists and is
+controlled, which reads as more professional than a fully legible scan (that is just a file anyone
+could download, presented as a selling point). So when the owner asks for "more authenticity", the
+fix is not to unblur the site. It is the quotation-stage deliverable: a **manually redacted PDF**
+sent against a serious enquiry — body, tables and conclusions readable, with the report number,
+registration number, unified social credit code and verification QR inked out. Page copy says
+exactly that (see the `doc-note` in `certifications.astro`); never promise a "legible original".
 
 Upload any of the three with `python docs/r2-image-pipeline.py --plan plan.json` (set `prefix` to the
 namespace; it names files by content hash and verifies each public URL returns 200).

@@ -19,6 +19,17 @@
  * 都不渲染，但代码与 R2 素材全部留着，改回 true 就能上。同时首页与 About
  * 通往本节的链接已撤掉。页脚与 sitemap 里那个 /certifications/ 入口是既有的、
  * 指向整页标准说明，不属于本次新增，所以没动。
+ *
+ * 2026-11-30 业主给了 8 张带金框的新扫描件并拍板重新开放：showDocuments = true。
+ * 模糊档改为主页注释里约定的重做方案（1/5 + 半径 4：金框、标题带、红章当锚点，
+ * 编号/地址/二维码仍不可读）。ICC-ES ESR-2641 维持不上站（业主同次确认）。
+ * ISO 两张扫描件的有效期印面已过期，业主拍板「照上」：文案不写日期，模糊后
+ * 日期也读不出来；若买家索原件需自行给新版。
+ *
+ * 2026-11-30 业主定的应索口径（写进报价流程，不只是页面措辞）：对外不发清晰原图，
+ * 但认真询盘来了要给**人工打码版 PDF**——编号、注册号、统一社会信用代码、二维码涂掉，
+ * 正文与结论清晰。买家观感上「框是真的、章是红的、字读不出 + 应索提供」传递的是
+ * 「文件真实存在且可控」，比全清晰度更显专业；清晰原件等于把人人可下载的东西当卖点。
  */
 import DocPage from "../layouts/DocPage.astro";
 import {
@@ -28,49 +39,91 @@ import {
     termsNote,
 } from "../lib/companyProfile";
 
-/* 业主 2026-11-13：先不给任何路径到这里。改回 true 即重新开放整节。 */
-const showDocuments = false;
+/* 业主 2026-11-30 拍板重新开放。 */
+const showDocuments = true;
 
-/* 封面图的做法：LANCZOS 降到 1/8 再放回原尺寸，然后高斯模糊半径 7。
-   降采样那一步是破坏性的，所以放大、下载原图都读不回来；金框、版面、红章还在。
-   文案只写首页能看见的事实：出证机构、样品、依据标准、页数。
-   结论性数字一个都不写——SGS 那份首页只有等级字母，子类在附页。
-   ⚠ 实测这个模糊强度偏过了：三张图暗像素（<60）占比 0%，第二主色只是 rgb(208,208,208)，
-   缩到 104px 后文本行几乎没对比，容易被读成「图没加载完」而不是「有意虚化」。
-   下次开放前应降到 1/5 + 模糊半径 4，保留信头深色标题带与红章作为锚点。 */
+/* 封面图的做法（2026-11-30 重做档）：LANCZOS 降到 1/5 再放回原尺寸，然后高斯模糊半径 4。
+   降采样仍是破坏性的，编号、地址、二维码都读不回来；但金框、信头标题带、红章
+   保留——上次 1/8+半径7 实测糊过头会被读成「图没加载完」，这档是能看出
+   「这是一份真证书」的下限。文案只写首页能看见的事实：出证机构、样品、依据标准。
+   结论性数字与日期一个都不写。 */
 const documents = [
     {
-        img: "https://file.meiyualuminum.com/certs/sgs-en13501-1-fire-report-29595f.webp",
+        img: "https://file.meiyualuminum.com/certs/sgs-en13501-fire-test-report-c08861.webp",
+        w: 400,
+        h: 536,
         alt: "Cover page of a third-party fire classification test report, rendered illegible on purpose",
         issuer: "SGS — reaction to fire, EN 13501-1",
         subject:
-            "Clip-in aluminium ceiling tile, tested to the Euroclass system. Six pages.",
-        proves:
-            "that our clip-in tile has been classified to EN 13501-1 by an accredited third party.",
-        stops:
-            "the full sub-class. The cover page carries the class letter; the smoke and droplet designations are on the classification sheet, and the class we quote for a job is read from that sheet — not inferred from this cover.",
+            "Clip-in aluminium ceiling tile classified to the Euroclass system. Six pages.",
+        proves: "that our clip-in tile has been classified to EN 13501-1 by an accredited third party.",
+        stops: "the full sub-class. The cover page carries the class letter; the smoke and droplet designations are on the classification sheet, and the class we quote for a job is read from that sheet — not inferred from this cover.",
     },
     {
-        img: "https://file.meiyualuminum.com/certs/sgs-clip-in-tile-report-c5cad5.webp",
+        img: "https://file.meiyualuminum.com/certs/sgs-clip-in-tile-test-report-2015-2b20a5.webp",
+        w: 400,
+        h: 536,
         alt: "Cover page of a multi-page third-party test report on aluminium ceiling tile, rendered illegible on purpose",
         issuer: "SGS — full test programme, clip-in tile",
         subject:
             "The same product family in 600 × 600 and 300 × 300 formats. Nineteen pages.",
-        proves:
-            "that a complete third-party test programme exists behind the tile, not a single courtesy sheet.",
-        stops:
-            "which property was measured. The cover defers the test method and the results to later pages, so we send the relevant pages against a specific enquiry rather than summarise them here.",
+        proves: "that a complete third-party test programme exists behind the tile, not a single courtesy sheet.",
+        stops: "which property was measured. The cover defers the test method and the results to later pages, so we send the relevant pages against a specific enquiry rather than summarise them here.",
     },
     {
-        img: "https://file.meiyualuminum.com/certs/gqi-clip-in-tile-report-cb7c27.webp",
+        img: "https://file.meiyualuminum.com/certs/test-report-clip-in-tile-gqt-2022-4547dd.webp",
+        w: 400,
+        h: 536,
         alt: "Cover page of a domestic accredited test report issued to MEIYU, rendered illegible on purpose",
-        issuer: "GQI — Guangzhou Quality Supervision and Testing Institute",
+        issuer: "GQT — Guangzhou Quality Supervision and Testing Institute",
         subject:
             "Aluminium clip-in tile, issued to MEIYU. Accredited under the Chinese MA and CNAS schemes.",
-        proves:
-            "that the product has been tested domestically by an accredited institute in our own name.",
-        stops:
-            "a performance figure. This cover carries the sample and the completion date, not the measured result — the numbers are in the body of the report.",
+        proves: "that the product has been tested domestically by an accredited institute in our own name.",
+        stops: "a performance figure. This cover carries the sample and the completion date, not the measured result — the numbers are in the body of the report.",
+    },
+    {
+        img: "https://file.meiyualuminum.com/certs/test-report-aluminium-square-plate-2023-ef2b9d.webp",
+        w: 400,
+        h: 536,
+        alt: "Cover page of a national accredited test report on aluminium square plate, rendered illegible on purpose",
+        issuer: "National accredited centre — aluminium profiles and building products (Guangdong)",
+        subject:
+            "Aluminium square plate, commission test, issued to MEIYU. Six pages.",
+        proves: "that the square plate line has been commissioned and tested at a national accredited centre under our own name.",
+        stops: "which properties were measured. The cover names the product and the test sort; the measured values sit in the body pages and travel with the quotation.",
+    },
+    {
+        img: "https://file.meiyualuminum.com/certs/iso-9001-quality-management-certificate-267a99.webp",
+        w: 400,
+        h: 536,
+        alt: "Cover page of an ISO 9001 management system certificate, rendered illegible on purpose",
+        issuer: "CQT — ISO 9001 quality management system",
+        subject:
+            "Management system certificate covering the production and sale of aluminium ceiling and decorative accessory systems.",
+        proves: "that a certified quality management system governs how our production, inspection and records are run.",
+        stops: "product performance. A system certificate says nothing about any individual panel — that is what the test reports above are for.",
+    },
+    {
+        img: "https://file.meiyualuminum.com/certs/iso-14001-environmental-management-certificate-17d73e.webp",
+        w: 400,
+        h: 536,
+        alt: "Cover page of an ISO 14001 environmental management certificate, rendered illegible on purpose",
+        issuer: "CQT — ISO 14001 environmental management system",
+        subject:
+            "Management system certificate over the same product family, held by the same plant.",
+        proves: "that the environmental aspects of our operations are run under a certified management system.",
+        stops: "any claim about the material itself — it certifies how the site is managed, not what the panels contain.",
+    },
+    {
+        img: "https://file.meiyualuminum.com/certs/utility-model-patent-certificate-c08a2d.webp",
+        w: 400,
+        h: 400,
+        alt: "Cover page of a utility model patent certificate, rendered illegible on purpose",
+        issuer: "CNIPA — utility model patent",
+        subject:
+            "A registered utility model on a flat combined ceiling structure, granted to MEIYU.",
+        proves: "that one of our ceiling assembly structures is a registered utility model rather than a catalogue copy.",
+        stops: "worldwide protection. A utility model is a Chinese registration with a limited term; other markets are not covered by it.",
     },
 ];
 
@@ -92,7 +145,9 @@ const blurNote = showDocuments
     {/* 样式必须用 DocPage 的 .doc-* 类：Footer 的 my-ft-badge 是 scoped 样式，
        选择器带 Footer 的 data-astro-cid，在本页完全不会命中。 */}
     <ul class="doc-certs">
-        {certBadges.map((badge) => <li>✓ {badge}</li>)}
+        {certBadges.map((badge) => (
+            <li>✓ {badge}</li>
+        ))}
     </ul>
 
     <p>
@@ -121,9 +176,9 @@ const blurNote = showDocuments
     <h3>ASTM E84 and EN 13501-1 — fire classification</h3>
     <p>
         These are the two classification frameworks buyers most often specify:
-        <strong>ASTM E84</strong> (surface burning characteristics, Class A/B/C, used
-        in North America) and <strong>EN 13501-1</strong> (reaction to fire, Euroclasses
-        A1 through F, used in Europe and the Gulf).
+        <strong>ASTM E84</strong> (surface burning characteristics, Class A/B/C,
+        used in North America) and <strong>EN 13501-1</strong> (reaction to
+        fire, Euroclasses A1 through F, used in Europe and the Gulf).
     </p>
     <div class="doc-note">
         Fire classification depends on the specific product build — alloy,
@@ -160,56 +215,61 @@ const blurNote = showDocuments
         </li>
     </ul>
 
-    {
-        showDocuments && (
-            <>
-                <h2 id="documents">The documents behind the claims</h2>
-                <p>
-                    Three reports sit in our documentation pack. What follows
-                    are their cover pages, deliberately reduced until the text
-                    cannot be read: the applicant details, report numbers and
-                    addresses stay off the public internet, and the legible copy
-                    travels with the quotation. The frame and the layout are
-                    there so you can see the shape of the thing —
-                    <strong>
-                        the caption under each one is the claim we are actually
-                        making</strong
-                    >, and it is written narrower than the document.
-                </p>
-                <div class="doc-docs">
-                    {documents.map((d) => (
-                        <figure class="doc-doc">
-                            <img
-                                src={d.img}
-                                width="400"
-                                height="547"
-                                alt={d.alt}
-                                loading="lazy"
-                                decoding="async"
-                            />
-                            <figcaption>
-                                <b>{d.issuer}</b>
-                                <span class="doc-doc-sub">{d.subject}</span>
-                                <span class="doc-doc-line">
-                                    <em>Establishes</em> {d.proves}
-                                </span>
-                                <span class="doc-doc-line doc-doc-line--stop">
-                                    <em>Does not establish</em> {d.stops}
-                                </span>
-                            </figcaption>
-                        </figure>
-                    ))}
-                </div>
-                <div class="doc-note">
-                    Ask for any of these as a legible PDF against a live
-                    enquiry. If a consultant needs the report number to log into
-                    an issuer's verification service, we give that out the same
-                    way — we just do not print it on a page that a crawler
-                    indexes.
-                </div>
-            </>
-        )
-    }
+    {showDocuments && (
+        <>
+            <h2 id="documents">The documents behind the claims</h2>
+            <p>
+                Seven documents sit in our pack — four test reports, two
+                management system certificates and one registered utility model.
+                What follows are their cover pages, deliberately softened until
+                the text cannot be read: the applicant details, report numbers
+                and addresses stay off the public internet. The readable copy
+                goes out the same way — see the note under the covers. The frame
+                and the layout are there so you can see the shape of the thing —
+                <strong>
+                    the caption under each one is the claim we are actually
+                    making
+                </strong>
+                , and it is written narrower than the document.
+            </p>
+            <div class="doc-docs">
+                {documents.map((d) => (
+                    <figure class="doc-doc">
+                        <img
+                            src={d.img}
+                            width={d.w}
+                            height={d.h}
+                            alt={d.alt}
+                            loading="lazy"
+                            decoding="async"
+                        />
+                        <figcaption>
+                            <b>{d.issuer}</b>
+                            <span class="doc-doc-sub">{d.subject}</span>
+                            <span class="doc-doc-line">
+                                <em>Establishes</em> {d.proves}
+                            </span>
+                            <span class="doc-doc-line doc-doc-line--stop">
+                                <em>Does not establish</em> {d.stops}
+                            </span>
+                        </figcaption>
+                    </figure>
+                ))}
+            </div>
+            <div class="doc-note">
+                Ask for any of these against a live enquiry and we send the
+                document itself as a PDF: body, tables, conclusions and test
+                photographs readable, with the report number, the registration
+                number, the unified social credit code and the verification QR
+                inked out. That is the trade we make deliberately — you can read
+                what was found, while the identifiers that let anyone pull the
+                file up at the issuer's counter stay in our hands. If a
+                consultant needs a number to log into an issuer's verification
+                service, we give that out the same way, on the enquiry. We just
+                do not print it on a page a crawler indexes.
+            </div>
+        </>
+    )}
 
     <h2>Documentation we can supply</h2>
     <p>For a project file or submittal pack, we typically provide:</p>
@@ -224,17 +284,16 @@ const blurNote = showDocuments
 
     <h2>Commercial terms</h2>
     <ul>
-        {
-            standardTerms.map((row) => (
-                <li>
-                    <strong>{row.label}</strong> — {row.value}
-                </li>
-            ))
-        }
+        {standardTerms.map((row) => (
+            <li>
+                <strong>{row.label}</strong> — {row.value}
+            </li>
+        ))}
     </ul>
     <p class="doc-updated">
         {termsNote} · Requests to
-        <a href={`mailto:${companyFacts.email}`}>{companyFacts.email}</a> or via the
+        <a href={`mailto:${companyFacts.email}`}>{companyFacts.email}</a> or via
+        the
         <a href="/contact/">contact page</a>.
     </p>
 </DocPage>
