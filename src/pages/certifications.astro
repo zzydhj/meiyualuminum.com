@@ -21,10 +21,13 @@
  * 指向整页标准说明，不属于本次新增，所以没动。
  *
  * 2026-11-30 业主给了 8 张带金框的新扫描件并拍板重新开放：showDocuments = true。
- * 模糊档改为主页注释里约定的重做方案（1/5 + 半径 4：金框、标题带、红章当锚点，
- * 编号/地址/二维码仍不可读）。ICC-ES ESR-2641 维持不上站（业主同次确认）。
- * ISO 两张扫描件的有效期印面已过期，业主拍板「照上」：文案不写日期，模糊后
- * 日期也读不出来；若买家索原件需自行给新版。
+ * ICC-ES ESR-2641 维持不上站（业主同次确认）。
+ *
+ * 2026-12-01 业主看后推翻模糊档：「太模糊、太小，给人信心不足」。拍板改成
+ * 定点涂码 + 放大：只涂 identifier（报告号/证书号、委托方中英文名、地址行、
+ * 统一社会信用代码、发明人、专利号/授权公告号、二维码、条形码、ISO 三行日期），
+ * 金框、信头、红章、依据标准、样品名与结论全部保持清晰。ISO 两张印面已过期，
+ * 业主拍板「涂掉日期继续挂着」；文案不写日期。
  *
  * 2026-11-30 业主定的应索口径（写进报价流程，不只是页面措辞）：对外不发清晰原图，
  * 但认真询盘来了要给**人工打码版 PDF**——编号、注册号、统一社会信用代码、二维码涂掉，
@@ -42,17 +45,18 @@ import {
 /* 业主 2026-11-30 拍板重新开放。 */
 const showDocuments = true;
 
-/* 封面图的做法（2026-11-30 重做档）：LANCZOS 降到 1/5 再放回原尺寸，然后高斯模糊半径 4。
-   降采样仍是破坏性的，编号、地址、二维码都读不回来；但金框、信头标题带、红章
-   保留——上次 1/8+半径7 实测糊过头会被读成「图没加载完」，这档是能看出
-   「这是一份真证书」的下限。文案只写首页能看见的事实：出证机构、样品、依据标准。
+/* 封面图的做法（2026-12-01 涂码档）：原尺寸不降采样、不模糊，只把标识符
+   涂成与纸面同色的实心块。涂哪几块由 .tmp-work/certs_red_spec.py 定义、
+   certs-leakcheck.py 复核（同一行相交的字块必须被完整包住、框内零残留）。
+   金框、信头标题带、机构 logo 与认可号、依据标准、样品名、结论、红章、签名
+   都留着 —— 这些才是“这是一份真证书”的证据。对外文案只写图里能看见的事实，
    结论性数字与日期一个都不写。 */
 const documents = [
     {
-        img: "https://file.meiyualuminum.com/certs/sgs-en13501-fire-test-report-c08861.webp",
+        img: "https://file.meiyualuminum.com/certs/sgs-en13501-fire-test-report-redacted-578430.webp",
         w: 400,
         h: 536,
-        alt: "Cover page of a third-party fire classification test report, rendered illegible on purpose",
+        alt: "Cover page of a third-party fire classification test report with the report number, applicant name and address inked out",
         issuer: "SGS — reaction to fire, EN 13501-1",
         subject:
             "Clip-in aluminium ceiling tile classified to the Euroclass system. Six pages.",
@@ -60,10 +64,10 @@ const documents = [
         stops: "the full sub-class. The cover page carries the class letter; the smoke and droplet designations are on the classification sheet, and the class we quote for a job is read from that sheet — not inferred from this cover.",
     },
     {
-        img: "https://file.meiyualuminum.com/certs/sgs-clip-in-tile-test-report-2015-2b20a5.webp",
+        img: "https://file.meiyualuminum.com/certs/sgs-clip-in-tile-test-report-2015-d3f34b.webp",
         w: 400,
         h: 536,
-        alt: "Cover page of a multi-page third-party test report on aluminium ceiling tile, rendered illegible on purpose",
+        alt: "Cover page of a multi-page third-party test report on aluminium ceiling tile with the identifiers inked out",
         issuer: "SGS — full test programme, clip-in tile",
         subject:
             "The same product family in 600 × 600 and 300 × 300 formats. Nineteen pages.",
@@ -71,10 +75,10 @@ const documents = [
         stops: "which property was measured. The cover defers the test method and the results to later pages, so we send the relevant pages against a specific enquiry rather than summarise them here.",
     },
     {
-        img: "https://file.meiyualuminum.com/certs/test-report-clip-in-tile-gqt-2022-4547dd.webp",
+        img: "https://file.meiyualuminum.com/certs/test-report-clip-in-tile-gqt-2022-1b00ea.webp",
         w: 400,
         h: 536,
-        alt: "Cover page of a domestic accredited test report issued to MEIYU, rendered illegible on purpose",
+        alt: "Cover page of a domestic accredited test report issued to MEIYU with the report number and applicant details inked out",
         issuer: "GQT — Guangzhou Quality Supervision and Testing Institute",
         subject:
             "Aluminium clip-in tile, issued to MEIYU. Accredited under the Chinese MA and CNAS schemes.",
@@ -82,10 +86,10 @@ const documents = [
         stops: "a performance figure. This cover carries the sample and the completion date, not the measured result — the numbers are in the body of the report.",
     },
     {
-        img: "https://file.meiyualuminum.com/certs/test-report-aluminium-square-plate-2023-ef2b9d.webp",
+        img: "https://file.meiyualuminum.com/certs/test-report-aluminium-square-plate-2023-redacted-0cc6e9.webp",
         w: 400,
         h: 536,
-        alt: "Cover page of a national accredited test report on aluminium square plate, rendered illegible on purpose",
+        alt: "Cover page of a national accredited test report on aluminium square plate with the report number and client details inked out",
         issuer: "National accredited centre — aluminium profiles and building products (Guangdong)",
         subject:
             "Aluminium square plate, commission test, issued to MEIYU. Six pages.",
@@ -93,10 +97,10 @@ const documents = [
         stops: "which properties were measured. The cover names the product and the test sort; the measured values sit in the body pages and travel with the quotation.",
     },
     {
-        img: "https://file.meiyualuminum.com/certs/iso-9001-quality-management-certificate-267a99.webp",
+        img: "https://file.meiyualuminum.com/certs/iso-9001-quality-management-certificate-redacted-5b63c0.webp",
         w: 400,
         h: 536,
-        alt: "Cover page of an ISO 9001 management system certificate, rendered illegible on purpose",
+        alt: "Cover page of an ISO 9001 management system certificate with the certificate number, holder name and address inked out",
         issuer: "CQT — ISO 9001 quality management system",
         subject:
             "Management system certificate covering the production and sale of aluminium ceiling and decorative accessory systems.",
@@ -104,10 +108,10 @@ const documents = [
         stops: "product performance. A system certificate says nothing about any individual panel — that is what the test reports above are for.",
     },
     {
-        img: "https://file.meiyualuminum.com/certs/iso-14001-environmental-management-certificate-17d73e.webp",
+        img: "https://file.meiyualuminum.com/certs/iso-14001-environmental-management-certificate-redacted-cc761a.webp",
         w: 400,
         h: 536,
-        alt: "Cover page of an ISO 14001 environmental management certificate, rendered illegible on purpose",
+        alt: "Cover page of an ISO 14001 environmental management certificate with the certificate number, holder name and address inked out",
         issuer: "CQT — ISO 14001 environmental management system",
         subject:
             "Management system certificate over the same product family, held by the same plant.",
@@ -115,10 +119,10 @@ const documents = [
         stops: "any claim about the material itself — it certifies how the site is managed, not what the panels contain.",
     },
     {
-        img: "https://file.meiyualuminum.com/certs/utility-model-patent-certificate-c08a2d.webp",
+        img: "https://file.meiyualuminum.com/certs/utility-model-patent-certificate-redacted-b29eee.webp",
         w: 400,
         h: 400,
-        alt: "Cover page of a utility model patent certificate, rendered illegible on purpose",
+        alt: "Cover page of a utility model patent certificate with the patent number and proprietor details inked out",
         issuer: "CNIPA — utility model patent",
         subject:
             "A registered utility model on a flat combined ceiling structure, granted to MEIYU.",
@@ -129,7 +133,7 @@ const documents = [
 
 /* 那句限定语只在封面图真的渲染时才成立，否则页面上会说「下面的封面」而底下什么都没有。 */
 const blurNote = showDocuments
-    ? " The cover pages below are blurred to the point of illegibility for exactly that reason — they show that a document exists, not what is written in it."
+    ? " The cover pages below carry those same fields inked out — you can read what the document is and what it covers; the numbers that would let anyone else pull the file up at the issuer's counter cannot be read."
     : "";
 ---
 
@@ -221,11 +225,15 @@ const blurNote = showDocuments
             <p>
                 Seven documents sit in our pack — four test reports, two
                 management system certificates and one registered utility model.
-                What follows are their cover pages, deliberately softened until
-                the text cannot be read: the applicant details, report numbers
-                and addresses stay off the public internet. The readable copy
-                goes out the same way — see the note under the covers. The frame
-                and the layout are there so you can see the shape of the thing —
+                What follows are their cover pages, printed at a size you can
+                actually read, with the identifying fields inked out: the
+                applicant details, report numbers and addresses stay off the
+                public internet. Everything else — the issuing body, the
+                standard tested against, the sample, the conclusion — is left
+                legible, because that is the part that carries the claim. The
+                readable copy goes out the same way; see the note under the
+                covers. The frame and the layout are there so you can see the
+                shape of the thing —
                 <strong>
                     the caption under each one is the claim we are actually
                     making
@@ -323,9 +331,11 @@ const blurNote = showDocuments
         border-radius: 12px;
     }
 
+    /* 涂码版：正文清晰，所以封面得大到真能读出样品名与依据标准。
+       104px 那档在 860px 的正文宽里只等于一张邮票，会被读成「缩略图没点开」。 */
     .doc-doc img {
-        flex: 0 0 104px;
-        width: 104px;
+        flex: 0 0 250px;
+        width: 250px;
         height: auto;
         border: 3px solid #c09020;
         border-radius: 4px;
@@ -357,10 +367,17 @@ const blurNote = showDocuments
         color: #c09020;
     }
 
+    @media (max-width: 900px) {
+        .doc-doc img {
+            flex-basis: 180px;
+            width: 180px;
+        }
+    }
+
     @media (max-width: 480px) {
         .doc-doc img {
-            flex-basis: 76px;
-            width: 76px;
+            flex-basis: 130px;
+            width: 130px;
         }
     }
 </style>

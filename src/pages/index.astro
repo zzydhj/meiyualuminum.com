@@ -95,34 +95,35 @@ const PRODUCT_LINES = [
   },
 ];
 
-/* 首页 trust 区的证书预览条：四张代表文档的模糊封面（certs/ 命名空间，
-   1/5 降采样 + 高斯半径 4，编号/地址/二维码不可读）。点击都去
-   /certifications/#documents 看全 7 份。业主 2026-11-30 拍板重开证书墙。 */
+/* 首页 trust 区的证书预览条：四张代表文档的涂码封面（certs/ 命名空间，
+   只涂报告号/证书号、法人名、地址、统一社会信用代码、二维码与日期，
+   正文、金框、红章保持清晰）。点击都去 /certifications/#documents 看全 7 份。
+   业主 2026-12-01 拍板：从「全图模糊」改成定点涂码 + 放大。 */
 const CERT_TEASERS = [
   {
-    img: "https://file.meiyualuminum.com/certs/sgs-en13501-fire-test-report-c08861.webp",
-    alt: "Cover of an EN 13501-1 fire classification test report, blurred so the numbers cannot be read",
+    img: "https://file.meiyualuminum.com/certs/sgs-en13501-fire-test-report-redacted-578430.webp",
+    alt: "Cover of an EN 13501-1 fire classification test report, inked out so the numbers cannot be read",
     label: "EN 13501-1 fire",
     w: 400,
     h: 536,
   },
   {
-    img: "https://file.meiyualuminum.com/certs/iso-9001-quality-management-certificate-267a99.webp",
-    alt: "Cover of an ISO 9001 quality management certificate, blurred so the numbers cannot be read",
+    img: "https://file.meiyualuminum.com/certs/iso-9001-quality-management-certificate-redacted-5b63c0.webp",
+    alt: "Cover of an ISO 9001 quality management certificate, inked out so the numbers cannot be read",
     label: "ISO 9001",
     w: 400,
     h: 536,
   },
   {
-    img: "https://file.meiyualuminum.com/certs/utility-model-patent-certificate-c08a2d.webp",
-    alt: "Cover of a utility model patent certificate, blurred so the numbers cannot be read",
+    img: "https://file.meiyualuminum.com/certs/utility-model-patent-certificate-redacted-b29eee.webp",
+    alt: "Cover of a utility model patent certificate, inked out so the numbers cannot be read",
     label: "Utility model patent",
     w: 400,
     h: 400,
   },
   {
-    img: "https://file.meiyualuminum.com/certs/test-report-clip-in-tile-gqt-2022-4547dd.webp",
-    alt: "Cover of an accredited clip-in tile test report, blurred so the numbers cannot be read",
+    img: "https://file.meiyualuminum.com/certs/test-report-clip-in-tile-gqt-2022-1b00ea.webp",
+    alt: "Cover of an accredited clip-in tile test report, inked out so the numbers cannot be read",
     label: "GQT clip-in tile",
     w: 400,
     h: 536,
@@ -1610,11 +1611,11 @@ const websiteJsonLd = {
         <div class="trust-logo-item">EN 13501</div>
       </div>
 
-      {/* 证书封面预览条（2026-11-30 业主拍板重开）：四张代表证书/报告的
-          模糊封面缩略，点任意一张到 /certifications/#documents 看全 7 份及
-          每份的「能证明什么/不能证明什么」。模糊档是业主定的对外口径：
-          金框红章当真实感锚点，编号/地址/二维码不可读；认真询盘来了发
-          人工打码版 PDF（编号/信用代码/二维码涂掉，正文清晰），走报价流程。 */}
+      {/* 证书封面预览条（2026-12-01 业主拍板改成定点涂码 + 放大）：四张代表证书/
+          报告的涂码封面，点任意一张到 /certifications/#documents 看全 7 份及
+          每份的「能证明什么/不能证明什么」。涂码档是业主定的对外口径：
+          编号/地址/统一社会信用代码/二维码/日期涂掉，正文与红章清；认真询盘来了发
+          人工打码版 PDF（同样只涂标识符，正文清），走报价流程。 */}
       <div class="trust-certs">
         {CERT_TEASERS.map((c) => (
           <a class="trust-cert" href="/certifications/#documents">
@@ -2596,24 +2597,28 @@ const websiteJsonLd = {
     }
   }
 
-  /* 证书封面预览条（2026-11-30 业主拍板重开）：金框模糊封面缩略，
-     点任意一张进 /certifications/#documents 看全 7 份。图本身已是
-     破坏性模糊封面，不叠站内水印。 */
+  /* 证书封面预览条（2026-12-01 业主拍板改成定点涂码 + 放大）：四张代表证书/报告的
+     涂码封面，点任意一张到 /certifications/#documents 看全 7 份及
+     每份的「能证明什么/不能证明什么」。栅格等宽而不是等高：上一版按 height 定尺，
+     方形专利图自然比竖版宽 30px，四张之间的实测间距因此成了 32/40/49px，看上去像没对齐。
+     图本身已是涂码封面，不叠站内水印。 */
   .trust-certs {
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    gap: 26px;
-    flex-wrap: wrap;
-    margin: 8px 0 36px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(14px, 1.8vw, 22px);
+    align-items: stretch;
+    margin: 8px 0 30px;
   }
   .trust-cert {
+    display: flex;
+    flex-direction: column;
     text-decoration: none;
     text-align: center;
   }
   .trust-cert img {
-    height: 118px;
-    width: auto;
+    width: 100%;
+    max-width: 280px;
+    height: auto;
     display: block;
     margin: 0 auto;
     border: 3px solid #c09020;
@@ -2628,14 +2633,16 @@ const websiteJsonLd = {
   }
   .trust-cert span {
     display: block;
-    margin-top: 8px;
+    margin-top: auto;
+    padding-top: 8px;
     font-size: 0.72rem;
     letter-spacing: 1px;
     text-transform: uppercase;
     color: rgba(255, 255, 255, 0.55);
   }
   .trust-cert-more {
-    align-self: center;
+    grid-column: 1 / -1;
+    justify-self: center;
     color: #c0a882;
     font-size: 0.85rem;
     letter-spacing: 1px;
@@ -2646,12 +2653,14 @@ const websiteJsonLd = {
     text-decoration: underline;
     text-underline-offset: 4px;
   }
-  @media (max-width: 560px) {
-    .trust-cert img {
-      height: 92px;
-    }
+  @media (max-width: 900px) {
     .trust-certs {
-      gap: 16px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 560px) {
+    .trust-certs {
+      gap: 14px;
     }
   }
 

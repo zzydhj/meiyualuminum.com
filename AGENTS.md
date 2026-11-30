@@ -95,27 +95,40 @@ Three separate R2 namespaces — never mix them, it is how the owner tells them 
 - `renders/<slug>/` — AI-generated imagery (cross-sections, exploded assemblies, installation-step
   diagrams, finish samples, packaging, scene renders). Everything here is a placeholder to be
   replaced; never let an AI render be described as a completed project.
-- `certs/` — certificate and test-report cover pages, **always blurred past reading** (downscale to
-  1/5 with LANCZOS, scale back, Gaussian blur radius 4, webp q85; verify with edge-gradient p99 —
-  9–12 is blurred, legible text measures >30). The gold frame, the dark letterhead band and the red
-  seal must survive: they are the realism anchors, and the retired 1/8 + radius 7 recipe scrubbed
-  them away so the thumbnail read as a failed image load. A legible scan would publish the report
-  number, the applicant's legal name and its address, all of which 附录 A keeps off the site, and it
-  would let a visitor read a conclusion we have not verified. The full write-up lives only on
-  `/certifications/#documents`; the homepage trust strip (4 thumbs) and the About Quality wall (7
-  thumbs) reuse those same blurred files and link there — thumbnails are not a second, clearer
-  exposure. A document held by someone else (e.g. an ICC-ES report in a steel manufacturer's name)
-  must not be added here at all — blurring the holder is what turns an omission into an implied
-  claim.
+- `certs/` — certificate and test-report cover pages, **selectively redacted, never blurred**
+  (owner's call, 2026-12-01: "too blurred and too small reads as a lack of confidence"). Ink out only
+  the identifiers — report / certificate number, applicant and holder legal name (Chinese and
+  English), address lines, unified social credit code, inventor name, patent and gazette numbers,
+  QR codes, barcodes, the three ISO validity dates, the red number at the foot of the SGS cover.
+  Keep the gold frame, letterhead band, issuer logo and accreditation number, the standard tested
+  against, the sample name and specification, the conclusion, the red seal and the signature
+  legible — those are the parts that carry the claim. The recipe is three scripts under
+  `.tmp-work/`: `certs_red_spec.py` (the only source of the boxes and of the text-pixel rule),
+  `certs-redact3.py` (renders; each box grows to the full bounding box of every glyph component it
+  touches, so a half-letter is never left outside) and `certs-leakcheck.py` (independent re-check —
+  non-zero exit means something leaked; run it after any edit to the spec or to a source scan).
+  The city-name red line is now held by redaction instead of by blur: our own scans print
+  佛山市三水区 and 东莞市南城街道 in the address row, so those rows must go entirely. An issuer
+  whose *own* name contains a city (佛山市质量计量监督检测中心, SGS Shanghai/Anji) stays legible —
+  the red line is about where our plant is, and page copy still describes such bodies without a
+  city name. The full write-up lives only on `/certifications/#documents`; the homepage trust strip
+  (4 thumbs) and the About Quality wall (7 thumbs) reuse the same redacted files and link there.
+  A document held by someone else (e.g. an ICC-ES report in a steel manufacturer's name) must not
+  be added here at all — redacting the holder is what turns an omission into an implied claim.
 
-Blurred is the public posture, not a weakness: to a B2B buyer "the frame is real, the seal is red,
-the text is unreadable — and we send it on request" signals a document that exists and is
-controlled, which reads as more professional than a fully legible scan (that is just a file anyone
-could download, presented as a selling point). So when the owner asks for "more authenticity", the
-fix is not to unblur the site. It is the quotation-stage deliverable: a **manually redacted PDF**
-sent against a serious enquiry — body, tables and conclusions readable, with the report number,
-registration number, unified social credit code and verification QR inked out. Page copy says
-exactly that (see the `doc-note` in `certifications.astro`); never promise a "legible original".
+Redaction rather than blur is still the same posture: "the frame is real, the seal is red, the body
+is readable — and the number that would let anyone pull the file at the issuer's counter is inked
+out" signals a document that exists and is controlled, which reads better than a fully legible scan
+(anyone could download that; it is not a selling point). The quotation-stage deliverable is a
+**manually redacted PDF using the same redaction set** — body, tables, conclusions and test
+photographs readable, report number, registration number, unified social credit code and
+verification QR inked out — so a public cover never shows more than the file we send against a
+serious enquiry. Page copy says exactly that (see the `doc-note` in `certifications.astro`); never
+promise a "legible original". The two ISO scans have expired (validity printed 2021-08-16 →
+2024-08-15) and stay up with those dates inked and no date in the copy until the owner supplies
+the renewed certificates. Retired recipes stay registered: the 1/5 + radius 4 blur generation
+(c08861 / 2b20a5 / 4547dd / ef2b9d / 267a99 / 17d73e / c08a2d) and the older 1/8 generation are
+still in the bucket with no site reference; deleting them from R2 is the owner's call.
 
 Upload any of the three with `python docs/r2-image-pipeline.py --plan plan.json` (set `prefix` to the
 namespace; it names files by content hash and verifies each public URL returns 200).
