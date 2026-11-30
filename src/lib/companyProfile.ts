@@ -79,10 +79,14 @@ export const standardTerms: TermRow[] = [
         value: "50 m² for standard panels; 1,000 m² for custom perforation or profiles (tooling dependent)",
     },
     {
-        // 2026-10-27 业主指令：取消原「标准 20–25 / 定制 30–40 工作日」双档，
-        // 标准品与定制穿孔/异形/特殊表面共用同一口径。产述句式里不得再出现两档数字。
+        // 2026-10-27 业主指令取消原「标准 20–25 / 定制 30–40」双档：句式里不得再出现两档数字。
+        // 2026-12-01 业主改口径（外部审计报告第 3 条「交期承诺过于激进」）：7–10 只绑标准件。
+        // 非标（穿孔 / 成型 / 双曲 / 特殊表面处理）附录 A 没有档期，所以按规则写成
+        // 不含数字的能力句，让报价去给日期 —— 这是收窄承诺，不是重新分档，
+        // 因此不违反上面那条「不得出现两档数字」。报告建议的「阶梯延期赔付」不做：
+        // 附录 A 无授权，且那是替厂里认下一项费用责任；改成下方 termsNote 里的主动通知。
         label: "Lead Time",
-        value: "7–10 working days for standard and custom orders alike, including perforation, formed work and special finishes, subject to order size and production schedule",
+        value: "7–10 working days for standard orders, subject to order size and shop loading. Perforated, formed, curved and special-finish work is dated against the approved drawing at quotation — the figure on your proforma governs.",
     },
     {
         label: "Warranty",
@@ -95,9 +99,13 @@ export const standardTerms: TermRow[] = [
     },
 ];
 
-/** 条款限定语：附录 A 要求质保/MOQ/交期必须带此限定 */
+/**
+ * 条款限定语：附录 A 要求质保/MOQ/交期必须带此限定。
+ * 2026-12-01 追加后半句：业主选了「主动通报进度」而不是审计报告建议的「阶梯延期赔付」——
+ * 前者是一项我们自己能控制的动作，后者需要附录 A 先授权赔付比例、上限与触发条件。
+ */
 export const termsNote =
-    "Figures above are our standard offer; final terms are confirmed with your quotation.";
+    "Figures above are our standard offer; final terms are confirmed with your quotation. If a production date moves, we tell you before you ask — with the reason and the revised date.";
 
 /**
  * 服务边界与费用（附录 A【服务边界与费用】，业主 2026-11-12 口径）。

@@ -84,12 +84,12 @@ export const PROCESS_NODES: ProcessNode[] = [
     {
         n: "05",
         t: "Production",
-        tag: "9 in-house lines · 7–10 working days",
-        s: "Forming, perforation and coating run on our own 9 lines — 7–10 working days for standard and custom work alike.",
+        tag: "9 in-house lines · 7–10 working days on standard work",
+        s: "Forming, perforation and coating run on our own 9 lines — 7–10 working days on standard orders, with non-standard work dated at quotation.",
         you: "The approved drawing revision and the released order.",
         ours: "Cut, formed, perforated and coated material to the approved drawings, on 9 in-house lines under a controlled process change record.",
         gate: "A drawing issued after release is a change order, not an edit; we tell you what it costs and what it does to the date before we act on it.",
-        clock: "Lead time is 7–10 working days for standard panels and for perforated, formed and special-surface work alike, subject to order size and shop loading. The starting date is the one on your proforma.",
+        clock: "Lead time is 7–10 working days on standard panels. Perforated, formed, curved and special-surface work is dated against the approved drawing at quotation, subject to order size and shop loading. The starting date is the one on your proforma, and if it moves we tell you before you ask.",
     },
     {
         n: "06",
@@ -109,7 +109,7 @@ export const PROCESS_NODES: ProcessNode[] = [
         you: "The site sequence — which area is being closed first, and whether the order has to arrive in more than one lot.",
         ours: "Panels flat in cartons on pallets with carriers and trim boxed separately, crate and package labels tied to the panel numbering schedule, and a container loading plan.",
         gate: "The lot split is fixed before the first container closes, because it changes the packing sequence. A second consignment is planned there, not improvised at the port.",
-        clock: "Shipment dates per lot are confirmed at the packing-plan stage; ocean transit sits outside the 7–10 working-day production figure.",
+        clock: "Shipment dates per lot are confirmed at the packing-plan stage; ocean transit sits outside the 7–10 working-day figure for standard production.",
     },
     {
         n: "08",
