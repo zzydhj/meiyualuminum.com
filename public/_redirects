@@ -1,0 +1,20 @@
+# Permanent redirects for two URLs that an external audit reported as "404 errors".
+#
+# They were never our pages: src/pages/resource/ has never existed in this repo's
+# git history, no page, post, product, video or category row links to /resource/,
+# and the only /resource strings in the database point at an outside site
+# (highperformancecoatings.org/resources/...). The audited URLs were constructed by
+# the model, not crawled from us.
+#
+# So there was no link to delete. The only way to close this is to make the
+# addresses themselves stop answering 404: a 301 is a real answer, it survives a
+# re-audit of the same URL, and it is what any future external citation of those
+# addresses should land on.
+#
+# Handled by the Workers static-assets layer, so the Worker never runs for these
+# two paths (same layer that applies _headers in this directory).
+# Comments are English because this file ships into dist/client.
+
+/resource/after-sales-and-warranty    /after-sales/          301
+/resource/procurement-guide           /procurement-guide/    301
+/resource                             /                      301
