@@ -146,8 +146,9 @@ const certCards = [
    点任意一张到 /certifications/#documents 看每份的「能证明/不能证明」口径。
    业主指出上一版少了一张 —— 补回来的是 ICC-ES ESR 评估报告，扫描件上
    REPORT HOLDER 印的就是本公司法人名，所以它属于我方证书墙（口径见该页）。
-   八张已统一成 597x800（专利原图 800x800，只补纸面边、不动像素），所以
-   width:100% / height:auto 就能等高对齐，不需要 object-fit 留白。
+   八张已统一成 597x800（专利原图 800x800，左右各 83px 纯白扫描留白：先削这段
+   零内容白边再缩、再补纸面边，证书像素不动），所以 width:100% / height:auto
+   就能等高对齐，不需要 object-fit 留白。不先削白边会让专利看上去比其余小一圈。
    文件名同时是图片搜索读的语义：出具方/标准 + 产品词干 + 文档种类，
    不含城市名、不含报告编号（附录 A 的红线只管文字，不管图）。 */
 const CERT_CDN = "https://file.meiyualuminum.com/certs/";
@@ -203,7 +204,7 @@ const certShots = [
     {
         img:
             CERT_CDN +
-            "utility-model-patent-certificate-aluminium-ceiling-f3ad80.webp",
+            "utility-model-patent-certificate-aluminium-ceiling-674cd8.webp",
         label: "Utility model patent",
         alt: "Cover of a Chinese utility model patent certificate for an aluminium ceiling structure, published complete and legible",
         w: 400,
@@ -964,11 +965,14 @@ const tourHooks = [
                     </a>
                 ))}
             </div>
+            {/* 注意：Astro 会剔除「文本行尾 → 换行 → inline 元素」之间的空白，
+               上一版就是以「spelled out on thecertifications page」上线的。
+               空格必须写成 {" "} 表达式，不能只靠换行或同行空格。 */}
             <p class="ab-cert-shots-note">
                 The actual covers, published exactly as scanned — the report
                 numbers, the applicant and the printed validity dates are all
                 there to read. Each document’s claim and its limits are spelled
-                out on the
+                out on the{" "}
                 <a href="/certifications/#documents">certifications page</a>;
                 against a live enquiry we send the complete file, body pages and
                 test photographs included.

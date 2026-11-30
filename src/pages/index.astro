@@ -99,6 +99,9 @@ const PRODUCT_LINES = [
    2026-12-01 业主最终拍板：不做任何遮盖，报告号/法人名/地址/日期全部可读）。
    点击都去 /certifications/#documents 看全 8 份。八张已统一成 597x800，
    所以四列等宽下高度也一致，不会再出现专利那张比别的矮一截。
+   ⚠ 专利原图 800x800 左右各有 83px 纯白扫描留白，不先削就直接缩会让证书
+   本体只有别人的 79% 宽（看上去就是「大小不一样」）；削掉的是零内容白边，
+   不动任何一个证书像素。
    文件名按 SEO 重设：出具方/标准 + 产品词干 + 文档种类，不含城市名与报告编号。 */
 const CERT_TEASERS = [
   {
@@ -116,7 +119,7 @@ const CERT_TEASERS = [
     h: 536,
   },
   {
-    img: "https://file.meiyualuminum.com/certs/utility-model-patent-certificate-aluminium-ceiling-f3ad80.webp",
+    img: "https://file.meiyualuminum.com/certs/utility-model-patent-certificate-aluminium-ceiling-674cd8.webp",
     alt: "Cover of a utility model patent certificate, published complete and legible",
     label: "Utility model patent",
     w: 400,
@@ -242,7 +245,7 @@ const websiteJsonLd = {
     <div class="hcb-inner">
       <span class="hcb-eyebrow">Featured Case Study · Ganzhou, China</span>
       <h2 class="hcb-title">
-        2,160.7 m² of Curved Aluminium.
+        2,160.7 m² of Curved Aluminium.{" "}
         <span class="hcb-gold">One Project, Every Capability.</span>
       </h2>
       <p class="hcb-sub">

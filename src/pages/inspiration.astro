@@ -79,9 +79,7 @@ for (const t of INSPO_TABS) {
     />
 
     <section class="ins-shell">
-        {
-            /* 左：分类侧栏。竖排、贴左沿、内部可滚，分类加到 20 个也只是它自己变长 */
-        }
+        {/* 左：分类侧栏。竖排、贴左沿、内部可滚，分类加到 20 个也只是它自己变长 */}
         <aside class="ins-side" id="ins-side" aria-label="Inspiration themes">
             <h2 class="ins-side-title">Browse by theme</h2>
             <button
@@ -108,21 +106,19 @@ for (const t of INSPO_TABS) {
                 role="tablist"
                 aria-orientation="vertical"
             >
-                {
-                    INSPO_TABS.map((t, i) => (
-                        <button
-                            type="button"
-                            role="tab"
-                            class:list={["ins-tab", { active: i === 0 }]}
-                            data-cat={t.id}
-                            data-label={t.label}
-                            aria-selected={i === 0 ? "true" : "false"}
-                        >
-                            <span class="ins-tab-label">{t.label}</span>
-                            <span class="ins-tab-n">{counts[t.id] ?? 0}</span>
-                        </button>
-                    ))
-                }
+                {INSPO_TABS.map((t, i) => (
+                    <button
+                        type="button"
+                        role="tab"
+                        class:list={["ins-tab", { active: i === 0 }]}
+                        data-cat={t.id}
+                        data-label={t.label}
+                        aria-selected={i === 0 ? "true" : "false"}
+                    >
+                        <span class="ins-tab-label">{t.label}</span>
+                        <span class="ins-tab-n">{counts[t.id] ?? 0}</span>
+                    </button>
+                ))}
             </div>
             <p class="ins-side-note">
                 One panel can sit in several themes; it is counted in each.
@@ -132,74 +128,68 @@ for (const t of INSPO_TABS) {
         {/* 右：方卡网格，占满剩下的宽度 */}
         <div class="ins-main">
             <p class="ins-count">
-                <span id="ins-total">{tiles.length}</span>
-                ideas
+                <span id="ins-total">{tiles.length}</span> ideas{" "}
                 <span class="ins-count-sep">·</span>
                 <span id="ins-cat">Everything</span>
             </p>
 
             <div class="ins-grid" id="ins-grid">
-                {
-                    tiles.map((t) => (
-                        <a
-                            class="ins-tile"
-                            href={whatsappUrl(
-                                `I saw this on your Design Inspiration gallery — can you make something like it? (${t.alt})`,
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            data-wa-source="inspiration-tile"
-                            data-cats={t.cats.join(" ")}
-                        >
-                            <img
-                                src={t.src}
-                                alt={t.alt}
-                                width={t.w}
-                                height={t.h}
-                                loading={t.idx < EAGER ? "eager" : "lazy"}
-                                decoding="async"
-                            />
-                            <span class="ins-veil" aria-hidden="true" />
-                            <span class="ins-cta">
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    width="14"
-                                    height="14"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2.2"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    aria-hidden="true"
-                                >
-                                    <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-4-.9L3 21l1.9-4.9a8.5 8.5 0 1 1 16.1-.6z" />
-                                </svg>
-                                Contact us to customise
-                            </span>
-                            <span class="ins-chip">
-                                {t.cats[0].replace("-", " ")}
-                            </span>
-                        </a>
-                    ))
-                }
+                {tiles.map((t) => (
+                    <a
+                        class="ins-tile"
+                        href={whatsappUrl(
+                            `I saw this on your Design Inspiration gallery — can you make something like it? (${t.alt})`,
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-wa-source="inspiration-tile"
+                        data-cats={t.cats.join(" ")}
+                    >
+                        <img
+                            src={t.src}
+                            alt={t.alt}
+                            width={t.w}
+                            height={t.h}
+                            loading={t.idx < EAGER ? "eager" : "lazy"}
+                            decoding="async"
+                        />
+                        <span class="ins-veil" aria-hidden="true" />
+                        <span class="ins-cta">
+                            <svg
+                                viewBox="0 0 24 24"
+                                width="14"
+                                height="14"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2.2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                            >
+                                <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-4-.9L3 21l1.9-4.9a8.5 8.5 0 1 1 16.1-.6z" />
+                            </svg>
+                            Contact us to customise
+                        </span>
+                        <span class="ins-chip">
+                            {t.cats[0].replace("-", " ")}
+                        </span>
+                    </a>
+                ))}
             </div>
 
             <p class="ins-end">
                 That is the whole library for now — new work gets added here.
                 Nothing here quite matches your job? Send the drawing, a
-                photograph, or just the dimension and the look you are after:
-                {" "}
+                photograph, or just the dimension and the look you are after:{" "}
                 <a href="/contact/">talk to us</a>.
             </p>
         </div>
     </section>
 
-    {
-        /* 窄屏专用：左下角悬浮球 + 底部抽屉。右下角已经被头像悬浮钮
+    {/* 窄屏专用：左下角悬浮球 + 底部抽屉。右下角已经被头像悬浮钮
            （FloatingAvatar）与回顶圆钮（BackToTop）占住，左边才是空位。球上不写 "Menu" 而写当前
            主题名：这本质是筛选不是导航，叫 Menu 会和站点的汉堡菜单混淆，而名字本身
-           能让抽屉收起时也看得到自己在看哪一组。 */
-    }
+           能让抽屉收起时也看得到自己在看哪一组。 */}
     <button
         type="button"
         class="ins-fab"
@@ -220,7 +210,9 @@ for (const t of INSPO_TABS) {
         >
             <path d="M4 6h16M7 12h10M10 18h4"></path>
         </svg>
-        <span class="ins-fab-label" id="ins-filter-label">Everything</span>
+        <span class="ins-fab-label" id="ins-filter-label">
+            Everything
+        </span>
     </button>
     <div class="ins-mask" id="ins-mask" hidden></div>
 
@@ -236,7 +228,9 @@ for (const t of INSPO_TABS) {
                     go out for your signature before anything is produced.
                 </p>
             </div>
-            <a class="ins-foot-btn" href="/contact/">Talk to us</a>
+            <a class="ins-foot-btn" href="/contact/">
+                Talk to us
+            </a>
         </div>
     </section>
 </BaseLayout>

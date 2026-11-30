@@ -55,56 +55,54 @@ const pageDescription =
         </div>
 
         <ul class="ixg-grid">
-            {
-                interactiveGuides.map((g) => (
-                    <li>
-                        <a class="ixg-card" href={guidePath(g.slug)}>
-                            <span class="ixg-top">
-                                <span class="ixg-ico" aria-hidden="true">
-                                    <svg
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        stroke-width="1.6"
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                    >
-                                        <path d="M12 2.6 21 7v10l-9 4.4L3 17V7z" />
-                                        <path d="M3 7l9 4.4L21 7M12 21.4V11.4" />
-                                    </svg>
-                                </span>
-                                <span class="ixg-tag">
-                                    {g.stepCount} build-up steps
-                                </span>
-                            </span>
-
-                            <strong>{g.title}</strong>
-                            <p>{g.summary}</p>
-
-                            <ul class="ixg-points">
-                                {g.highlights.map((h) => (
-                                    <li>{h}</li>
-                                ))}
-                            </ul>
-
-                            <span class="ixg-btn">
-                                Open the 3D build-up
+            {interactiveGuides.map((g) => (
+                <li>
+                    <a class="ixg-card" href={guidePath(g.slug)}>
+                        <span class="ixg-top">
+                            <span class="ixg-ico" aria-hidden="true">
                                 <svg
                                     viewBox="0 0 24 24"
                                     fill="none"
                                     stroke="currentColor"
-                                    stroke-width="2.4"
+                                    stroke-width="1.6"
                                     stroke-linecap="round"
                                     stroke-linejoin="round"
-                                    aria-hidden="true"
                                 >
-                                    <path d="M5 12h14M13 6l6 6-6 6" />
+                                    <path d="M12 2.6 21 7v10l-9 4.4L3 17V7z" />
+                                    <path d="M3 7l9 4.4L21 7M12 21.4V11.4" />
                                 </svg>
                             </span>
-                        </a>
-                    </li>
-                ))
-            }
+                            <span class="ixg-tag">
+                                {g.stepCount} build-up steps
+                            </span>
+                        </span>
+
+                        <strong>{g.title}</strong>
+                        <p>{g.summary}</p>
+
+                        <ul class="ixg-points">
+                            {g.highlights.map((h) => (
+                                <li>{h}</li>
+                            ))}
+                        </ul>
+
+                        <span class="ixg-btn">
+                            Open the 3D build-up
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2.4"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                            >
+                                <path d="M5 12h14M13 6l6 6-6 6" />
+                            </svg>
+                        </span>
+                    </a>
+                </li>
+            ))}
         </ul>
 
         <div class="ixg-cols">
@@ -138,7 +136,7 @@ const pageDescription =
                     </li>
                     <li>
                         Keyboard: <b>←</b> / <b>→</b> change step, <b>1</b>–
-                        <b>9</b> jump to one, <b>Space</b> plays the sequence,
+                        <b>9</b> jump to one, <b>Space</b> plays the sequence,{" "}
                         <b>E</b> explodes, <b>L</b> labels, <b>R</b> resets.
                     </li>
                 </ul>
@@ -147,19 +145,17 @@ const pageDescription =
 
         <div class="ixg-note">
             <p>
-                <strong>What these models are, and what they are not.</strong>{
-                    " "
-                }
-                They are technical illustrations of a typical build-up, generated
-                from section geometry — not photographs of a completed MEIYU project,
-                and not a substitute for the project-specific setting-out drawing.
-                Spacing, camber, rod positions and the interface with lights, air
-                valves and sprinklers are set by the ceiling layout for the job, which
-                is issued with the order. The written step guides for every product
-                category sit alongside these at{" "}
-                <a href="/installation-guides/">Installation Guides</a>; the
-                calculators at <a href="/tools/">Free Tools</a> cover take-off, weight
-                and perforation open area.
+                <strong>What these models are, and what they are not.</strong>{" "}
+                They are technical illustrations of a typical build-up,
+                generated from section geometry — not photographs of a completed
+                MEIYU project, and not a substitute for the project-specific
+                setting-out drawing. Spacing, camber, rod positions and the
+                interface with lights, air valves and sprinklers are set by the
+                ceiling layout for the job, which is issued with the order. The
+                written step guides for every product category sit alongside
+                these at <a href="/installation-guides/">Installation Guides</a>
+                ; the calculators at <a href="/tools/">Free Tools</a> cover
+                take-off, weight and perforation open area.
             </p>
         </div>
     </div>

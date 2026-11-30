@@ -98,11 +98,15 @@ Three separate R2 namespaces — never mix them, it is how the owner tells them 
 - `certs/` — certificate and test-report cover pages, **published unaltered** (owner's decision,
   2026-12-01: "no covering of any kind, put them all out" — after a blurred generation and a
   selectively-redacted generation were both rejected as reading like a lack of confidence). Encode
-  the scans as-is with `.tmp-work/certs-clean8.py` (no downscale, no blur, no ink, no crop, webp q85);
-  the patent scan is 800x800 and gets padded onto the same 597x800 paper canvas — padding only, not
-  one original pixel touched — so all **eight** share one aspect ratio and the three layouts line up.
-  Re-encoding the seven unchanged scans reproduces their old `sha1_6` byte for byte, which is the
-  cheapest proof that "unaltered" is true; if a hash moves, the pixels moved.
+  the scans as-is with `.tmp-work/certs-clean8.py` (no downscale, no blur, no ink, no crop of any
+  content, webp q85). The patent scan is 800x800 and carries **83px of pure-white scanner margin on each
+  side**: trim that blank band first (zero content is removed), then fit and pad onto the 597x800 paper
+  canvas. Skipping the trim is the trap — scaling the whole 800x800 makes the certificate itself render
+  at 79% of the others' width, which is exactly the "they are not the same size" complaint. Not one
+  pixel of the certificate is touched, so all **eight** share one aspect ratio and the three layouts
+  line up. Re-encoding the seven untouched scans reproduces their old `sha1_6` byte for byte, which is
+  the cheapest proof that "unaltered" is true; if a hash moves, the pixels moved (the patent moved
+  f3ad80 → 674cd8 precisely because of the trim).
   Filenames are the image-search signal, so name them `issuer/standard + product stem + document
   type` (`.tmp-work/certs-plan8.json`). `sanitize_semantic()` keeps only the first
   `SEMANTIC_MAX_TOKENS = 7` hyphen tokens and truncates at 60 characters, silently dropping the tail
@@ -167,6 +171,27 @@ page shows it, in Chinese, to every buyer and competitor. Roughly 100 of these e
 Maintainer notes belong in `{/* ... */}` (compile-time, never emitted) or in the frontmatter `---`
 block. Never write a literal `*/}` inside such a note — it closes the comment and breaks the
 template. Files under `public/` are served verbatim and have no compile-time comment form.
+
+## Template whitespace
+
+Astro deletes the whitespace between **a text line's end and an inline element starting the next
+line**. `...spelled out on the` ↵ `<a href="/certifications/">certifications page</a>` compiles to
+`on the<a href=…>` and the buyer reads "onthecertifications page". The source looks fine,
+`astro build` does not complain, and only view-source or a human eye shows it — 13 such joins were
+live across About, the homepage, careers, privacy, terms, manufacturing, inspiration, the 3D guides,
+the Fantawild case and a calculator before one certificate round happened to surface it. The
+asymmetry matters: `</a>` → text on the next line keeps its space, only text → element loses it.
+
+Write the space as an expression, which Prettier will not move:
+
+```astro
+out on the{" "}
+<a href="/certifications/#documents">certifications page</a>;
+```
+
+`python docs/astro-space-gate.py` is the read-only check. It skips inline elements whose own text
+begins with a space, content inside `{/* … */}` or `<!-- … -->`, and `®`/`™`/`©` marks (those must
+touch the brand name). Verified non-vacuous: a planted violation exits 1.
 
 ## Internal Tools
 
@@ -265,9 +290,10 @@ built HTML links to `/seo-board`. Both keep working while broken — only view-s
   SSR chunks together: no `50vw` may survive, every bleed selector it lists must resolve
   through `--bleed`, and every bleeding page must load the writer. Both failure modes are
   silent, which is why the gate exists. Adding a bleed site → add its selector to `NEED` there.
-- Three gates, three layers: `docs/bleed-gate.py` (measured geometry), `docs/dist-leak-gate.py`
+- Four gates, four layers: `docs/bleed-gate.py` (measured geometry), `docs/dist-leak-gate.py`
   (what the delivered HTML/CSS/JS exposes), `docs/stale-figure-gate.py` (what the database
-  asserts). Run all three after a bulk change; only the last one reads the live tables, so it is
+  asserts), `docs/astro-space-gate.py` (what the template's own line breaks do to the rendered
+  sentence). Run all four after a bulk change; only the third reads the live tables, so it is
   the one that catches content drift.
 - Product and blog pages are SSR (`prerender = false`) so database edits show on refresh.
   About is also SSR (its Factory Tour block reads `videos`), so its copy changes need a
