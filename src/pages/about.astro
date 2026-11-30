@@ -142,14 +142,20 @@ const certCards = [
     },
 ];
 
-/* 证书墙（2026-12-01 业主最终拍板：不做任何遮盖）：7 份原扫描件直接上站，
+/* 证书墙（2026-12-01 业主第二轮：8 份，全部用原扫描件，不做任何遮盖）：
    点任意一张到 /certifications/#documents 看每份的「能证明/不能证明」口径。
-   七张已统一成 597x800（专利原图 800x800，只补白边、不动像素），所以
-   width:100% / height:auto 就能等高对齐，不需要 object-fit 留白。 */
+   业主指出上一版少了一张 —— 补回来的是 ICC-ES ESR 评估报告，扫描件上
+   REPORT HOLDER 印的就是本公司法人名，所以它属于我方证书墙（口径见该页）。
+   八张已统一成 597x800（专利原图 800x800，只补纸面边、不动像素），所以
+   width:100% / height:auto 就能等高对齐，不需要 object-fit 留白。
+   文件名同时是图片搜索读的语义：出具方/标准 + 产品词干 + 文档种类，
+   不含城市名、不含报告编号（附录 A 的红线只管文字，不管图）。 */
 const CERT_CDN = "https://file.meiyualuminum.com/certs/";
 const certShots = [
     {
-        img: CERT_CDN + "sgs-en13501-fire-test-report-full-b66961.webp",
+        img:
+            CERT_CDN +
+            "sgs-en13501-fire-test-report-aluminium-tile-b66961.webp",
         label: "SGS · EN 13501-1",
         alt: "Cover of an EN 13501-1 fire classification test report, published complete and legible",
         w: 400,
@@ -163,16 +169,14 @@ const certShots = [
         h: 536,
     },
     {
-        img: CERT_CDN + "test-report-clip-in-tile-gqt-2022-c84280.webp",
+        img: CERT_CDN + "gqt-clip-in-tile-test-report-2022-c84280.webp",
         label: "GQT · clip-in tile",
         alt: "Cover of an accredited domestic test report issued to MEIYU, published complete and legible",
         w: 400,
         h: 536,
     },
     {
-        img:
-            CERT_CDN +
-            "test-report-aluminium-square-plate-2023-full-8906c3.webp",
+        img: CERT_CDN + "aluminium-square-plate-test-report-2023-8906c3.webp",
         label: "National centre · square plate",
         alt: "Cover of a national accredited test report on aluminium square plate, published complete and legible",
         w: 400,
@@ -181,7 +185,7 @@ const certShots = [
     {
         img:
             CERT_CDN +
-            "iso-9001-quality-management-certificate-full-1eb1ed.webp",
+            "iso-9001-quality-management-system-certificate-1eb1ed.webp",
         label: "ISO 9001",
         alt: "Cover of an ISO 9001 management system certificate, published complete and legible",
         w: 400,
@@ -190,16 +194,25 @@ const certShots = [
     {
         img:
             CERT_CDN +
-            "iso-14001-environmental-management-certificate-full-12066f.webp",
+            "iso-14001-environmental-management-system-certificate-12066f.webp",
         label: "ISO 14001",
         alt: "Cover of an ISO 14001 management system certificate, published complete and legible",
         w: 400,
         h: 536,
     },
     {
-        img: CERT_CDN + "utility-model-patent-certificate-full-f3ad80.webp",
+        img:
+            CERT_CDN +
+            "utility-model-patent-certificate-aluminium-ceiling-f3ad80.webp",
         label: "Utility model patent",
-        alt: "Cover of a Chinese utility model patent certificate, published complete and legible",
+        alt: "Cover of a Chinese utility model patent certificate for an aluminium ceiling structure, published complete and legible",
+        w: 400,
+        h: 536,
+    },
+    {
+        img: CERT_CDN + "icc-es-report-cold-formed-steel-framing-48b47b.webp",
+        label: "ICC-ES evaluation",
+        alt: "Cover page of an ICC-ES evaluation report held by MEIYU for cold-formed steel framing members, published exactly as scanned",
         w: 400,
         h: 536,
     },
@@ -1728,11 +1741,12 @@ const tourHooks = [
         grid-template-columns: repeat(4, 1fr);
         gap: clamp(12px, 1.8vw, 18px);
     }
-    /* 证书墙：7 份原尺寸封面缩略，金框与 certifications 页同调。
-       不用 grid repeat(7,1fr)：那在 1120px 带宽里只能给每张 132px，读作「图坏了」。
-       4 列，7 张就是 4+3，末行三张从第 1 列起排（空洞留在右边，跟普通图库一致）。
-       上一版试过给第 5 张写 grid-column-start:2 想居中，实测变成整行右移、
-       左边留 305px 空洞，反而像缺了一张，所以拿掉。窄屏二列时专利那张占满整行。 */
+    /* 证书墙：8 份原尺寸封面缩略，金框与 certifications 页同调。
+       不用 grid repeat(8,1fr)：那在 1120px 带宽里只能给每张 116px，读作「图坏了」。
+       4 列，8 张正好 4+4 两行铺满 —— 上一版 7 张是 4+3，末行留一个空洞，
+       业主据此怀疑少了一张。补齐第八张后孤行问题自然消失。
+       上一版还试过给第 5 张写 grid-column-start:2 想居中，实测变成整行右移、
+       左边留 305px 空洞，反而像缺了一张，所以拿掉。窄屏二列时末张占满整行。 */
     .ab-cert-shots {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2182,10 +2196,9 @@ const tourHooks = [
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 14px;
         }
-        /* 7 张在二列里必然多出一张，让专利那张占满整行，而不是留一个空洞 */
-        .ab-cert-shot:last-child {
-            grid-column: 1 / -1;
-        }
+        /* 8 张在二列里正好 4 行铺满，不留空洞也不需拉宽末张 —— 上一版 7 张
+           时给专利写过 grid-column:1/-1，己拿掉：留着会把末张拉成其余两倍宽，
+           正好就是业主抱怨的「大小不一样」。 */
         .ab-cert-shot img {
             max-width: 260px;
             margin: 0 auto;

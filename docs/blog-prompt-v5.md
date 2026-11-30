@@ -1,7 +1,26 @@
-# Blog 交付提示词 v5.7.18
+# Blog 交付提示词 v5.7.19
 
 > 用途：把任意参考文章（网址或 HTML）重写成**质量高于参考原文**的英文 Blog，
 > 并产出一个"交付页面"（预览 + 一键复制正文/字段/整条记录 + 一键导入 SQL），供直接导入 Supabase `posts` 表。
+>
+> v5.7.19 变化（业主 2026-12-01 第二轮，看 v5.7.18 上线效果后指出三件事）：
+> 「应该是有 8 张才对的」——确实少了。v5.7.16 业主一次给了**八张**带金框扫描件，
+> 当时我把 ICC-ES 那份剔除了，理由是「持有人是别家」。**该理由不成立**：本轮
+> 原件上 REPORT HOLDER 印的就是 MEIYU (DONGGUAN) ALUMINUM INDUSTRY CO., LTD. /
+> 镁域（东莞）铝业有限公司，与其余七份的法人名一致，所以它属于我方证书墙。
+> 但它的 EVALUATION SUBJECT 是 **COLD-FORMED STEEL FRAMING MEMBERS**（我们网格背后的
+> 冷弯型钢副框），不是铝面板，印面还写着 Reissued 11/2016 / subject to renewal 11/2017；
+> 因此图上墙、口径写窄：不得拿它暗示铝系统有 ICC 评估，也不得说它当前有效。
+> 「大小不一样」——八张已统一 597x800（专利原图 800x800 只补纸面边），About 的
+> 4+3 孤行变 4+4 铺满，窄屏二列也正好 4 行，`grid-column:1/-1` 拉宽末张的规则已拿掉。
+> 「改下图片的名字，SEO 需要的」——八个文件名全部重设为「出具方/标准 + 产品词干 +
+> 文档种类」，涂码档遗留的 `-full` 后缀去掉；每个 ≤ 7 token 且 ≤ 60 字符
+> （`sanitize_semantic` 只保留前 SEMANTIC_MAX_TOKENS=7 段并截 60 字符，超出会被静默吞掉）；
+> 名字里不含城市名、不含报告编号（红线只管文字，文件名是文字）。
+> 七张重编码后 sha1_6 与线上旧件**逐字节相同**（b66961/0322c6/c84280/8906c3/1eb1ed/
+> 12066f/f3ad80），证明「不遮盖」确实一个像素没动；新件 ICC-ES = 48b47b。
+> 业主还报「上面有遮盖的文字」：实测线上 `-redacted-` 计数为 0，那是部署前的浏览器
+> 缓存副本，不是站内现存素材——遇到此类反馈先取线上 HTML 再判断。
 >
 > v5.7.18 变化（业主 2026-12-01 再次拍板，推翻同日 v5.7.17 的涂码档）：
 > 「我现在决定，所有的证书不做任何遮盖，直接全部放出来」——七张**原扫描件不涂、
@@ -13,7 +32,8 @@
 > 但**文章正文仍不得抄写编号**（那条约束的是我们主动转述的内容，业主未推翻它）。
 > 应索口径从「人工打码版 PDF」改为「发整份文件的其余页」（封面之外的正文、分级附页、
 > 测试照片）——站内已经比打码 PDF 给得多，再承诺打码就自相矛盾了。
-> ICC-ES ESR-2641 仍不上站（那张不是我们的，与遮盖无关）。
+> ICC-ES 那份 v5.7.18 仍不上站（当时判为不是我们的）—— v5.7.19 已推翻：原件
+> REPORT HOLDER 就是本公司，现在上墙，但口径限定在冷弯型钢副框。
 > 同时：七张统一成 597x800（专利原图 800x800，只补白边、不动像素），三处版面不再高低不齐；
 > `/certifications/` 已加进顶栏 RESOURCE 下拉与移动端菜单（以前只有页脚与证书缩略）。
 >
@@ -487,13 +507,19 @@ Zone 6 通栏大按钮 "Copy Import SQL"（主推）：点击实时生成一条�
   数字抬高到依据的理由。已到手扫描件的部分见下方【证书扫描件对外口径】。
 【证书扫描件对外口径】（业主 2026-11-12 给四张扫描件，指令「缩小到看不清公司名再用，
   主要就是个占位意思，向别人展示我们有这个东西」；2026-11-30 补八张并重开；
-  2026-12-01 拍板改为定点涂码 + 放大；同日 v5.7.18 再拍板：**不做任何遮盖**）
-  处理（v5.7.18 现行档）：原扫描件**不降采样、不模糊、不涂码、不裁**，直接 webp q85
-  上站（597x800；专利那张 800x800 只补白边到 597x800，不动任何一个原图像素，
-  所以上站后七张同比例、版面等高）。因此图上可读的包括：报告号/证书号、委托方与
+  2026-12-01 拍板改为定点涂码 + 放大；同日 v5.7.18 再拍板：**不做任何遮盖**；
+  同日 v5.7.19 补齐第八张（ICC-ES）并把八个文件名按 SEO 重设）
+  处理（v5.7.19 现行档）：原扫描件**不降采样、不模糊、不涂码、不裁**，直接 webp q85
+  上站（597x800；专利那张 800x800 只补纸面边到 597x800，不动任何一个原图像素，
+  所以上站后八张同比例、版面等高）。因此图上可读的包括：报告号/证书号、委托方与
   持有人中英文名（Meiyu (Dongguan) Aluminum Industry Co., Ltd. / 镁域（东莞）铝业有限公司）、
   地址行（含佛山市三水区、东莞市南城街道）、统一社会信用代码、发明人、专利号与
-  授权公告号、二维码、条形码、ISO 有效期（已过期）。
+  授权公告号、二维码、条形码、ISO 有效期（已过期）、ICC-ES 的 reissued/renewal 行。
+  ⚠ ICC-ES 那份的口径限定（v5.7.19）：图上墙是因为 REPORT HOLDER 就是本公司法人名，
+  但 EVALUATION SUBJECT 印的是 COLD-FORMED STEEL FRAMING MEMBERS（冷弯型钢副框）。
+  因此不得在任何页面拿它支撑 “ICC evaluated / code compliant aluminium panels”；
+  印面写着 subject to renewal 11/2017，不得说它当前有效；文字仍不抄它的报告编号（图上可读）。
+  ⚠ 文件名也是文字，受同样红线约束：不得含城市名、不得含报告编号。
   ⚠ 城市名红线（禁 Dongguan / Foshan）自 v5.7.18 起**只管文字，不管证书图**：
   业主知情选择整件公开，图上地址行不再涂。不得因此拿证书图去反驳文案里的红线，
   也不得在文字里因为「图上已经有」而开始写城市名。
@@ -501,8 +527,11 @@ Zone 6 通栏大按钮 "Copy Import SQL"（主推）：点击实时生成一条�
   当前持有，只能在 Does-not-establish 里指向印面日期。
   应索交付：改成「发整份文件的其余页」（正文、表格、分级附页、测试照片），
   不再提人工打码版 PDF——站内已比打码件给得多，再承诺打码自相矛盾。
-  工具链：certs-clean.py（原样编码 + 统一画布）→ docs/r2-image-pipeline.py --plan
-  （prefix=certs）。旧的涂码链 certs_red_spec.py / certs-redact3.py / certs-leakcheck.py
+  工具链：certs-clean8.py（原样编码 + 统一画布 + 命名长度/比例自校）→
+  docs/r2-image-pipeline.py --plan .tmp-work/certs-plan8.json（prefix=certs）。
+  命名上限只在 docs/r2-image-pipeline.py 里：SEMANTIC_MAX_TOKENS=7 与 60 字符，
+  超出的尾巴会被 sanitize_semantic 静默剔掉（上一版 `-redacted` 后缀就是这么丢的），
+  所以写名字前先数 token。旧的涂码链 certs_red_spec.py / certs-redact3.py / certs-leakcheck.py
   与涂码素材保留备查，站内已无引用；若以后改回遮盖方案，从那里接着用。
   处理（v5.7.17 涂码档，**已被 v5.7.18 作废，仅备查**）：原尺寸**不降采样、不模糊**，只把标识符涂成与纸面同色
   （rgb 228,225,219）的实心块 → webp q82。涂掉的：报告号 / 证书号、委托方与持有人
@@ -519,24 +548,28 @@ Zone 6 通栏大按钮 "Copy Import SQL"（主推）：点击实时生成一条�
   换三处页面引用。旧模糊档的边缘梯度 p99 9–12 验证口径已不适用。
   上传 R2 **第三命名空间 `certs/`**（`products/` 真实照片、`renders/` AI 图、`certs/` 证书封面，
   三者不得混用）。**完整说明只在 `/certifications/#documents` 一处**；首页 trust 区与 About
-  【Quality】节各放同批涂码缩略（4 / 7 张）链向那一节——缩略不是第二份额外暴露，
-  涂掉的就是同一批标识符。标识符图上不可读且文字里一律不写 → 【认证】「报告编号不公开」红线保持成立。
+  【Quality】节各放同批原扫描件缩略（4 / 8 张）链向那一节——缩略不是第二份额外暴露，
+  两边是同一件素材的同一尺寸。业主拍板整件公开后，图上标识符与完整说明一样公开。
   · **应索提供 = 人工打码版 PDF，不是清晰原图**（业主 2026-11-30 定，属报价流程动作）：
     正文、表格、结论、测试照片清晰，编号 / 注册号 / 统一社会信用代码 / 验证二维码涂掉。
     买家能读到「测出了什么」，但拿去机构柜台调档的标识符仍在手里。页面文案按此写
     （/certifications/ 的 doc-note 与 About 证书墙注释），不得承诺「legible original」。
-  · 已上站七张（v5.7.18 原样公开版）：SGS EN 13501-1 防火分级（clip-in tile，6 页）、SGS 完整测试
-    programme（clip-in tile 600×600 与 300×300，19 页）、GQT  clip-in tile（MA / CNAS 认可，
+  · 已上站八张（v5.7.19 原样公开 + SEO 命名版）：SGS EN 13501-1 防火分级（clip-in tile，6 页）、
+    SGS 完整测试 programme（clip-in tile 600×600 与 300×300，19 页）、GQT clip-in tile（MA / CNAS 认可，
     委托方 MEIYU Aluminum Industry Co., Ltd.）、国家认可中心方形板委检报告（委托方 MEIYU，
-    6 页）、ISO 9001、ISO 14001、实用新型专利证书。
-    现行文件名：`sgs-en13501-fire-test-report-full-b66961`、
-    `sgs-clip-in-tile-test-report-2015-0322c6`、`test-report-clip-in-tile-gqt-2022-c84280`、
-    `test-report-aluminium-square-plate-2023-full-8906c3`、
-    `iso-9001-quality-management-certificate-full-1eb1ed`、
-    `iso-14001-environmental-management-certificate-full-12066f`、
-    `utility-model-patent-certificate-full-f3ad80`。上一版涂码档（578430 / d3f34b / 1b00ea /
-    0cc6e9 / 5b63c0 / cc761a / b29eee）与更早的 1/5 模糊档（c08861 / 2b20a5 / 4547dd /
-    ef2b9d / 267a99 / 17d73e / c08a2d）站内引用均已归零，素材仍在桶里。
+    6 页）、ISO 9001、ISO 14001、实用新型专利证书、ICC-ES 评估报告（持有人 MEIYU，
+    对象冷弯型钢龙骨）。
+    现行文件名：`sgs-en13501-fire-test-report-aluminium-tile-b66961`、
+    `sgs-clip-in-tile-test-report-2015-0322c6`、`gqt-clip-in-tile-test-report-2022-c84280`、
+    `aluminium-square-plate-test-report-2023-8906c3`、
+    `iso-9001-quality-management-system-certificate-1eb1ed`、
+    `iso-14001-environmental-management-system-certificate-12066f`、
+    `utility-model-patent-certificate-aluminium-ceiling-f3ad80`、
+    `icc-es-report-cold-formed-steel-framing-48b47b`。
+    ⚠ 前七件的 sha1_6 与 v5.7.18 那批完全相同（内容逐字节一致，只是改了名字）。
+    已作废的 v5.7.18 `-full-` 档、上一版涂码档（578430 / d3f34b / 1b00ea / 0cc6e9 / 5b63c0 /
+    cc761a / b29eee）与更早的 1/5 模糊档（c08861 / 2b20a5 / 4547dd / ef2b9d / 267a99 /
+    17d73e / c08a2d）站内引用均已归零，素材仍在桶里。
   · ⚠ 机构名不得踩城市名红线：封面印的佛山市质量计量监督检测中心（FOSHAN TESTING）
     对外一律写成
     "National accredited centre — aluminium profiles and building products (Guangdong)"
@@ -797,6 +830,23 @@ def push(cli, key, data):         # HEAD 去重 → 上传 → 公开 URL 校验
 
 ## 变更记录
 
+- **v5.7.19（2026-12-01）**：业主看 v5.7.18 上线效果后指出三点：证书「大小不一样」、
+  「应该是有 8 张才对」、图上「还有遮盖的文字」，并要求「用原图但改文件名，SEO 需要」。
+  逐项结果：（1）张数确实少了——v5.7.16 一次给的八张里 ICC-ES 那份被我以「持有人是别家」
+  剔除，本轮原件上 REPORT HOLDER 印的就是 MEIYU (DONGGUAN) ALUMINUM INDUSTRY CO., LTD. /
+  镁域（东莞）铝业有限公司，与其余七份法人名一致，判断已推翻，第八张上墙；同时把它
+  的口径写窄——EVALUATION SUBJECT 是冷弯型钢龙骨不是铝面板，印面 subject to renewal
+  11/2017，不得说当前有效，【我们不主张什么】那条「别人的规范报告不上墙」已改写为
+  「评估报告只算它评估的东西」。（2）八张统一 597x800（专利补纸面边），About 从 4+3
+  变 4+4 铺满，窄屏二列拿掉 `grid-column:1/-1`（留着会把末张拉成两倍宽，正好是
+  业主抱怨的那个症状）。（3）实测线上 `-redacted-` 计数为 0、专利已是未涂码档，
+  业主看到的是部署前的浏览器缓存副本，已告知硬刷新。（4）八个文件名全部重设为
+  「出具方/标准 + 产品词干 + 文档种类」，去掉涂码档遗留的 `-full`；逐个校 token ≤ 7
+  与长度 ≤ 60（sanitize_semantic 会静默截掉超出部分）；名字不含城市名与报告编号。
+  工具链换 `certs-clean8.py` + `certs-plan8.json`；前七件重编码后 sha1_6 与线上旧件相同，
+  即像素零改动；新件 ICC-ES = 48b47b。Seven→Eight 改了 2 处可见文案与 4 处注释。
+  ⚠ 遗留待业主确认：ICC-ES 那份能否在 icc-es.org 查到（查不到就要拿下来）。
+  ⚠ 本条只改证书图与文件名，【认证】「正文不抄编号」与城市名红线对文字照旧。
 - **v5.7.18（2026-12-01）**：业主推翻同日刚上线的涂码档：「我现在决定，所有的证书
   不做任何遮盖，直接全部放出来」。七张改为**原扫描件直接上站**（certs-clean.py：
   不降采样/不模糊/不涂码/不裁，webp q85），报告号、法人名、地址（含佛山市三水区

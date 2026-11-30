@@ -97,32 +97,33 @@ const PRODUCT_LINES = [
 
 /* 首页 trust 区的证书预览条：四张代表文档的原扫描件封面（certs/ 命名空间，
    2026-12-01 业主最终拍板：不做任何遮盖，报告号/法人名/地址/日期全部可读）。
-   点击都去 /certifications/#documents 看全 7 份。七张已统一成 597x800，
-   所以四列等宽下高度也一致，不会再出现专利那张比别的矮一截。 */
+   点击都去 /certifications/#documents 看全 8 份。八张已统一成 597x800，
+   所以四列等宽下高度也一致，不会再出现专利那张比别的矮一截。
+   文件名按 SEO 重设：出具方/标准 + 产品词干 + 文档种类，不含城市名与报告编号。 */
 const CERT_TEASERS = [
   {
-    img: "https://file.meiyualuminum.com/certs/sgs-en13501-fire-test-report-full-b66961.webp",
+    img: "https://file.meiyualuminum.com/certs/sgs-en13501-fire-test-report-aluminium-tile-b66961.webp",
     alt: "Cover of an EN 13501-1 fire classification test report, published complete and legible",
     label: "EN 13501-1 fire",
     w: 400,
     h: 536,
   },
   {
-    img: "https://file.meiyualuminum.com/certs/iso-9001-quality-management-certificate-full-1eb1ed.webp",
+    img: "https://file.meiyualuminum.com/certs/iso-9001-quality-management-system-certificate-1eb1ed.webp",
     alt: "Cover of an ISO 9001 quality management certificate, published complete and legible",
     label: "ISO 9001",
     w: 400,
     h: 536,
   },
   {
-    img: "https://file.meiyualuminum.com/certs/utility-model-patent-certificate-full-f3ad80.webp",
+    img: "https://file.meiyualuminum.com/certs/utility-model-patent-certificate-aluminium-ceiling-f3ad80.webp",
     alt: "Cover of a utility model patent certificate, published complete and legible",
     label: "Utility model patent",
     w: 400,
     h: 536,
   },
   {
-    img: "https://file.meiyualuminum.com/certs/test-report-clip-in-tile-gqt-2022-c84280.webp",
+    img: "https://file.meiyualuminum.com/certs/gqt-clip-in-tile-test-report-2022-c84280.webp",
     alt: "Cover of an accredited clip-in tile test report, published complete and legible",
     label: "GQT clip-in tile",
     w: 400,
@@ -1612,10 +1613,10 @@ const websiteJsonLd = {
       </div>
 
       {/* 证书封面预览条（2026-12-01 业主最终拍板：完全不遮盖 + 放大）：四张代表
-          证书/报告的原扫描件，点任意一张到 /certifications/#documents 看全 7 份及
+          证书/报告的原扫描件，点任意一张到 /certifications/#documents 看全 8 份及
           每份的「能证明什么/不能证明什么」。等宽而不是等高：上一版按 height
           定尺，方形专利图自然比竖版宽 30px，四张之间的实测间距因此成了
-          32/40/49px，看上去像没对齐；现在七张同比例，四列等宽就等高。
+          32/40/49px，看上去像没对齐；现在八张同比例，四列等宽就等高。
           图就是原扫描件，不叠站内水印。 */}
       <div class="trust-certs">
         {CERT_TEASERS.map((c) => (
@@ -1633,7 +1634,7 @@ const websiteJsonLd = {
           </a>
         ))}
         <a class="trust-cert-more" href="/certifications/#documents">
-          See all seven documents →
+          See all eight documents →
         </a>
       </div>
 
@@ -2599,7 +2600,7 @@ const websiteJsonLd = {
   }
 
   /* 证书封面预览条（2026-12-01 业主最终拍板：原扫描件直接上站）：金框封面，
-     点任意一张进 /certifications/#documents 看全 7 份。图就是原扫描件，不叠水印。 */
+     点任意一张进 /certifications/#documents 看全 8 份。图就是原扫描件，不叠水印。 */
   .trust-certs {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));

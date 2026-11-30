@@ -5,14 +5,17 @@
  * 徽章清单直接渲染 companyProfile.certBadges —— 那是本站认证数据的唯一来源，
  * 这样这个页不可能和页脚、About 页说的不一致。
  *
- * 红线（附录 A）：证书编号与测试报告编号不公开，所以本页不写任何编号；
+ * 红线（附录 A）：证书编号与测试报告编号不公开，所以本页文字里不主动抄写任何编号；
  * 也不写「已通过 X 检测」这类需要报告支撑的具体结论，只写标准名与合规口径。
+ * ⚠ 2026-12-01 起这条红线只管文字：业主拍板证书图完全不遮盖，图上印的编号、
+ * 法人名、地址、日期都是公开可读的（业主自己提供的扫描件）；文字仍不抄写编号与城市名。
  *
  * 2026-11-12 业主给了四张扫描件。三张做成不可读的封面图放本页【文档】节，
  * 编号与委托方信息因此仍然没有公开，上面那条红线保持成立。
- * 第四张（ICC-ES ESR-2641）不上传：持有人是 International Metal Resource LLC，
- * 评定对象是冷弯型钢龙骨，不是我们的铝产品。把持有人糊掉再挂我方证书墙，
- * 等于用省略制造宣称，所以只在【我们不主张什么】里说明归属。
+ * 第四张（ICC-ES 评估报告）当时不上传：判为持有人是别家，且评定对象是冷弯型钢
+ * 龙骨而不是我们的铝产品。把持有人糊掉再挂我方证书墙，等于用省略制造宣称。
+ * ⚠ 12-01 业主给的原件上 REPORT HOLDER 印的就是本公司法人名，此判断已推翻，
+ * 那张现在在墙上（口径写窄，见 documents 数组末尾）。
  *
  * 2026-11-13 业主指令：「这一页你先帮我保留，但是不要给任何的路径来到这里」。
  * 所以下面 showDocuments = false：封面图、【文档】节、以及引用封面的那句限定语
@@ -21,18 +24,25 @@
  * 指向整页标准说明，不属于本次新增，所以没动。
  *
  * 2026-11-30 业主给了 8 张带金框的新扫描件并拍板重新开放：showDocuments = true。
- * ICC-ES ESR-2641 维持不上站（业主同次确认）。
+ * ICC-ES 那份当时维持不上站（业主同次确认）—— 已被 12-01 第二轮推翻，见下。
  *
  * 2026-12-01 业主看后推翻模糊档：「太模糊、太小，给人信心不足」。先拍板定点涂码 +
- * 放大；同日再次拍板：**不做任何遮盖，七张原扫描件直接上站**（含报告号、法人名、
+ * 放大；同日再次拍板：**不做任何遮盖，原扫描件直接上站**（含报告号、法人名、
  * 地址、统一社会信用代码、二维码、条形码、日期）。涂码中间档（certs-redact3 /
  * certs-leakcheck）与素材保留备查，站内已无引用。
  * ISO 两张印面有效期 2021-08-16 至 2024-08-15 已过期，业主明确选了「照放，过期日期也
  * 公开」，所以图上日期可读、不编辑；文案不新增「当前有效」这类断言。
- * 专利那张原图 800x800，已补白边到 597x800（只加边、不动像素），七张同比例。
+ * 专利那张原图 800x800，已补纸面边到 597x800（只加边、不动像素），各张同比例。
  *
- * ⚠ 业主这一拍板推翻了附录 A 的「报告编号不公开」红线，本页因此可以出现编号
- * （图里有，文字里仍不主动抄写）。ICC-ES ESR-2641 维持不上站：那张不是我们的。
+ * 2026-12-01 业主第二轮：「应该有 8 张才对，用原图，但文件名要按 SEO 改」。
+ * 少的正是那张 ICC-ES 评估报告。业主这次给的扫描件上 REPORT HOLDER 印的就是
+ * MEIYU (DONGGUAN) ALUMINUM INDUSTRY CO., LTD. / 镁域（东莞）铝业有限公司，与其余
+ * 七份的法人名一致，所以 11-12 那条「持有人是别家、不上墙」的判断不成立，已推翻。
+ * 但它的 EVALUATION SUBJECT 是冷弯型钢龙骨（我们网格背后的副框），不是铝面板，
+ * 印面还写着 Reissued 11/2016 / subject to renewal 11/2017 —— 所以图上墙，但口径写窄：
+ * 它不给我们铝系统提供任何 code listing，文案也不抄报告编号（只在图上可读）。
+ * 文件名已重设：出具方/标准 + 产品词干 + 文档种类，≤ 7 token / ≤ 60 字符
+ * （sanitize_semantic 只保留前 7 段并截 60 字符），不含城市名与报告编号。
  *
  * 2026-11-30 业主定的应索口径（当时写进报价流程）：对外不发清晰原图，
  * 认真询盘来了要给**人工打码版 PDF**——编号、注册号、统一社会信用代码、二维码涂掉，
@@ -53,12 +63,13 @@ import {
 const showDocuments = true;
 
 /* 封面图的做法（2026-12-01 最终档）：原扫描件不降采样、不模糊、不涂码，直接
-   以 597x800 上站（专利那张补白边到同一尺寸）。所以封面得大到真能读出机构名、
+   以 597x800 上站（专利那张补纸面边到同一尺寸）。所以封面得大到真能读出机构名、
    依据标准、样品名与结论 —— 104px 那档在 860px 正文宽里只等于一张邮票。
-   对外文案只写图里能看见的事实；结论性数字与子类仍以附页为准，不拿封面当依据。 */
+   对外文案只写图里能看见的事实；结论性数字与子类仍以附页为准，不拿封面当依据。
+   文件名 = 图片搜索读的语义，不含城市名与报告编号。 */
 const documents = [
     {
-        img: "https://file.meiyualuminum.com/certs/sgs-en13501-fire-test-report-full-b66961.webp",
+        img: "https://file.meiyualuminum.com/certs/sgs-en13501-fire-test-report-aluminium-tile-b66961.webp",
         w: 400,
         h: 536,
         alt: "Cover page of a third-party fire classification test report, published exactly as scanned",
@@ -80,7 +91,7 @@ const documents = [
         stops: "which property was measured. The cover defers the test method and the results to later pages, so we send the relevant pages against a specific enquiry rather than summarise them here.",
     },
     {
-        img: "https://file.meiyualuminum.com/certs/test-report-clip-in-tile-gqt-2022-c84280.webp",
+        img: "https://file.meiyualuminum.com/certs/gqt-clip-in-tile-test-report-2022-c84280.webp",
         w: 400,
         h: 536,
         alt: "Cover page of a domestic accredited test report issued to MEIYU, published exactly as scanned",
@@ -91,7 +102,7 @@ const documents = [
         stops: "a performance figure. This cover carries the sample and the completion date, not the measured result — the numbers are in the body of the report.",
     },
     {
-        img: "https://file.meiyualuminum.com/certs/test-report-aluminium-square-plate-2023-full-8906c3.webp",
+        img: "https://file.meiyualuminum.com/certs/aluminium-square-plate-test-report-2023-8906c3.webp",
         w: 400,
         h: 536,
         alt: "Cover page of a national accredited test report on aluminium square plate, published exactly as scanned",
@@ -102,7 +113,7 @@ const documents = [
         stops: "which properties were measured. The cover names the product and the test sort; the measured values sit in the body pages and travel with the quotation.",
     },
     {
-        img: "https://file.meiyualuminum.com/certs/iso-9001-quality-management-certificate-full-1eb1ed.webp",
+        img: "https://file.meiyualuminum.com/certs/iso-9001-quality-management-system-certificate-1eb1ed.webp",
         w: 400,
         h: 536,
         alt: "Cover page of an ISO 9001 management system certificate, published exactly as scanned",
@@ -113,7 +124,7 @@ const documents = [
         stops: "product performance. A system certificate says nothing about any individual panel — that is what the test reports above are for. Nor does it say the certificate is current: the validity dates printed on this cover are the ones to read.",
     },
     {
-        img: "https://file.meiyualuminum.com/certs/iso-14001-environmental-management-certificate-full-12066f.webp",
+        img: "https://file.meiyualuminum.com/certs/iso-14001-environmental-management-system-certificate-12066f.webp",
         w: 400,
         h: 536,
         alt: "Cover page of an ISO 14001 environmental management certificate, published exactly as scanned",
@@ -124,7 +135,7 @@ const documents = [
         stops: "any claim about the material itself — it certifies how the site is managed, not what the panels contain. And it does not say the certificate is current; the dates printed on the cover are what we hold.",
     },
     {
-        img: "https://file.meiyualuminum.com/certs/utility-model-patent-certificate-full-f3ad80.webp",
+        img: "https://file.meiyualuminum.com/certs/utility-model-patent-certificate-aluminium-ceiling-f3ad80.webp",
         w: 400,
         h: 536,
         alt: "Cover page of a utility model patent certificate, published exactly as scanned",
@@ -133,6 +144,17 @@ const documents = [
             "A registered utility model on a flat combined ceiling structure, granted to MEIYU.",
         proves: "that one of our ceiling assembly structures is a registered utility model rather than a catalogue copy.",
         stops: "worldwide protection. A utility model is a Chinese registration with a limited term; other markets are not covered by it.",
+    },
+    {
+        img: "https://file.meiyualuminum.com/certs/icc-es-report-cold-formed-steel-framing-48b47b.webp",
+        w: 400,
+        h: 536,
+        alt: "Cover page of an ICC-ES evaluation report held by MEIYU for cold-formed steel framing members, published exactly as scanned",
+        issuer: "ICC-ES — code evaluation report, cold-formed steel framing",
+        subject:
+            "An evaluation report issued in MEIYU's own name. The evaluation subject printed on the cover is cold-formed steel framing members — the subframe behind our grids, not the aluminium panel.",
+        proves: "that the steel framing our ceiling grids are installed against comes with a US code evaluation report held by us, which is the document a US or Gulf consultant asks for on the subframe line.",
+        stops: "any code evaluation of the aluminium ceiling system. This cover evaluates steel framing members; we hold no ICC-ES evaluation for an aluminium panel and do not imply one. Nor is it a current listing: the cover states the report was reissued in 11/2016 and is subject to renewal in 11/2017, and we have not re-verified its status at ICC-ES.",
     },
 ];
 
@@ -206,11 +228,13 @@ const coverNote = showDocuments
             pages, and those are what we send against an enquiry.{coverNote}
         </li>
         <li>
-            Code reports that belong to somebody else stay somebody else's. The
-            cold-formed steel framing that our grids are paired with is covered
-            by ICC evaluations held by the steel manufacturer, not by us; where
-            a project needs that listing we pass the holder's report through and
-            label whose it is. It does not go on our certificate wall.
+            An evaluation report counts only for what it evaluates. The ICC-ES
+            cover on the wall below is issued in our own name, and its
+            evaluation subject is cold-formed steel framing members — the
+            subframe our grids are fixed to. It is not a code listing for an
+            aluminium ceiling system, and we do not present it as one: we hold
+            no ICC-ES evaluation for the panels themselves, and where a project
+            needs one we say so before you commit to it.
         </li>
         <li>
             We do not claim third-party testing we cannot document. If a project
@@ -229,17 +253,20 @@ const coverNote = showDocuments
         <>
             <h2 id="documents">The documents behind the claims</h2>
             <p>
-                Seven documents sit in our pack — four test reports, two
-                management system certificates and one registered utility model.
-                What follows are their cover pages, published exactly as scanned
-                — nothing blurred, nothing inked out. Read the report number and
-                check it at the issuer's counter if you want to. Two of them
-                carry validity dates that have since run past; we left those
-                visible rather than edit the image, so what you see is what we
-                hold. What a cover page does not carry is the body: the measured
-                values and the test photographs travel with the enquiry — see
-                the note under the covers. The frame and the layout are there so
-                you can see the shape of the thing —
+                Eight documents sit in our pack — four test reports, two
+                management system certificates, one registered utility model and
+                one ICC-ES code evaluation report for the steel framing behind
+                the grids. What follows are their cover pages, published exactly
+                as scanned — nothing blurred, nothing inked out. Read the report
+                number and check it at the issuer's counter if you want to.
+                Three of them carry a printed validity line that has since run
+                past — the two management system certificates, and the ICC-ES
+                cover, which states on its face that it is subject to renewal.
+                We left those visible rather than edit the image, so what you
+                see is what we hold. What a cover page does not carry is the
+                body: the measured values and the test photographs travel with
+                the enquiry — see the note under the covers. The frame and the
+                layout are there so you can see the shape of the thing —
                 <strong>
                     the caption under each one is the claim we are actually
                     making

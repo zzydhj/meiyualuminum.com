@@ -98,9 +98,16 @@ Three separate R2 namespaces — never mix them, it is how the owner tells them 
 - `certs/` — certificate and test-report cover pages, **published unaltered** (owner's decision,
   2026-12-01: "no covering of any kind, put them all out" — after a blurred generation and a
   selectively-redacted generation were both rejected as reading like a lack of confidence). Encode
-  the scan as-is with `.tmp-work/certs-clean.py` (no downscale, no blur, no ink, no crop, webp q85);
+  the scans as-is with `.tmp-work/certs-clean8.py` (no downscale, no blur, no ink, no crop, webp q85);
   the patent scan is 800x800 and gets padded onto the same 597x800 paper canvas — padding only, not
-  one original pixel touched — so all seven share one aspect ratio and the three layouts line up.
+  one original pixel touched — so all **eight** share one aspect ratio and the three layouts line up.
+  Re-encoding the seven unchanged scans reproduces their old `sha1_6` byte for byte, which is the
+  cheapest proof that "unaltered" is true; if a hash moves, the pixels moved.
+  Filenames are the image-search signal, so name them `issuer/standard + product stem + document
+  type` (`.tmp-work/certs-plan8.json`). `sanitize_semantic()` keeps only the first
+  `SEMANTIC_MAX_TOKENS = 7` hyphen tokens and truncates at 60 characters, silently dropping the tail
+  — that is how the `-redacted` suffix disappeared from an earlier batch. Count tokens before naming.
+  A filename is text, so the two red lines below apply to it as well: no city name, no report number.
   What this now publishes: report and certificate numbers, the applicant and holder legal names,
   our own address lines (佛山市三水区 / 东莞市南城街道), the unified social credit code, QR codes,
   barcodes, the inventor, and the ISO validity dates **which have expired**. The owner was told each
@@ -112,10 +119,16 @@ Three separate R2 namespaces — never mix them, it is how the owner tells them 
   The redaction toolchain (`certs_red_spec.py`, `certs-redact3.py`, `certs-leakcheck.py`) and its
   output stay in `.tmp-work/` and R2 with no site references, in case the call is reversed.
   The full write-up lives only on `/certifications/#documents`; the homepage trust strip (4 thumbs)
-  and the About Quality wall (7 thumbs) reuse the same files and link there. A document held by
-  someone else (e.g. an ICC-ES report in a steel manufacturer's name) must still not be added here —
-  publishing it unaltered would name a holder who is not us, and redacting that holder is what turns
-  an omission into an implied claim.
+  and the About Quality wall (8 thumbs) reuse the same files and link there.
+  A document held by somebody else must still not be added here. The eighth scan is an ICC-ES
+  evaluation report, and an earlier note in this repo excluded it on the assumption that the holder
+  was a steel manufacturer — the scan the owner supplied prints **MEIYU (DONGGUAN) ALUMINUM INDUSTRY
+  CO., LTD.** as REPORT HOLDER, the same legal name as the other seven, so it is ours and it is up.
+  Read the holder line before applying that rule in either direction; do not inherit the old
+  exclusion as a fact. What keeps it honest is the caption, not the crop: its EVALUATION SUBJECT is
+  cold-formed steel framing members (the subframe behind our grids), not the aluminium panels, and
+  the cover states reissued 11/2016 / subject to renewal 11/2017 — so it may never be cited as an
+  evaluation of an aluminium system or as currently listed, and its report number stays out of text.
 
 Publishing the scans whole does not mean publishing the documents: a cover page defers its measured
 values to later pages, so the enquiry-stage deliverable is now **the complete file as a PDF** — body,
