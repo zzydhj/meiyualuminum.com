@@ -110,7 +110,11 @@ const MENU: MegaGroup[] = [
         href: "/categories/aluminum-wall-panels/",
       },
       {
-        img: "https://file.meiyualuminum.com/home/aluminum-fluted-panel/aluminium-batten-feature-wall-backlit-landscape-projection-interior.webp",
+        // 2026-12-01 业主指定换成他给的木纹色条扣场景图（与首页产品卡同一张，
+        // home/mega-menu/ 下的 800x800 方版）。图槽是 aspect-ratio 1/1 + cover，
+        // 方图不用裁；原来那张横版背光墙图仍被首页 ACP 画廊与灵感图库在用，
+        // 没变成孤儿引用。画面是室外立面，卡片链的仍是室内系列页。
+        img: "https://file.meiyualuminum.com/home/mega-menu/fluted-aluminum-panel-square-f489ed.webp",
         title: "Fluted Wall Panels",
         href: "/products/interior-fluted-wall-panel/",
       },
