@@ -4,6 +4,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import InquiryButton from "../../components/InquiryButton.astro";
 import InquiryFormSection from "../../components/InquiryFormSection.astro";
 import ProductGrid from "../../components/ProductGrid.astro";
+import ProductVideoRail from "../../components/ProductVideoRail.astro";
 import { supabase } from "../../lib/supabase";
 import { getCategoryChain } from "../../lib/categoryPath";
 import { productKnowledge, type ProductEnrichedSpecs, type ProductKnowledge } from "../../lib/productKnowledge";
@@ -492,6 +493,10 @@ const jsonLd = {
       </div>
     </section>
   )}
+
+  {/* ══ 实拍视频区 ══ 买家在这页要回答的下一个问题是「这个形状你们真做得出来吗」，
+     文字参数答不了。映射表没登记该产品时组件自己渲染为空，不留空壳。 */}
+  {product.slug && <ProductVideoRail productSlug={product.slug} />}
 
   <!-- ══════ DB CONTENT (legacy) ══════ -->
   {product.content && (
