@@ -141,7 +141,9 @@ since the site already gives more than a redacted PDF would. Page copy says exac
 `doc-note` in `certifications.astro`); never describe a cover page as if it were the evidence.
 
 Upload any of the three with `python docs/r2-image-pipeline.py --plan plan.json` (set `prefix` to the
-namespace; it names files by content hash and verifies each public URL returns 200).
+namespace; it names files by content hash and verifies each public URL returns 200). **Never use that
+pipeline for `.mp4`** — `sniff_ext()` tests `data[4:8] == b"ftyp"`, which is true for mp4 as well as
+avif, so every video would be renamed `.avif` and served with an image Content-Type.
 
 **Before generating any product image, do a reference study.** Use the Browser sub-agent to search
 the product on alibaba.com first (fall back to made-in-china.com if Alibaba presents a slider
@@ -162,6 +164,67 @@ fasteners to avoid galvanic corrosion, and warnings to isolate aluminium from ca
 AI images arrive with a "Qoder AI 生成" watermark in the bottom-right corner. Post-process before
 upload: crop to `(0, 0, 920, 920)`, resize back to 1024×1024, save webp q85. Prompts must always
 request no text, labels, numbers or arrows — rendered lettering comes out garbled.
+
+## Videos
+
+Three R2 video namespaces, same reason as the image ones — the owner tells them apart by path:
+
+- `home/video/` — the 12-step factory process series (slugs `factory-01…factory-12`).
+- `video-project/` — project films shown in the homepage gallery.
+- `video-product/` — product sample explainers (added 2026-12-01, 15 clips). Their cover cards go
+  in `covers/` alongside the extracted first frames, named `<video stem>-cover.webp`.
+
+A video filename is an image-search / transcript signal, so it follows the cert rule: product stem +
+what the clip actually demonstrates, no city name, no report number, no Chinese. `11月9日-副本(6).mp4`
+is unreadable to everything except the owner's file explorer.
+
+Traps specific to this area, all measured 2026-12-01:
+
+- The address column in `videos` is **`video_url`**, not `url`. Selecting `url` makes PostgREST return
+  an error *object*, `len()` then reports the number of keys (4), and iterating it yields strings —
+  which surfaces as `'str' object has no attribute 'get'` far away from the real cause.
+- **`mediaVersions.ts` does not cover table-driven videos.** `video_url` is stored as a full absolute
+  URL and components use it directly, so it never passes through `mediaUrl()`. Uploading a replacement
+  under the same key means the edge keeps serving the old bytes for up to a year and nothing in the
+  repo notices. To replace a video, change the filename and update the row, or put `?v=…` into the
+  stored value. Do not add a `video-product/` entry to `VERSIONS` pre-emptively — that table is only
+  read by `mediaUrl()`.
+- Raw phone exports have `moov` at the **tail**, so playback waits for the whole download. Remux with
+  `ffmpeg -c copy -movflags +faststart` (never re-encode). Prove the stream is untouched by comparing
+  the MD5 of the `mdat` payload before and after — size alone also matches after a re-encode, which is
+  exactly the failure this check catches. `.tmp-work/vid-faststart.py` does both.
+- The anon key **can** INSERT `videos` (HTTP 201, verified row by row). `posts` is still the one table
+  it cannot write.
+- A cover card is the owner's *title*, not the video's content. Two of the 15 said "Aluminum Solid
+  Panel" while the clip demonstrates custom perforation and corner hangers on a veneer. Extract frames
+  and read them before writing `title` / `description`; the transcript and the buyer's expectation are
+  both set by that text.
+- `src/lib/productVideos.ts` is the product-page → video registry (`ProductVideoRail.astro` renders it
+  as `<img>` cards only, never inline `<video>` — same 2026-11-06 performance decision as
+  `FactoryTourRail`). Do not move this mapping into `tags`: `tags` feeds `/video-tags/`, so a product
+  slug in there invents a category page. The component renders the intersection of registry and table,
+  so a stale entry disappears instead of becoming a dead card.
+
+Two traps that only ever show up in a browser — no gate catches them:
+
+- **`src/scripts/watermark.js` reparents every `<img>` into a new `.img-watermark` div**
+  (`position:relative`). An absolutely-positioned image therefore loses its containing block to that
+  wrapper, and because the wrapper has no in-flow content it is 0×0 — so `width:100%` computes to 0 and
+  the card silently collapses to a black box while `naturalWidth` still reads 450. Any cover image that
+  is `position:absolute; inset:0` must carry `data-no-watermark` (the exclusion the script already
+  supports). Video cover cards also already have the MEIYU logo burned in, so a tiled watermark on top
+  would only cover the product name. Diagnose by reading the matched CSS rules off the live element —
+  `.img-watermark > img` appearing in that list is the tell.
+- **Store durations with `floor`, not `round`.** The card badge renders `videos.duration`, while the
+  player's own `M:SS` is computed by the browser with `floor` — 131.6 s written as `02:12` sits next to
+  a player reading `2:11`, in one screen. `.tmp-work/vid-duration-fix.py` checks ffprobe / floor / DB
+  agree for all rows.
+
+Every self-hosted video on this site is 9:16 portrait (measured 2026-12-01: 28/28 rows — the process
+series is 1080×720 with SAR 3:8, so only the *display* ratio is 9:16; reading width/height alone makes
+you think it is landscape). Cards and the detail player therefore size by 9:16 for self-hosted and keep
+16:9/2:1 for YouTube. If a landscape self-hosted clip is ever added, this needs a per-row ratio, not a
+global revert.
 
 ## Template comments
 
