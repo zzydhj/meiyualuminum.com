@@ -89,15 +89,16 @@ const videoJsonLd = {
   hideTitle
 >
   <script type="application/ld+json" set:html={JSON.stringify(videoJsonLd)} />
-
   <Breadcrumb
     root={{ name: "Videos", url: "/videos/" }}
-    primaryTag={video.primary_tag
-      ? {
-          name: video.primary_tag,
-          url: `/video-tags/${encodeURIComponent(video.primary_tag)}/`,
-        }
-      : undefined}
+    primaryTag={
+      video.primary_tag
+        ? {
+            name: video.primary_tag,
+            url: `/video-tags/${encodeURIComponent(video.primary_tag)}/`,
+          }
+        : undefined
+    }
     current={video.title}
     currentUrl={`/videos/${video.slug}/`}
   />
@@ -105,85 +106,69 @@ const videoJsonLd = {
   <div class="video-layout">
     {/* 左栏：播放器 + 视频信息 + 详细介绍 */}
     <article class="video-article">
-      {
-        embedSrc && (
-          <div class="player-wrap">
-            <iframe
-              src={embedSrc}
-              title={video.title}
-              loading="lazy"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowfullscreen
-            />
-          </div>
-        )
-      }
+      {embedSrc && (
+        <div class="player-wrap">
+          <iframe
+            src={embedSrc}
+            title={video.title}
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen
+          />
+        </div>
+      )}
 
-      {/* 自托管视频：原生播放器，preload=metadata + #t=0.1 默认第一帧做封面 */}
-      {
-        !embedSrc && selfHosted && (
-          <div class="player-wrap">
-            <video
-              src={firstFrameSrc(video.video_url)}
-              controls
-              playsinline
-              preload="metadata"
-              title={video.title}
-            />
-          </div>
-        )
-      }
+      {/* 自托管视频：原生播放器。有封面卡就用 poster 先给买家看标题卡，
+          没封面才回到 preload=metadata + #t=0.1 取第一帧。 */}
+      {!embedSrc && selfHosted && (
+        <div class="player-wrap pw-portrait">
+          <video
+            src={firstFrameSrc(video.video_url)}
+            poster={thumbUrl || undefined}
+            controls
+            playsinline
+            preload="metadata"
+            title={video.title}
+          />
+        </div>
+      )}
 
       <h1 class="video-detail-title">{video.title}</h1>
 
       <div class="video-detail-meta">
-        {
-          video.pub_date && (
-            <time datetime={video.pub_date}>
-              {new Date(video.pub_date).toLocaleDateString("en-US", {
-                year: "numeric",
-                month: "short",
-                day: "numeric",
-              })}
-            </time>
-          )
-        }
+        {video.pub_date && (
+          <time datetime={video.pub_date}>
+            {new Date(video.pub_date).toLocaleDateString("en-US", {
+              year: "numeric",
+              month: "short",
+              day: "numeric",
+            })}
+          </time>
+        )}
         {video.author && <span>· {video.author}</span>}
-        {
-          video.duration && (
-            <span class="meta-duration">· {video.duration}</span>
-          )
-        }
+        {video.duration && (
+          <span class="meta-duration">· {video.duration}</span>
+        )}
       </div>
 
-      {
-        video.tags && video.tags.length > 0 && (
-          <div class="video-detail-tags">
-            {video.tags.map((tag: string) => (
-              <Tag tag={tag} href={`/video-tags/${encodeURIComponent(tag)}/`} />
-            ))}
-          </div>
-        )
-      }
+      {video.tags && video.tags.length > 0 && (
+        <div class="video-detail-tags">
+          {video.tags.map((tag: string) => (
+            <Tag tag={tag} href={`/video-tags/${encodeURIComponent(tag)}/`} />
+          ))}
+        </div>
+      )}
 
-      {
-        video.description && (
-          <p class="video-detail-desc">
-            <em>{video.description}</em>
-          </p>
-        )
-      }
+      {video.description && (
+        <p class="video-detail-desc">
+          <em>{video.description}</em>
+        </p>
+      )}
 
       {/* data-video-cover 是给 src/scripts/videoCover.js 的显式标记 */}
-      {
-        video.content && (
-          <div
-            class="video-content"
-            data-video-cover
-            set:html={video.content}
-          />
-        )
-      }
+      {video.content && (
+        <div class="video-content" data-video-cover set:html={video.content} />
+      )}
     </article>
 
     {/* 右栏：推荐视频 + 所有标签（两个并列的独立区块） */}
@@ -213,12 +198,24 @@ const videoJsonLd = {
     align-items: start;
   }
 
-  /* 播放器：16:9 响应式容器 */
+  /* 播放器：嵌入的 YouTube 保持 16:9 响应式容器 */
   .player-wrap {
     aspect-ratio: 16 / 9;
     border-radius: 12px;
     overflow: hidden;
     background: #000;
+  }
+
+  /* 自托管一律是 9:16 竖屏（2026-12-01 ffprobe 量过 28/28）：16:9 容器 +
+     contain 会把竖片压成中间一条窄画面、两边大片黑边。这里改成按高度定宽：
+     高度封顶到视口内，宽度由比例算出来，不靠 max-height 去拆比例。
+     站内如果哪天上了横屏自托管素材，这条得改成按行读真实比例，不能全局改回 16:9。 */
+  .player-wrap.pw-portrait {
+    aspect-ratio: 9 / 16;
+    width: auto;
+    height: min(72vh, 760px);
+    max-width: 100%;
+    margin-inline: auto;
   }
   .player-wrap iframe,
   .player-wrap video {

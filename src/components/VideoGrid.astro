@@ -25,20 +25,23 @@ interface Props {
 const { videos } = Astro.props;
 ---
 
-{
-  videos.length > 0 ? (
-    <ul class="video-grid">
-      {videos.map((video) => <VideoPost video={video} />)}
-    </ul>
-  ) : (
-    <p class="video-empty">No videos yet.</p>
-  )
-}
+{videos.length > 0 ? (
+  <ul class="video-grid">
+    {videos.map((video) => (
+      <VideoPost video={video} />
+    ))}
+  </ul>
+) : (
+  <p class="video-empty">No videos yet.</p>
+)}
 
 <style>
   .video-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    /* 240px 下限而不是 300px：卡片缩略图现在按源比例给 9:16，
+       300px 宽就是 533px 高，一屏只剩两行；240px 宽 = 427px 高，
+       桌面排到 4–5 列，与首页竖屏画廊同一密度（240px 也是全站网格的实测底线）。 */
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     gap: 28px;
     list-style: none;
     margin: 0;

@@ -33,230 +33,247 @@ let clips: Array<{
 }> = [];
 
 if (wanted.length) {
-  const { data } = await supabase
-    .from("videos")
-    .select("slug, title, duration, thumbnail_url, video_url")
-    .eq("status", "published")
-    .in("slug", wanted);
+    const { data } = await supabase
+        .from("videos")
+        .select("slug, title, duration, thumbnail_url, video_url")
+        .eq("status", "published")
+        .in("slug", wanted);
 
-  const bySlug = new Map((data ?? []).map((v) => [v.slug, v]));
-  // 按映射表给定的顺序渲染，不按数据库返回顺序
-  clips = wanted
-    .filter((slug) => bySlug.has(slug))
-    .map((slug) => {
-      const v = bySlug.get(slug)!;
-      return {
-        slug: v.slug,
-        title: v.title,
-        duration: v.duration,
-        // 封面优先用上传时带的标题卡；没有就退回视频第一帧（#t=0.1）
-        cover: v.thumbnail_url || (v.video_url ? `${v.video_url}#t=0.1` : null),
-      };
-    });
+    const bySlug = new Map((data ?? []).map((v) => [v.slug, v]));
+    // 按映射表给定的顺序渲染，不按数据库返回顺序
+    clips = wanted
+        .filter((slug) => bySlug.has(slug))
+        .map((slug) => {
+            const v = bySlug.get(slug)!;
+            return {
+                slug: v.slug,
+                title: v.title,
+                duration: v.duration,
+                // 封面优先用上传时带的标题卡；没有就退回视频第一帧（#t=0.1）
+                cover:
+                    v.thumbnail_url ||
+                    (v.video_url ? `${v.video_url}#t=0.1` : null),
+            };
+        });
 }
 
 const more = clips.length > 1;
 ---
 
-{
-  clips.length > 0 && (
+{clips.length > 0 && (
     <section class="pv" id="product-videos">
-      <div class="pv-head">
-        <span class="pv-eyebrow" aria-hidden="true"></span>
-        <h2>Watch This Product</h2>
-        <p>
-          Filmed in our sample room on {more ? `${clips.length} pieces` : "this piece"} —
-          the form, the finish and the fixing edge, held in hand rather than drawn.
+        <div class="pv-head">
+            <span class="pv-eyebrow" aria-hidden="true"></span>
+            <h2>Watch This Product</h2>
+            <p>
+                Filmed in our sample room on{" "}
+                {more ? `${clips.length} pieces` : "this piece"} — the form, the
+                finish and the fixing edge, held in hand rather than drawn.
+            </p>
+        </div>
+
+        <div class={"pv-grid" + (more ? " pv-multi" : " pv-single")}>
+            {clips.map((c) => (
+                <a class="pv-card" href={`/videos/${c.slug}/`}>
+                    <span class="pv-cell">
+                        {c.cover && (
+                            <img
+                                class="pv-cover"
+                                src={c.cover}
+                                alt={c.title}
+                                loading="lazy"
+                                decoding="async"
+                                width="450"
+                                height="800"
+                                /* 不参与全站图片水印：src/scripts/watermark.js 会把
+                                   <img> 搬进一个新建的 .img-watermark（position:relative）div。
+                                   本图是 position:absolute + inset:0，搬完以后包含块就变成那个
+                                   容器，而容器里没有任何流内内容 → 自身 0×0 → width:100% 算下来
+                                   是 0，卡片塌成一块黑（实测 img_rect 0×0、naturalWidth 仍 450）。
+                                   另外这些封面卡左上角本来就烧了 MEIYU logo，再叠一层平铺水印
+                                   只会压住那行产品名。 */
+                                data-no-watermark=""
+                            />
+                        )}
+                        <span class="pv-play" aria-hidden="true">
+                            <svg viewBox="0 0 48 48" width="42" height="42">
+                                <circle
+                                    cx="24"
+                                    cy="24"
+                                    r="23"
+                                    fill="rgba(0,0,0,0.5)"
+                                ></circle>
+                                <path
+                                    d="M19 15l14 9-14 9V15z"
+                                    fill="#fff"
+                                ></path>
+                            </svg>
+                        </span>
+                        {c.duration && <span class="pv-dur">{c.duration}</span>}
+                    </span>
+                    <span class="pv-title">{c.title}</span>
+                </a>
+            ))}
+        </div>
+
+        <p class="pv-foot">
+            Want a specific form, finish or perforation filmed before you order?{" "}
+            <a href="/contact/">Send the drawing</a> and we film the sample.
         </p>
-      </div>
-
-      <div class={"pv-grid" + (more ? " pv-multi" : " pv-single")}>
-        {clips.map((c) => (
-          <a class="pv-card" href={`/videos/${c.slug}/`}>
-            <span class="pv-cell">
-              {c.cover && (
-                <img
-                  class="pv-cover"
-                  src={c.cover}
-                  alt={c.title}
-                  loading="lazy"
-                  decoding="async"
-                  width="450"
-                  height="800"
-                />
-              )}
-              <span class="pv-play" aria-hidden="true">
-                <svg viewBox="0 0 48 48" width="42" height="42">
-                  <circle cx="24" cy="24" r="23" fill="rgba(0,0,0,0.5)"></circle>
-                  <path d="M19 15l14 9-14 9V15z" fill="#fff"></path>
-                </svg>
-              </span>
-              {c.duration && <span class="pv-dur">{c.duration}</span>}
-            </span>
-            <span class="pv-title">{c.title}</span>
-          </a>
-        ))}
-      </div>
-
-      <p class="pv-foot">
-        Want a specific form, finish or perforation filmed before you order?
-        {" "}<a href="/contact/">Send the drawing</a> and we film the sample.
-      </p>
     </section>
-  )
-}
+)}
 
 <style>
-  /* 颜色一律对齐产品页现有调色板（#1e293b 标题 / #64748b 正文 / #ece5dc 边线 /
-     #c09020 眉标），不引入新变量：本区就长在同页 .pk-related 旁边，色不一致会很明显。 */
-  .pv {
-    margin: 3rem 0 2.5rem;
-    padding: 1.75rem 0 1.5rem;
-    border-top: 1px solid #ece5dc;
-    border-bottom: 1px solid #ece5dc;
-  }
-
-  .pv-head {
-    margin-bottom: 1.25rem;
-  }
-
-  .pv-eyebrow {
-    display: block;
-    width: 34px;
-    height: 2px;
-    margin-bottom: 0.6rem;
-    background: #c09020;
-    border-radius: 2px;
-  }
-
-  .pv-head h2 {
-    margin: 0 0 0.35rem;
-    font-size: clamp(1.25rem, 2.2vw, 1.5rem);
-    font-weight: 800;
-    color: #1e293b;
-    letter-spacing: -0.2px;
-  }
-
-  .pv-head p {
-    margin: 0;
-    max-width: 68ch;
-    color: #64748b;
-    font-size: 0.9rem;
-    line-height: 1.7;
-  }
-
-  /* 竖屏 9:16，与首页工序带 / 项目画廊同形，买家一眼认出是同一类东西 */
-  .pv-grid {
-    display: grid;
-    gap: 14px;
-  }
-
-  .pv-multi {
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  }
-
-  /* 只有一条时不铺满整行：竖屏单卡拉到 1000px 宽会变成一张海报 */
-  .pv-single {
-    grid-template-columns: repeat(auto-fill, minmax(200px, 240px));
-  }
-
-  .pv-card {
-    display: block;
-    text-decoration: none;
-    color: inherit;
-  }
-
-  .pv-cell {
-    position: relative;
-    display: block;
-    aspect-ratio: 9 / 16;
-    background: #211a15;
-    border: 1px solid rgba(105, 87, 74, 0.18);
-    border-radius: 12px;
-    overflow: hidden;
-  }
-
-  .pv-cover {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transition: transform 0.45s ease;
-  }
-
-  .pv-card:hover .pv-cover {
-    transform: scale(1.04);
-  }
-
-  .pv-play {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    pointer-events: none;
-  }
-
-  .pv-play svg {
-    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.3));
-    transition: transform 0.25s ease;
-  }
-
-  .pv-card:hover .pv-play svg {
-    transform: scale(1.12);
-  }
-
-  .pv-dur {
-    position: absolute;
-    right: 8px;
-    bottom: 8px;
-    padding: 2px 7px;
-    background: rgba(12, 10, 8, 0.72);
-    border-radius: 6px;
-    color: #fff;
-    font-size: 0.72rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.4px;
-  }
-
-  .pv-title {
-    display: block;
-    margin-top: 0.55rem;
-    font-size: 0.84rem;
-    font-weight: 700;
-    line-height: 1.4;
-    color: #1e293b;
-  }
-
-  .pv-card:hover .pv-title {
-    text-decoration: underline;
-  }
-
-  .pv-card:focus-visible {
-    outline: 2px solid #c0a882;
-    outline-offset: 3px;
-    border-radius: 12px;
-  }
-
-  .pv-foot {
-    margin: 1.25rem 0 0;
-    font-size: 0.86rem;
-    line-height: 1.6;
-    color: #64748b;
-  }
-
-  .pv-foot a {
-    color: #69574a;
-    font-weight: 700;
-  }
-
-  @media (max-width: 511px) {
-    .pv-multi,
-    .pv-single {
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    /* 颜色一律对齐产品页现有调色板（#1e293b 标题 / #64748b 正文 / #ece5dc 边线 /
+       #c09020 眉标），不引入新变量：本区就长在同页 .pk-related 旁边，色不一致会很明显。 */
+    .pv {
+        margin: 3rem 0 2.5rem;
+        padding: 1.75rem 0 1.5rem;
+        border-top: 1px solid #ece5dc;
+        border-bottom: 1px solid #ece5dc;
     }
-  }
+
+    .pv-head {
+        margin-bottom: 1.25rem;
+    }
+
+    .pv-eyebrow {
+        display: block;
+        width: 34px;
+        height: 2px;
+        margin-bottom: 0.6rem;
+        background: #c09020;
+        border-radius: 2px;
+    }
+
+    .pv-head h2 {
+        margin: 0 0 0.35rem;
+        font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+        font-weight: 800;
+        color: #1e293b;
+        letter-spacing: -0.2px;
+    }
+
+    .pv-head p {
+        margin: 0;
+        max-width: 68ch;
+        color: #64748b;
+        font-size: 0.9rem;
+        line-height: 1.7;
+    }
+
+    /* 竖屏 9:16，与首页工序带 / 项目画廊同形，买家一眼认出是同一类东西 */
+    .pv-grid {
+        display: grid;
+        gap: 14px;
+    }
+
+    .pv-multi {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    }
+
+    /* 只有一条时不铺满整行：竖屏单卡拉到 1000px 宽会变成一张海报 */
+    .pv-single {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 240px));
+    }
+
+    .pv-card {
+        display: block;
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .pv-cell {
+        position: relative;
+        display: block;
+        aspect-ratio: 9 / 16;
+        background: #211a15;
+        border: 1px solid rgba(105, 87, 74, 0.18);
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .pv-cover {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.45s ease;
+    }
+
+    .pv-card:hover .pv-cover {
+        transform: scale(1.04);
+    }
+
+    .pv-play {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+    }
+
+    .pv-play svg {
+        filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.3));
+        transition: transform 0.25s ease;
+    }
+
+    .pv-card:hover .pv-play svg {
+        transform: scale(1.12);
+    }
+
+    .pv-dur {
+        position: absolute;
+        right: 8px;
+        bottom: 8px;
+        padding: 2px 7px;
+        background: rgba(12, 10, 8, 0.72);
+        border-radius: 6px;
+        color: #fff;
+        font-size: 0.72rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.4px;
+    }
+
+    .pv-title {
+        display: block;
+        margin-top: 0.55rem;
+        font-size: 0.84rem;
+        font-weight: 700;
+        line-height: 1.4;
+        color: #1e293b;
+    }
+
+    .pv-card:hover .pv-title {
+        text-decoration: underline;
+    }
+
+    .pv-card:focus-visible {
+        outline: 2px solid #c0a882;
+        outline-offset: 3px;
+        border-radius: 12px;
+    }
+
+    .pv-foot {
+        margin: 1.25rem 0 0;
+        font-size: 0.86rem;
+        line-height: 1.6;
+        color: #64748b;
+    }
+
+    .pv-foot a {
+        color: #69574a;
+        font-weight: 700;
+    }
+
+    @media (max-width: 511px) {
+        .pv-multi,
+        .pv-single {
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        }
+    }
 </style>

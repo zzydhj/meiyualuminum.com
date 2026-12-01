@@ -35,7 +35,11 @@ const dateStr = video.pub_date
     })
   : "";
 
-// 封面：自托管视频默认第一帧；外部视频自定义优先，否则自动取 YouTube 封面
+// 封面：自托管优先用上传时带的封面卡，没有才退回视频首帧；
+// 外部视频自定义优先，否则自动取 YouTube 封面。
+// 2026-12-01 之前这里只有 YouTube 分支读 thumbSrc，自托管一律渲染 <video>，
+// 于是 videos 表里写的 thumbnail_url 在列表页完全看不到（封面卡上烧着产品名，
+// 买家扫列表时靠的就是那一行字，首帧只是一张人脸）。
 const selfHosted = isSelfHostedVideo(video.video_url);
 const videoId = parseYouTubeId(video.video_url);
 const thumbSrc =
@@ -44,39 +48,51 @@ const thumbSrc =
 
 <li class="video-card">
   <a href={`/videos/${video.slug}/`} class="video-card-link">
-    <div class="video-thumb">
-      {
-        selfHosted ? (
-          <video
-            src={firstFrameSrc(video.video_url)}
-            muted
-            playsinline
-            preload="metadata"
-            aria-hidden="true"
-          />
-        ) : thumbSrc ? (
-          <img
-            src={thumbSrc}
-            alt={video.title}
-            loading="lazy"
-            onerror="this.remove()"
-          />
-        ) : (
-          <div class="video-thumb-fallback" aria-hidden="true">
-            <svg
-              viewBox="0 0 24 24"
-              width="40"
-              height="40"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-            >
-              <rect x="2" y="4" width="20" height="16" rx="2" />
-              <path d="M10 9l5 3-5 3V9z" fill="currentColor" stroke="none" />
-            </svg>
-          </div>
-        )
-      }
+    <div class={"video-thumb" + (selfHosted ? " vt-portrait" : "")}>
+      {selfHosted && thumbSrc ? (
+        /* 封面卡本身就是 9:16（450×800），装进 9:16 容器就是零裁切 */
+        <img
+          src={thumbSrc}
+          alt={video.title}
+          loading="lazy"
+          decoding="async"
+          width="450"
+          height="800"
+          /* 与产品页展示区同一口径：同一张封面卡不能在两个页面一个是
+               带平铺水印、一个是不带。水印脚本只处理 <img>，竖屏首帧那些
+               （thumbnail_url 为空）仍走下面的 <video> 分支，不受影响。 */
+          data-no-watermark=""
+        />
+      ) : selfHosted ? (
+        <video
+          src={firstFrameSrc(video.video_url)}
+          muted
+          playsinline
+          preload="metadata"
+          aria-hidden="true"
+        />
+      ) : thumbSrc ? (
+        <img
+          src={thumbSrc}
+          alt={video.title}
+          loading="lazy"
+          onerror="this.remove()"
+        />
+      ) : (
+        <div class="video-thumb-fallback" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            width="40"
+            height="40"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+          >
+            <rect x="2" y="4" width="20" height="16" rx="2" />
+            <path d="M10 9l5 3-5 3V9z" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+      )}
       {/* 播放按钮覆盖层（视频卡片标志性元素） */}
       <span class="play-overlay" aria-hidden="true">
         <svg viewBox="0 0 48 48" width="48" height="48">
@@ -87,13 +103,11 @@ const thumbSrc =
       {video.duration && <span class="duration-badge">{video.duration}</span>}
     </div>
     <div class="video-body">
-      {
-        video.primary_tag && (
-          <div class="video-tag-row">
-            <Tag tag={video.primary_tag} />
-          </div>
-        )
-      }
+      {video.primary_tag && (
+        <div class="video-tag-row">
+          <Tag tag={video.primary_tag} />
+        </div>
+      )}
       <h2 class="video-title">{video.title}</h2>
       {video.description && <p class="video-excerpt">{video.description}</p>}
       <div class="video-meta">
@@ -127,13 +141,24 @@ const thumbSrc =
     box-shadow: 0 12px 28px rgba(105, 87, 74, 0.14);
   }
 
-  /* 缩略图区域：2:1（比 16:9 矮一档，整卡高度收小）；相对定位用于叠加播放按钮和时长角标 */
+  /* 缩略图区域：横屏（YouTube）保持 2:1（比 16:9 矮一档，整卡高度收小）；
+     相对定位用于叠加播放按钮和时长角标 */
   .video-thumb {
     position: relative;
     aspect-ratio: 2 / 1;
     overflow: hidden;
     background: #f0ede9;
   }
+
+  /* 自托管视频一律是 9:16 竖屏（2026-12-01 ffprobe 逐条量过 28/28：工序片是
+     1080×720 + SAR 3:8，显示比例才是 9:16；新 15 条是 406×720）。
+     横槽 + cover 必然只露一条横带，而封面卡上烧的产品名就在画面中部，
+     切掉的就是唯一读得懂的信息 —— 所以这里按源比例给容器，不裁。 */
+  .video-thumb.vt-portrait {
+    aspect-ratio: 9 / 16;
+    background: #211a15;
+  }
+
   .video-thumb img,
   .video-thumb video {
     width: 100%;
@@ -142,10 +167,9 @@ const thumbSrc =
     display: block;
     transition: transform 0.35s ease;
   }
-  /* 竖屏自托管视频的取帧窗口：cover 必然只露一条横带，
-     用 object-position 把这条带对准画面中部偏下（烧录字幕所在区），
-     而不是默认正中 —— 正中会把字幕行的下半截切掉。
-     不用 contain 整帧：竖屏源在横槽里整帧会留下两侧大片黑边（用户否掉）。 */
+  /* 没有封面卡、只能拿首帧充数的那些（12 条工序片 + 赣州那条）：
+     cover 必然只露一条横带，用 object-position 把这条带对准画面中部偏下
+     （烧录字幕所在区），而不是默认正中 —— 正中会把字幕行的下半截切掉。 */
   .video-thumb video {
     object-position: 50% 62%;
   }
