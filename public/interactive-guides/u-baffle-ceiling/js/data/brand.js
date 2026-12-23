@@ -46,7 +46,7 @@ export const BRAND = {
     },
     {
       k: 'Plant',
-      v: '30,000–50,000 m² · 9 production lines · 80 staff · OEM & ODM, factory-direct',
+      v: '30,000 m² · 9 production lines · 80 staff · OEM & ODM, factory-direct',
     },
     {
       k: 'Coating warranty',

@@ -40,6 +40,11 @@ PATTERNS = [
     ("禁用城市名", ["Dongguan", "Foshan", "东莞", "佛山"]),
     ("旧交期分档", ["20–25 working", "20-25 working", "30–40 working", "30-40 working"]),
     ("旧厂房面积", ["25,000 m", "25000 m"]),
+    # 2026-12-23 业主拍板：厂房面积写单值 30,000 m²，原 30,000–50,000 m² 区间作废（附录 A
+    # v5.7.21）。这个短语够专一，不会误伤其他数字：站上不存在另一个 3–5 万量级的区间
+    # （单价类已被“上站的 US$ 单价”那条拦住，幅面类是 mm 不是逗号千分位）。
+    ("作废厂房面积区间（2026-12-23）", ["30,000–50,000", "30,000-50,000",
+                                   "30000–50000", "30000-50000"]),
     # 2026-11-11 公司基础数据三项变更（成立 2011→2017、厂房 15,000→30,000–50,000 m²、
     # 产线 15→9）。只列完整短语：裸“2011”会命中 CPR 法规号 (EU) No 305/2011，
     # 裸“15 years”会命中 PVDF 涂层质保，两者都不是公司年限。
@@ -71,6 +76,15 @@ ALLOW = {
         "保温复合板：同上，且本厂资料未覆盖该产品线",
     ("posts", "nigeria-hotel-resort-aluminum-glass-facade-design", "content"):
         "该句标的是 (manufacturer range) 行业范围，不是我方能力宣称",
+    # 2026-12-23 厂房面积改单值（附录 A v5.7.21）。下面三行的旧区间只能由业主在
+    # Dashboard 执行 docs/posts-plantarea.sql——anon key 对 posts 的 PATCH 返回 204
+    # 但什么都不改。SQL 跑完后**删掉这三条**，否则闸门对它们的面积口径永久失明。
+    ("posts", "2x2-vs-2x4-acoustic-ceiling-tiles", "content"):
+        "旧区间待业主 SQL（docs/posts-plantarea.sql id=19），执行后删除本条",
+    ("posts", "acoustic-ceiling-tiles-vs-acoustic-panels", "content"):
+        "旧区间待业主 SQL（docs/posts-plantarea.sql id=18），执行后删除本条",
+    ("posts", "office-building-facade-design-project", "content"):
+        "旧区间待业主 SQL（docs/posts-plantarea.sql id=25），执行后删除本条",
     # wave-square-tube-ceiling 的 50×150 / 100×200 曾挂在这里等厂里确认，
     # 2026-11-11 复查该行已不含这些格式 → 例外已撤。以后若再回潮就是意外，该报错。
 }
