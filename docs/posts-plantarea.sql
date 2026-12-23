@@ -11,8 +11,13 @@
 -- position() 守卫让本脚本天然幂等：旧句已不存在时该行不受影响，重复执行安全。
 -- 破折号是 U+2013（en dash）、单位是字面 m² 而不是 m&sup2;，已按库里实际字节核对
 -- （见 .tmp-work/plantarea-posts-exact.txt）——差一个字符 replace() 就静默不生效。
+--
+-- ⚠ 三行里只有 id=25 是 published，即线上真的在发旧区间的只有一篇：
+--   /blog/office-building-facade-design-project/（已实测拿到 1 处区间）。
+--   id=18 与 id=19 是 status=draft，/blog/<slug>/ 会回退到列表页，买家看不到；
+--   但它们一旦发布就会把旧区间带上去，所以一并改掉，不是凑数。
 
--- id=18  slug=acoustic-ceiling-tiles-vs-acoustic-panels  当前状态：库里仍是区间 → 需要执行
+-- id=18  slug=acoustic-ceiling-tiles-vs-acoustic-panels  status=draft  库里仍是区间 → 需要执行
 update public.posts
    set content = replace(content,
         $old$30,000–50,000 m²$old$,
@@ -20,7 +25,7 @@ update public.posts
  where id = 18
    and position($old$30,000–50,000 m²$old$ in content) > 0;
 
--- id=19  slug=2x2-vs-2x4-acoustic-ceiling-tiles  当前状态：库里仍是区间 → 需要执行
+-- id=19  slug=2x2-vs-2x4-acoustic-ceiling-tiles  status=draft  库里仍是区间 → 需要执行
 update public.posts
    set content = replace(content,
         $old$30,000–50,000 m²$old$,
@@ -28,7 +33,7 @@ update public.posts
  where id = 19
    and position($old$30,000–50,000 m²$old$ in content) > 0;
 
--- id=25  slug=office-building-facade-design-project  当前状态：库里仍是区间 → 需要执行
+-- id=25  slug=office-building-facade-design-project  status=published（线上可见）→ 最该先跑这条
 update public.posts
    set content = replace(content,
         $old$30,000–50,000 m²$old$,
