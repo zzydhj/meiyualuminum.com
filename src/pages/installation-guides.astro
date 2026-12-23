@@ -13,7 +13,11 @@ import {
 
 // BaseLayout 会拼成 `{pageTitle} | MEIYU`（后缀 8 字），所以这里 ≤ 52 字；description ≤ 160。
 // 标题里带 Aluminium：后缀缩短后它不再供材质词，这一页本来一个材质词都没有。
-const pageTitle = "Aluminium Installation Guides & Technical Resources";
+// ⚠ 但 ≤52 是按源码字符算的，而 `&` 进 HTML 会变成 `&amp;`（1 字撑成 5 字）——
+//   上一版 51 字的标题实际渲染成 63 字，被 Google 截断而没人发现（seo-audit.py
+//   只查数据库页）。带 `&` 的标题要按渲染后长度算，量的是 dist 产物，
+//   工具 .tmp-work/static-seo-len.py。
+const pageTitle = "Aluminium Installation Guides & Technical Notes";
 const pageDescription =
     "Step-by-step installation guides for aluminium ceilings, baffles, facade panels and skirting — setting-out, carrier fixing and levelling details.";
 
