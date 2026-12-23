@@ -16,7 +16,7 @@ import {
 // ⚠ 但 ≤52 是按源码字符算的，而 `&` 进 HTML 会变成 `&amp;`（1 字撑成 5 字）——
 //   上一版 51 字的标题实际渲染成 63 字，被 Google 截断而没人发现（seo-audit.py
 //   只查数据库页）。带 `&` 的标题要按渲染后长度算，量的是 dist 产物，
-//   工具 .tmp-work/static-seo-len.py。
+//   工具 docs/static-seo-len.py。
 const pageTitle = "Aluminium Installation Guides & Technical Notes";
 const pageDescription =
     "Step-by-step installation guides for aluminium ceilings, baffles, facade panels and skirting — setting-out, carrier fixing and levelling details.";

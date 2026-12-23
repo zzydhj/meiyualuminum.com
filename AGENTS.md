@@ -80,6 +80,15 @@ term by convention. Static pages keep their SEO in the `.astro` source, so they 
 audit reads that suffix from the source so it measures the real length — comparing the DB field
 against 60 by itself let every 44–52 character title pass while 54 of 109 pages were truncated.
 
+Because `seo-audit.py` only reads the database, static pages were a blind spot: nothing ever
+measured what they ship. `python docs/static-seo-len.py` (read-only, run after `astro build`)
+measures the built output instead — every `<title>` and meta description under `dist/client/`, plus
+the SSR chunks' constants with the suffix rule applied — and exits non-zero above 60 / 160. Two
+traps it found on 2026-12-23: `&` in a `pageTitle` becomes `&amp;` in HTML, so a 51-character
+source string renders at 63 and Google truncates it; and `about.astro` carried a comment claiming
+the description was already inside 160 while it was 164. Do not trust a source-side character count
+for these fields, and do not leave a comment asserting a limit nobody checks.
+
 A category whose subtree (self + descendants) holds at most `THIN_CATEGORY_MAX` published English
 products is a directory page for a single product that competes with that product for the same
 target term, so it is `noindex, follow` and left out of the sitemap: the product page takes the
