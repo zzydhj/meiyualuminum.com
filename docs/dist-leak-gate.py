@@ -88,6 +88,40 @@ BANNED_RE = [
     # public/ 静态页，所以构建产物这一层必须自己钉住（新串不含本子串，不会自撞）。
     (re.compile(r"MEIYU Aluminum Industry Co\.?,?\s*Ltd\."),
      "公司名少了注册名里的 (Dongguan)，应为 MEIYU (Dongguan) Aluminum Industry Co., Ltd."),
+    # 2026-12-26 业主定下：防火只写标准名，不写等级。原先两枚等级标签挂在每一页
+    # 页脚（140 页）+ 品类知识层 + 三个指南页的 brand.js。等级只在指名了具体
+    # 构造的检测报告上成立，全站共用一个等级与已公开的证书封面无法对齐——
+    # 页脚与自己的证据不一致，是买家一眼就能查的事。这一层钉的是代码与构建
+    # 产物；表里的正文归 stale-figure-gate。
+    # 用正则不用字面量：实体、&nbsp;、U+00A0、Class 与等级之间的空格都会变形。
+    # 保留的写法（不报）：描述等级体系本身的尺度说明（如 “Class A = FSI 0–25”）、
+    # “Euroclasses A1 through F” 这类枚举——它们不与 E84/13501-1 相邻，也不写我方拿到。
+    (re.compile(r"E84(?:\s|&nbsp;|&#160;| )+Class(?:\s|&nbsp;|&#160;| )+A(?![a-z])"),
+     "ASTM E84 又带上等级（2026-12-26 口径：只写标准名）"),
+    (re.compile(r"13501-1(?:\s|&nbsp;|&#160;| )+(?:Class(?:\s|&nbsp;|&#160;| )+)?B\s*-\s*s1"),
+     "EN 13501-1 又带上 B-s1,d0 子类（子类属于指名构造的报告，不是全站通用标签）"),
+    (re.compile(r"(?:is|classifies|classified)\s+(?:(?:as|to|under)\s+)?A1"
+                r"\s*(?:(?:to|under)\s+)?EN\s*13501-1"),
+     "我方产品又按 A1 宣称（描述裸铝用 non-combustible，那是材料属性不是等级）"),
+    (re.compile(r"Euroclass\s+A1\b"),
+     "Euroclass A1 又写在我方页面上（裸铝只说 non-combustible）"),
+    (re.compile(r"\bA1\s*(?:\(bare\)|bare)"),
+     "规格表/内联文本里又出现 A1 bare 的等级写法"),
+    (re.compile(r"rated\s+Class\s*A\s+by\s+ASTM"),
+     "“rated Class A by ASTM E84” 回潮（只写标准名）"),
+    # 2026-12-26 第二轮：库里一批等级串把等级写成规格值 / 小标题 / meta 描述，
+    # 上面按「标准号 + 等级」邻接的规则全部放行（.tmp-work/fire-fix-products6.py 已改）。
+    # 代码层同一形状也要钉住：产品页与博客页全部 prerender=false，这些串只活在 dist/server。
+    (re.compile(r"\bbare(?:\s+\w+){0,2}\s+A1\b"),
+     "又写 bare … A1（裸铝只说 non-combustible，那是材料属性不是等级）"),
+    (re.compile(r"\bA1\s*[;,]\s*(?:finished|coated|panel)"),
+     "规格值串里又拿 A1 开头（写成能力句：Bare … ; finished classified …）"),
+    (re.compile(r"the\s+A1\s+fire\s+route"),
+     "meta / 标题里又出现 “the A1 fire route”"),
+    (re.compile(r"(?:lands|reaches)\s+(?:at\s+)?(?:<strong>\s*)?A2[\s,-]*s1"),
+     "“lands/reaches A2-s1,d0” 回潮（主语是我方成品板时就是一个等级宣称）"),
+    (re.compile(r"declared\s+classes[^<\n]{0,80}(?:ASTM\s*E84|EN\s*13501)"),
+     "“declared classes …: ASTM E84 / EN 13501-1”（标准名不是等级，措辞要分开）"),
 ]
 
 CJK = re.compile(r"[\u4e00-\u9fff]")
@@ -102,7 +136,12 @@ CJK_EXEMPT = {"dist/client/seo-board/index.html"}
 root = Path("dist")
 if not root.exists():
     raise SystemExit("dist/ 不存在，先 npx astro build")
-files = list(root.rglob("*.html")) + list(root.rglob("*.css")) + list(root.rglob("*.js"))
+# 必须连 .mjs 一起扫：产品页与博客页都是 SSR（prerender=false），它们的 HTML 根本不
+# 落在 dist/client 里，页面文案活在 dist/server/*.mjs 的 chunk 里（实测本仓 62 个）。
+# 只 glob *.js 的话，上面那几条防火断言对产品/博客层永远不命中——闸门绿得假的。
+# 中文可见文本检查仍只管 .html（服务端 chunk 不下发给浏览器）。
+files = (list(root.rglob("*.html")) + list(root.rglob("*.css"))
+         + list(root.rglob("*.js")) + list(root.rglob("*.mjs")))
 
 html_leaks, phrase_hits, script_cjk, exempt_cjk = [], [], 0, 0
 for f in files:
@@ -127,7 +166,7 @@ for f in files:
         if CJK.search(m.group(1)):
             html_leaks.append((f.as_posix(), "中文注释", m.group(1).strip()[:80]))
 
-print("扫描 %d 个产物文件（HTML %d / CSS·JS %d）"
+print("扫描 %d 个产物文件（HTML %d / CSS·JS·MJS %d）"
       % (len(files), sum(1 for f in files if f.suffix == ".html"),
          sum(1 for f in files if f.suffix != ".html")))
 

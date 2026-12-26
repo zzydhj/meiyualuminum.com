@@ -66,7 +66,29 @@ PATTERNS = [
                           # 所以不会自撞误报。
                           "MEIYU Aluminum Industry Co., Ltd."]),
     ("未授权费用承诺", ["free sample", "Free sample", "免费样品", "at no cost"]),
-    ("无报告防火断言", ["A2-s1,d0 certified", "A2 fire rating", "non-combustible A2"]),
+    ("防火等级断言（只写标准名）", ["A2-s1,d0 certified", "A2 fire rating", "non-combustible A2",
+                      # 2026-12-26 业主口径：防火只写标准名，不写等级。等级只在指名了具体
+                      # 构造的检测报告上成立，而产品行里的等级是按整条产品线写的，
+                      # 与已公开的证书封面无法对齐（证书原件现在全站零遮盖公开）。
+                      # 字面量要穷举实体写法：正文里 Class 与等级之间混着 &nbsp; 和真空格。
+                      # 不报的：描述等级体系本身的尺度说明（“Class A = FSI 0–25”、“A2-s1,d0
+                      # 需要指名构造的测试报告”），它们不与标准号相邻，不写我方拿到。
+                      "E84 Class A", "E84&nbsp;Class&nbsp;A", "E84 Class&nbsp;A",
+                      "E84&#160;Class&#160;A",
+                      "13501-1 Class B-s1", "13501-1 B-s1", "13501-1&nbsp;Class&nbsp;B-s1",
+                      "13501-1&nbsp;B-s1", "13501-1 B-s1,d0", "13501-1&nbsp;B-s1,d0",
+                      "Class A by ASTM", "A1 to EN 13501-1", "A1 under EN 13501-1",
+                      "Euroclass A1 to", "A1 bare", "A1 (bare)",
+                      # 2026-12-26 第二轮：上一批按「标准号 + 等级」邻接列 needle，于是
+                      # 把等级写成规格值、写进小标题、写进 meta 描述的句子全部溜过（已脚本
+                      # 改掉并逐行回读，.tmp-work/fire-fix-products6.py）。这些形状不再
+                      # 与标准号相邻，所以只能按字面量钉：等级后面直接跟分号就是表里的值，
+                      # 不是科普。不报的：主语是别人家材料或整个行业的同等句子。
+                      "aluminium A1;", "Bare A1;", "A1 fire route",
+                      "the achieved class is A2", "Lands at A2",
+                      "declared classes for these product families", "Whole-panel A2-s1",
+                      "lands at <strong>A2-s1,d0", "reaches <strong>A2-s1,d0",
+                      "is the normal declared position"]),
     ("随报价走的标配用量", ["hanger point per m", "triangular grid per m",
                             "nuts and 1 expansion", "Allow about 4 % waste",
                             "Allow about 4% waste", "allow about 5% waste"]),
@@ -104,33 +126,24 @@ def needle_positions(value, needle, spans):
 
 # 有意保留的例外：(表, 行标识, 字段) -> 保留理由。命中但在此表内 = 不报错。
 ALLOW = {
-    # 2026-12-26：posts 正文里的旧全称。anon key 写不进 posts（RLS），已出
-    # docs/posts-legalname.sql 交业主执行；业主回读通过后这九条应当删掉，
-    # 留着就等于允许旧全称回潮。videos.author 34 行已由脚本改完并回读。
-    ("posts", "acoustic-ceiling-tiles-vs-acoustic-panels", "content"):
-        "草稿：待业主执行 docs/posts-legalname.sql（文末 Document by 旧全称）",
-    ("posts", "2x2-vs-2x4-acoustic-ceiling-tiles", "content"):
-        "草稿：同上",
-    ("posts", "acoustic-ceiling-lighting-hvac-sprinkler-coordination", "content"):
-        "草稿：同上",
-    ("posts", "moisture-resistant-acoustic-ceiling-tiles-humid-rooms", "content"):
-        "草稿：同上",
-    ("posts", "sustainable-acoustic-ceiling-tiles-evidence-review", "content"):
-        "草稿：同上",
-    ("posts", "nigeria-hotel-resort-aluminum-glass-facade-design", "content"):
-        "草稿：同上",
-    ("posts", "hotel-lounge-curved-metal-ceiling-column-cladding", "content"):
-        "已发布页：待业主执行 docs/posts-legalname.sql，执行前线上正文仍写旧全称",
-    ("posts", "office-building-facade-design-project", "content"):
-        "已发布页：同上",
-    ("posts", "shopping-mall-metal-facade-design-options", "content"):
-        "已发布页：同上",
+    # 2026-12-26：posts 正文的旧全称 + author 短写曾挂过九条「待业主 SQL」例外
+    # （anon key 对 posts 的 UPDATE 返 204 但 0 行受影响）。业主执行
+    # docs/posts-legalname.sql 后已两头回读：库里旧全称 0 行 / 新全称 9 行
+    # （18–23 草稿 + 24–26 已发布）、author 13 行全为 MEIYU Aluminum；线上 140 页
+    # 旧全称 0 页、旧短写 0 页。九条例外因此删掉——旧全称再回潮就该报错。
+    # videos.author 34 行是脚本 PATCH + 逐行回读改的，本来就不需要例外。
     ("products", "perforated-aluminum-panel", "spec"):
         "幕墙冲孔板：开孔率按产品线分开写，只有声学类升到 15–65%",
     ("products", "insulated-facade-panel", "content"):
         "保温复合板：同上，且本厂资料未覆盖该产品线",
     ("posts", "nigeria-hotel-resort-aluminum-glass-facade-design", "content"):
         "该句标的是 (manufacturer range) 行业范围，不是我方能力宣称",
+    # 2026-12-26 防火等级：products 表与代码层已脚本改写并逐行回读归零，posts 表因
+    # anon key 写不进去（PATCH 返回 2xx 但 0 行），所以十行挂过「待业主 SQL」例外。
+    # 业主执行 docs/posts-firegrade.sql 后已两头回读：用 SQL 同一批规则幂等复跑
+    # 再命中 0 次（库里已是目标态，不是跑了一半）、等级串 + 我方口吻 0 句
+    # （.tmp-work/fire-posts-verify.py）。十条例外因此删掉——等级再写回正文就该报错。
+    # （删之前那一批命中本身就是闸门非空转的证明：26 处全落在 posts，0 处在 products。）
     # 2026-12-23 厂房面积改单值时，posts 三行曾挂过「待业主 SQL」例外（anon key 写不进
     # posts）。业主 2026-12-26 执行 docs/posts-plantarea.sql 后已逐行回读确认
     # （区间 0 / 单值 1 / 无 U+FFFD），三条例外已删——旧区间若再回潮就该报错。
