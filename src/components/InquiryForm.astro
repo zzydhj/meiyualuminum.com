@@ -163,7 +163,10 @@ const { source = "", regarding = "" } = Astro.props;
 
     <label class="field">
       <span class="label">WhatsApp / Phone</span>
-      <input type="text" name="phone" placeholder="+86 138 0000 0000" />
+      {/* 占位符以前写的是 +86 138 0000 0000——一个能拨出去的假号码。买家会把它当成
+          我方号码抄进通讯录（而真号是 +86 139 2214 1133），海外客户也会被 +86 误导。
+          这里只给格式说明、不给可拨数字；type=tel 让手机端弹数字键盘。 */}
+      <input type="tel" name="phone" autocomplete="tel" placeholder="Your number with country code" />
     </label>
   </div>
 
