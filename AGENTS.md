@@ -151,7 +151,16 @@ Four separate R2 namespaces — never mix them, it is how the owner tells them a
   read from it through `FactoryPhotoStrip` / `FactoryPhotoBand`, so a photo is never re-picked per
   page — the same process must show the same machine everywhere. Captions describe only what the
   frame actually shows plus 附录 A capability; machine nameplates (third-party makers) stay in the
-  image but never enter alt, caption or structured data.
+  image but never enter alt, caption or structured data. The source table that generates the file is
+  `.tmp-work/factory_encode.py` (gitignored, like the other scratch toolchains — `factoryPhotos.ts`
+  is what ships), so edit it and re-run `.tmp-work/factory-emit.py` rather than editing the generated
+  file. **Grouping by contact sheet is not verification**: the 46 frames were first bucketed from
+  560px contact-sheet cells and a full-resolution re-read then found three over-reads — panels that
+  are single-curved described as double-curved (a word a facade buyer takes as a capability claim),
+  two machines described as sitting next to each other when only the groover is in frame, and a
+  slitting-line screen described as width/tension setting when it shows web guiding. Read the
+  original resolution before writing any shape, process or machine word, and note the reasoning in
+  that table's header so a later round does not "fix" it back.
 - `renders/<slug>/` — AI-generated imagery (cross-sections, exploded assemblies, installation-step
   diagrams, finish samples, packaging, scene renders). Everything here is a placeholder to be
   replaced; never let an AI render be described as a completed project.

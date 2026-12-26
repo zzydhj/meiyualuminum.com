@@ -626,6 +626,13 @@ const videoTags = [...groupVideosByTag(await fetchAllVideos()).keys()].sort();
                   Certifications
                 </a>
               </li>
+              {/* 2026-12-26 业主拍板：/factory/ 以前只能从页脚进。与桌面端
+                   Navigation.astro 同位置，紧跟 Certifications。 */}
+              <li>
+                <a class="m-link" href="/factory/">
+                  Factory Photos
+                </a>
+              </li>
             </ul>
           </div>
         </div>

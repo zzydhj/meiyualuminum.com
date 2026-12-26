@@ -2,8 +2,9 @@
  * factoryPhotos.ts — 工厂实拍（/factory/）的唯一数据源，46 张真实照片 × 2 档尺寸。
  *
  * ★ 本文件由 .tmp-work/factory_encode.py（源表：工序 / 语义名 / alt / 图注）与
- *   .tmp-work/factory-upload-result.json（R2 实际 URL）生成。要改图注直接改这里；
- *   要加图，先按同一套语义命名传 R2 的 factory/<工序>/，再往下加一条。
+ *   .tmp-work/factory-upload-result.json（R2 实际 URL）生成。要改图注 / alt / 语义名，
+ *   改 factory_encode.py 再重跑本脚本——直接改本文件会在下次生成时被覆盖。
+ *   要加图：先按同一套语义命名传 R2 的 factory/<工序>/，再往下加一条。
  *
  * 三条纪律：
  *   1. 这些是**真实照片**，不是 renders/ 里的 AI 图。R2 按来源分命名空间就是为了
@@ -79,7 +80,7 @@ export const FACTORY_PHOTOS: FactoryPhoto[] = [
       caption: "The slitting line runs the same coil stock that later becomes tiles, strips and panels." },
     { process: "slitter", src: "https://file.meiyualuminum.com/factory/slitter/slitting-line-control-cabinet-1600-02f0e0.webp", thumb: "https://file.meiyualuminum.com/factory/slitter/slitting-line-control-cabinet-800-0a5528.webp", w: 1600, h: 900,
       alt: "Control panel of the coil slitting line",
-      caption: "Width and tension are set at the line, so a coil arrives at the press already the right size." },
+      caption: "Web-guiding controllers sit on the line, so a slit strip keeps its edge position into the next station." },
     { process: "slitter", src: "https://file.meiyualuminum.com/factory/slitter/aluminium-strip-slitting-machine-detail-1600-2b6f89.webp", thumb: "https://file.meiyualuminum.com/factory/slitter/aluminium-strip-slitting-machine-detail-800-047914.webp", w: 1600, h: 900,
       alt: "Slitting blades and guide on the aluminium coil line",
       caption: "Slitting is the first stage of in-house coil-to-panel control." },
@@ -103,7 +104,7 @@ export const FACTORY_PHOTOS: FactoryPhoto[] = [
       caption: "Grooving cuts the fold line before bending, so a large panel comes out with a crisp arris instead of a rounded one." },
     { process: "grooving", src: "https://file.meiyualuminum.com/factory/grooving/grooving-operators-aluminium-panel-1600-60303f.webp", thumb: "https://file.meiyualuminum.com/factory/grooving/grooving-operators-aluminium-panel-800-920289.webp", w: 1600, h: 900,
       alt: "Operators feeding aluminium sheet into the grooving machine",
-      caption: "Grooving and braking sit next to each other, which is how a panel keeps its dimensions across two operations." },
+      caption: "Grooving is its own machine and its own pass — the fold line is cut while the sheet is still flat." },
     { process: "press-brake", src: "https://file.meiyualuminum.com/factory/press-brake/cnc-press-brake-line-aluminium-panels-1600-b6ad5b.webp", thumb: "https://file.meiyualuminum.com/factory/press-brake/cnc-press-brake-line-aluminium-panels-800-46991e.webp", w: 1600, h: 900,
       alt: "CNC press brakes with aluminium panels waiting to be folded",
       caption: "CNC press braking forms panel edges, cassettes and folded sections to the setting-out drawing." },
@@ -148,7 +149,7 @@ export const FACTORY_PHOTOS: FactoryPhoto[] = [
       caption: "Profiles, baffles and tubes go through the same booth as flat panel." },
     { process: "coating", src: "https://file.meiyualuminum.com/factory/coating/curved-aluminium-panel-spray-coating-1600-3b62c0.webp", thumb: "https://file.meiyualuminum.com/factory/coating/curved-aluminium-panel-spray-coating-800-c7c785.webp", w: 1600, h: 900,
       alt: "Large curved aluminium panel being coated on the line",
-      caption: "A double-curved panel is coated in one pass, which is what keeps the finish continuous across the curve." },
+      caption: "Curved panels hang on the line and go through the booth already formed, so the coating follows the arc instead of being sprayed onto flat sheet." },
     { process: "coating", src: "https://file.meiyualuminum.com/factory/coating/curved-aluminium-panels-before-coating-1600-206dca.webp", thumb: "https://file.meiyualuminum.com/factory/coating/curved-aluminium-panels-before-coating-800-3b54ee.webp", w: 1600, h: 900,
       alt: "Curved aluminium panels hung before coating",
       caption: "Bare formed panels waiting on the line — the metal is aluminium throughout, no steel substrate." },
@@ -158,9 +159,9 @@ export const FACTORY_PHOTOS: FactoryPhoto[] = [
     { process: "assembly", src: "https://file.meiyualuminum.com/factory/assembly/curved-aluminium-panel-inspection-1600-9deb06.webp", thumb: "https://file.meiyualuminum.com/factory/assembly/curved-aluminium-panel-inspection-800-b3d8ce.webp", w: 1600, h: 900,
       alt: "Curved aluminium facade panels being inspected in the assembly hall",
       caption: "Formed curved panels are checked flat and in profile before packing — the geometry, not just the colour." },
-    { process: "assembly", src: "https://file.meiyualuminum.com/factory/assembly/double-curved-aluminium-panel-rows-1600-6fa0ac.webp", thumb: "https://file.meiyualuminum.com/factory/assembly/double-curved-aluminium-panel-rows-800-c00dec.webp", w: 1600, h: 900,
-      alt: "Rows of double-curved aluminium panels in the assembly hall",
-      caption: "Double-curved work is produced in batches, so a curved facade arrives with the sequence intact." },
+    { process: "assembly", src: "https://file.meiyualuminum.com/factory/assembly/curved-aluminium-panel-rows-1600-6fa0ac.webp", thumb: "https://file.meiyualuminum.com/factory/assembly/curved-aluminium-panel-rows-800-c00dec.webp", w: 1600, h: 900,
+      alt: "Rows of curved aluminium facade panels in the assembly hall",
+      caption: "Curved panels are produced in batches and kept in rows, so a curved facade arrives with the sequence intact." },
     { process: "assembly", src: "https://file.meiyualuminum.com/factory/assembly/assembly-hall-panel-stacks-1600-8b093b.webp", thumb: "https://file.meiyualuminum.com/factory/assembly/assembly-hall-panel-stacks-800-e68a72.webp", w: 1600, h: 900,
       alt: "Stacked finished aluminium panels in the assembly hall",
       caption: "Panels are stacked and protected between coating and packing." },
