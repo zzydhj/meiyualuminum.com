@@ -63,6 +63,20 @@ m², grid metres per m², nuts per point) and waste percentages are bundled with
 attributes of the product, so they stay off the site — write a capability sentence without a number
 and let the quotation carry the figures (owner's rule, 2026-11-02).
 
+Chinese inside a published English article is not automatically drift. A term quoted verbatim off the
+customer's own shop drawing, with its English gloss in the same clause — `胶缝 (zero joint)`,
+`如图加工 — manufacture as drawn`, `沉头角码 (countersunk angle brackets)` — is intentional
+(owner's call, 2026-12-26, on `/blog/starlight-3d-aluminium-ceiling-zhaoqing/`: "that is not a bug,
+it is an annotation"). Those are the words a fabricator reads off the sheet, so translating them out
+removes the evidence the article is citing; all 54 Chinese characters on that page are glossed terms,
+none is prose. Check every hit carries its gloss before "cleaning" a post. Bare Chinese prose is the
+opposite case and was a real defect the same day: `/products/aluminum-wall-panels/` had its 18k-character
+English body overwritten by the parked `lang=zh` row (the two rows were byte-identical), which rendered
+820 Chinese characters to buyers while its title, `h1` and `lang` all stayed correct — a `lang` filter was
+never the bug. Same symptom, opposite fix: restore the English, keep the glosses. No gate catches either,
+because product and blog bodies are SSR and never appear in `dist/`; when auditing content, count CJK per
+rendered page, not per build output.
+
 ## SEO
 
 Run the read-only audit before touching SEO, and after any bulk change:
