@@ -28,6 +28,14 @@ export const CATEGORY_MAP: Record<string, { label: string; icon: string }> = {
     school: { label: "School", icon: "🎓" },
     station: { label: "Station", icon: "🚇" },
     government: { label: "Government", icon: "🏛" },
+    // 品牌展厅 / 旗舰店：既不是 mall（多租户商场）也不是 office（办公）。
+    // 2026-11-22 随尼日利亚 NuovaCasa 展厅案例新增。追加在末尾以免改动现有 tab 顺序；
+    // 要调整药丸顺序直接挪动本行位置即可，全站药丸/分类页/卡片徽章/sitemap 都由此派生。
+    showroom: { label: "Showroom", icon: "🏬" },
+    // 休闲业态：景区 / 游乐 / 独立餐饮这类既非多租户商场（mall）也非酒店客房楼（hotel）
+    // 的项目。2026-11-22 随沙特 Butterfly Valley 穹顶阳光房案例新增。
+    // 追加在末尾以免改动现有 tab 顺序；要调顺序直接挪本行，全站药丸/分类页/卡片徽章/sitemap 都由此派生。
+    leisure: { label: "Leisure", icon: "🌴" },
 };
 
 /** 地区标签（卡片右侧徽章 + 统计条 Regions 口径） */
