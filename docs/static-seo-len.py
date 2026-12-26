@@ -26,7 +26,11 @@ rows = []
 for p in glob.glob(os.path.join(DIST, "client", "**", "*.html"), recursive=True):
     t = open(p, encoding="utf-8", errors="replace").read()
     m = re.search(r"<title>(.*?)</title>", t, re.S)
-    d = re.search(r'<meta name="description" content="([^"]*)"', t)
+    # 属性之间允许换行：public/ 下的静态页被格式化器拆成了
+    # `<meta name="description"\n  content="…">`，旧正则只认单行写法，
+    # 于是那三个 3D 指南页整个从体检里消失（其中两页 desc 实际 236 / 243 字）。
+    # 这类「工具看着绿、其实没量」比报错危险，所以这里必须吃空白。
+    d = re.search(r'<meta\s+name="description"\s+content="([^"]*)"', t, re.S)
     rel = os.path.relpath(p, DIST).replace("\\", "/")
     if m:
         rows.append((rel, "title", len(m.group(1).strip()), 60))
@@ -37,7 +41,7 @@ for p in glob.glob(os.path.join(DIST, "client", "**", "*.html"), recursive=True)
 for p in glob.glob(os.path.join(DIST, "server", "**", "*.mjs"), recursive=True):
     t = open(p, encoding="utf-8", errors="replace").read()
     rel = os.path.relpath(p, DIST).replace("\\", "/")
-    for m in re.finditer(r'<meta name="description" content="([^"]{20,})"', t):
+    for m in re.finditer(r'<meta\s+name="description"\s+content="([^"]{20,})"', t, re.S):
         rows.append((rel, "desc(SSR)", len(m.group(1).strip()), 160))
     # title 是模板拼接，量 pageTitle 常量 + 后缀。BaseLayout 的 hasBrandInTitle
     # 规则：标题里已含 meiyu/镁域 则不追加后缀，这里跟着它走，不然会误报。

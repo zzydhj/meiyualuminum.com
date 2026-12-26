@@ -59,7 +59,12 @@ PATTERNS = [
     # 曲面板 1500 × 4000 都是附录 A 允许的带工程理由上限，不是漏改。
     ("作废板幅上限（2026-11-12）", ["1500mm × 6000mm", "1500 × 6000 mm", "1500×6000",
                               "1,500 × 6,000", "1500 x 6000", "1500mmx6000mm"]),
-    ("作废联系方式/旧全称", ["info@meiyualuminum", "MEIYU Aluminum Co., Ltd."]),
+    ("作废联系方式/旧全称", ["info@meiyualuminum", "MEIYU Aluminum Co., Ltd.",
+                          # 2026-12-26 业主定下对外一律用完整注册法人名，这个不带城市的
+                          # 残缺名从「现行口径」变成「旧全称」（它曾是 v5.7.8 的官方写法）。
+                          # 新名 MEIYU (Dongguan) Aluminum Industry Co., Ltd. 不包含本子串，
+                          # 所以不会自撞误报。
+                          "MEIYU Aluminum Industry Co., Ltd."]),
     ("未授权费用承诺", ["free sample", "Free sample", "免费样品", "at no cost"]),
     ("无报告防火断言", ["A2-s1,d0 certified", "A2 fire rating", "non-combustible A2"]),
     ("随报价走的标配用量", ["hanger point per m", "triangular grid per m",
@@ -68,8 +73,58 @@ PATTERNS = [
     ("上站的 US$ 单价", ["US$", "USD/", "$/sqm", "$/sq m", "$/m²", "$ per sq m"]),
 ]
 
+# 2026-12-26 业主口径：对外公司名统一用完整注册法人名，而上面“禁用城市名”那条
+# 管的是**地址与正文**，不是注册名里的字——证书原件上印的就是
+# MEIYU (DONGGUAN) ALUMINUM INDUSTRY CO., LTD. / 镁域（东莞）铝业有限公司。
+# 所以匹配前先把这一整串标为「名字的一部分」，单独出现的 Dongguan / Foshan / 东莞 / 佛山
+# 仍然照常报错（已用植入样本验过：全式被放过、裸写 Dongguan 仍命中）。
+# 只允许这一整串，不允许“MEIYU Dongguan Aluminum”这类拆开写的变体。
+LEGAL_NAME = re.compile(
+    r"MEIYU\s*[（(]\s*Dongguan\s*[）)]\s*Alumin(?:um|ium)\s+Industry\s+Co\.?,?\s*Ltd\.?"
+    r"|镁域\s*[（(]\s*东莞\s*[）)]\s*铝业有限公司",
+    re.IGNORECASE)
+
+
+def legal_spans(text):
+    """注册法人名在文本里占的区间：这些区间内的城市名不算违规。"""
+    return [(m.start(), m.end()) for m in LEGAL_NAME.finditer(text)]
+
+
+def needle_positions(value, needle, spans):
+    """找出 needle 在 value 里所有「不在注册名内部」的出现位置。"""
+    out, start = [], 0
+    while True:
+        i = value.find(needle, start)
+        if i < 0:
+            return out
+        if not any(a <= i < b for a, b in spans):
+            out.append(i)
+        start = i + 1
+
+
 # 有意保留的例外：(表, 行标识, 字段) -> 保留理由。命中但在此表内 = 不报错。
 ALLOW = {
+    # 2026-12-26：posts 正文里的旧全称。anon key 写不进 posts（RLS），已出
+    # docs/posts-legalname.sql 交业主执行；业主回读通过后这九条应当删掉，
+    # 留着就等于允许旧全称回潮。videos.author 34 行已由脚本改完并回读。
+    ("posts", "acoustic-ceiling-tiles-vs-acoustic-panels", "content"):
+        "草稿：待业主执行 docs/posts-legalname.sql（文末 Document by 旧全称）",
+    ("posts", "2x2-vs-2x4-acoustic-ceiling-tiles", "content"):
+        "草稿：同上",
+    ("posts", "acoustic-ceiling-lighting-hvac-sprinkler-coordination", "content"):
+        "草稿：同上",
+    ("posts", "moisture-resistant-acoustic-ceiling-tiles-humid-rooms", "content"):
+        "草稿：同上",
+    ("posts", "sustainable-acoustic-ceiling-tiles-evidence-review", "content"):
+        "草稿：同上",
+    ("posts", "nigeria-hotel-resort-aluminum-glass-facade-design", "content"):
+        "草稿：同上",
+    ("posts", "hotel-lounge-curved-metal-ceiling-column-cladding", "content"):
+        "已发布页：待业主执行 docs/posts-legalname.sql，执行前线上正文仍写旧全称",
+    ("posts", "office-building-facade-design-project", "content"):
+        "已发布页：同上",
+    ("posts", "shopping-mall-metal-facade-design-options", "content"):
+        "已发布页：同上",
     ("products", "perforated-aluminum-panel", "spec"):
         "幕墙冲孔板：开孔率按产品线分开写，只有声学类升到 15–65%",
     ("products", "insulated-facade-panel", "content"):
@@ -144,10 +199,10 @@ def main():
             for field, value in row.items():
                 if not isinstance(value, str):
                     continue
+                spans = legal_spans(value)
                 for label, needles in PATTERNS:
                     for needle in needles:
-                        if needle in value:
-                            i = value.find(needle)
+                        for i in needle_positions(value, needle, spans):
                             hits.append((table, ident, field, label, needle,
                                          value[max(0, i - 55):i + 65].replace("\n", " "),
                                          (table, ident, field) in ALLOW))

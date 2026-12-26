@@ -81,6 +81,13 @@ BANNED_RE = [
     # 分隔符可选；上一版正则按 3-3-4 拼，对真实写法完全不匹配，已改。
     (re.compile(r"""placeholder=["'][^"']*\+?86[\s.-]?1[3-9]\d[\s.-]?\d{4}[\s.-]?\d{4}"""),
      "表单占位符里出现可拨打的完整手机号（应只写格式说明）"),
+    # 2026-12-26 业主定下：对外凡写公司名一律用完整注册法人名
+    # MEIYU (Dongguan) Aluminum Industry Co., Ltd.（与八份证书原件上印的一致）。
+    # 少了 (Dongguan) 的旧全称从「现行口径」变成泄漏面：买家拿页脚署名去对证书
+    # 会看成两家不相关的公司。stale-figure-gate 只读数据库，管不到预渲染页与
+    # public/ 静态页，所以构建产物这一层必须自己钉住（新串不含本子串，不会自撞）。
+    (re.compile(r"MEIYU Aluminum Industry Co\.?,?\s*Ltd\."),
+     "公司名少了注册名里的 (Dongguan)，应为 MEIYU (Dongguan) Aluminum Industry Co., Ltd."),
 ]
 
 CJK = re.compile(r"[\u4e00-\u9fff]")
