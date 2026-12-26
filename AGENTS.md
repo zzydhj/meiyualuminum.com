@@ -33,6 +33,35 @@ Two sources of truth — never hardcode company data in a page:
 Anything 附录 A does not state must be written as a capability sentence **without a number**.
 Never borrow a number from a competitor's datasheet to fill a gap.
 
+Fire performance has its own rule (owner's decision, 2026-12-26): **name the standard, never the
+class**. A reaction-to-fire class is only valid for the tested build-up a specific report names, so
+one class token repeated in the footer of all 140 pages cannot be reconciled with the certificate
+scans we publish unaltered — and a footer that disagrees with its own evidence is the easiest claim
+on the site to falsify. Drop the class token and leave the standard (`EN 13501-1 fire classification`,
+`ASTM E84`); describe bare aluminium as `non-combustible`, which is a material property, not a grade.
+Stripping the label is not enough — `flame spread index 0–25`, `low smoke production`, `no flaming
+droplets`, `limited contribution` are the class written as prose, and they carry the same exposure.
+Scale explanations may keep a class
+(“Class A = FSI 0–25”, “an A2-s1,d0 classification needs a test report naming that exact build-up”)
+as long as they are not stated as *our* result; `stale-figure-gate.py` and `dist-leak-gate.py` both
+ban the class forms, and a kept explanation needs an ALLOW entry that says which category it is.
+
+This repo is public and `dist/` is delivered to every visitor, so neither a code comment nor a commit
+message may state that a certification or report is missing. Record the rule (“standard name only”),
+not the confession — the same reasoning that keeps `<!-- -->` notes out of Astro templates applies
+to the prose we write for future maintainers.
+
+A class token does not always sit next to the standard, and that is where a first pass loses it. Six
+rows still carried the class after the strip script reported clean, because the classes were written
+as a spec-table value (`"Bare aluminium A1; finished panel EN 13501-1"`), as a heading (`Fire: Why the
+Board Lands at A2, Not A1`), as a meta description (`the A1 fire route`), or as prose without a
+standard in the sentence (`the achieved class is A2 — limited contribution to fire…`). Scan the bare
+class tokens, not just `standard + class` adjacency, and check the fields a page renders but nobody
+reads as prose: `enriched_specs`, `seo_description`, `<h2>` text. Two traps that made a first audit
+look green: ripgrep silently returns nothing for a `(?!…)` lookahead (an unsupported feature, not a
+clean file), and the edge cache holds a URL for `maxAge` plus `swr` — reuse a cache-busting query
+string and the rescan reads its own stale copy.
+
 Content lives in Supabase (`products`, `posts`, `pages`, `videos`, `categories`). Read/write via the
 PostgREST endpoint using `PUBLIC_SUPABASE_URL` + `PUBLIC_SUPABASE_ANON_KEY` from `.env`. Note that
 `categories` uses `name` and has no `status` / `lang` column, unlike the other four tables.

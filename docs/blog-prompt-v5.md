@@ -1,7 +1,27 @@
-# Blog 交付提示词 v5.7.22
+# Blog 交付提示词 v5.7.23
 
 > 用途：把任意参考文章（网址或 HTML）重写成**质量高于参考原文**的英文 Blog，
 > 并产出一个"交付页面"（预览 + 一键复制正文/字段/整条记录 + 一键导入 SQL），供直接导入 Supabase `posts` 表。
+>
+> v5.7.23 变化（业主 2026-12-26 拍板）：**防火对外只写标准名，不写等级**。
+> 一个反应型防火等级只在指名了具体构造的检测报告上成立，而页脚与品类正文里的
+> 等级是按整条产品线挂的（140 页），与已零遮盖公开的证书封面无法逐一对齐；
+> 证书原件已在站上，页脚与自己的证据不一致是买家一眼能查的事——所以只写
+> 标准名，等级留在指名构造的报告里、在报价阶段随全本交付。
+> 未被逐份核实前，不得把任何等级写成我方已拿到的结果。
+> 等级名撤掉还不够：`flame spread index 0–25`、`low smoke production`、`no flaming droplets`、
+> `limited contribution` 就是 Class A / s1 / d0 的汉字等价物，同样不得写在我方宣称里。
+> 描述裸铝用 `non-combustible`（材料属性），不用 `A1`（等级）。
+> 允许保留的：解释等级体系本身的尺度说明（如 “Class A = FSI 0–25”、“an A2-s1,d0
+> classification needs a test report naming that exact build-up”）、被引用并反驳的错误说法、
+> 对同行标书的审计——它们不与「我方拿到某等级」混写。
+> 落地范围：`companyProfile.ts`（certBadges）+ `productKnowledge.ts` 品类层 +
+> `index.astro` / `about.astro` / `orderProcess.ts` + 3 个指南 `brand.js` +
+> `products` 表 34 行（content / enriched_specs / keywords，脚本 PATCH 逐行回读）+
+> `posts` 表 11 行（anon key 改不动，已出 `docs/posts-firegrade.sql`）。
+> 作废写法 `E84 Class A` / `13501-1 B-s1` / `A1 bare` / `Euroclass A1 to` 已同时入
+> `docs/stale-figure-gate.py`（表里正文）与 `docs/dist-leak-gate.py`（构建产物），
+> 两边都用植入样本验过非空转。
 >
 > v5.7.22 变化（业主 2026-12-26 指令）：**对外凡写公司名一律用完整注册法人名
 > `MEIYU (Dongguan) Aluminum Industry Co., Ltd.`**，v5.7.8 那个不带城市的
@@ -117,6 +137,8 @@
 > 把持有人糊掉再挂我方证书墙是用省略制造宣称。两张 SGS 封面印的委托方是
 > FOSHAN FRANCE BUILDING MATERIAL CO., LTD.，按业主「我们的」处理，若实非本厂关联则需下架。
 > ⚠ SGS 封面只显示 **Class B**，而首页与 About 写的是 **B-s1,d0**——子类在附页，待核对。
+> （v5.7.23 跟进：首页、About 与表里正文的等级已经全部去掉，所以这句话描述的是当时状态；
+> 附页仍然没拿到，但它不再是全站暴露面——拿到后若要重新写子类，得先核对那页。）
 >
 > v5.7.13 变化（业主 2026-11-12 指令，评审 F05）：新增【海外项目口径与首页地图数字】。
 > 口径定为「**海外只发过货，没有现场文档记录**」：首页地图区从 Global Projects /
@@ -249,7 +271,8 @@ FAQ 数等）无法用**真实、优质、不自相矛盾**的内容填满时，
 4. 真实性红线（违反即失败）：
    - 公司数据、认证、联系方式、质保、MOQ/交期只允许引用附录 A（或当次临时补充）；
      附录 A 没有的项，只写不含具体数字的能力陈述。
-   - 认证只按"标准名 + 合规状态"引用（如 ISO 9001-certified、ASTM E84 Class A）；
+   - 认证只按"标准名 + 合规状态"引用（如 ISO 9001-certified、EN 13501-1 fire classification）；
+     防火不得自带等级（v5.7.23：Class A / B-s1,d0 已去掉，见顶部变更说明）；
      证书编号、测试报告编号不得公开出现在文章中。
      → v5.7.18 限定适用范围：这条约束的是**文章正文里我们主动抄写的编号**，不管
      `/certifications/#documents` 那张原扫描件（业主拍板整件公开，图上自带编号）。
@@ -541,9 +564,15 @@ Zone 6 通栏大按钮 "Copy Import SQL"（主推）：点击实时生成一条�
     费用承诺红线一致：样品仍无授权，不得写 free sample）。
   ⚠ 单一事实源：本条只在 `/procurement-guide/#service-scope` 完整展开，其余页面（产品页
     Ordering & Terms、售后页 Where the line sits）只放链接指过去，不得各自重述一遍清单。
-【认证】ISO 9001；CE；防火：ASTM E84 Class A（Flame Spread Index 0–25，Steiner Tunnel 法）、
-  EN 13501-1 Class B-s1。自有 QC 测试：涂层附着力、盐雾、抗 sag（标准环境模拟）；
+【认证】ISO 9001；CE；防火：EN 13501-1（reaction to fire）与 ASTM E84（surface burning）
+  两个标准名，**不带等级**。自有 QC 测试：涂层附着力、盐雾、抗 sag（标准环境模拟）；
   报告编号报价阶段应索提供，不公开。
+  ⚠ v5.7.23（2026-12-26）：本行原先带两处等级，已全部去掉。理由：等级只在
+  指名了具体构造的检测报告上成立，不能按整条产品线写在标准名后面，
+  且需与已公开的证书封面逐份对得上。写防火时用能力句：
+  「classified under EN 13501-1 on a test of that build-up」 / 「ASTM E84 can be arranged
+  where a North American specification asks」；不得写 Class A / B-s1 / d0 / A1 bare，
+  也不得写它们的描述性等价物（flame spread 0–25、low smoke、no flaming droplets）。
   ⚠ v5.7.18 业主拍板修正：证书墙现在直接上原扫描件，**图上编号是公开的**；
   「不公开」只对**文字转述**有效（正文/alt/标题不抄编号，应索时口头给）。
   旧说法「编号在图上也不可得」已作废，不得再据此写页面文案。
@@ -650,9 +679,11 @@ Zone 6 通栏大按钮 "Copy Import SQL"（主推）：点击实时生成一条�
     Testing Center、SGS 的上海与安吉实验室）**图上保留清晰**：那是机构名，不是我方
     法人名也不是我方地址，城市名红线针对的是我们自己的厂址。站内文字描述仍按
     上面那条不带城市名写（业主可否决这一判断，推翻则该两张需重涂）。
-  · ⚠ 封面能支撑的口径比首页标准卡窄：SGS 封面只显示 **Class B**，烟密与熔滴子类在附页，
-    而首页与 About 现在写 **B-s1,d0**。拿到附页核对前，不得新增任何带子类的完成句式，
-    也不得拿这张封面去「证明」B-s1,d0。19 页那份封面未写依据标准与结果，
+  · ⚠ 封面能支撑的口径比一张完整报告窄：SGS 封面只显示 **Class B**，烟密与熔滴子类在附页。
+    v5.7.23 定下的口径比「不得新增子类」更前一步：**全站文字不写防火等级**（首页、About、
+    产品页、页脚那一排标签均已清理），等级与它的描述性等价物（low smoke / no flaming droplets /
+    flame spread 0–25）都算。因此附页即使拿到了，要重新上等级仍需业主单独拍板。
+    19 页那份封面未写依据标准与结果，
     不得据它写任何性能数字（含 clip-in 页悬着的 NRC 0.55–0.75）。
   · 待业主补：EN 13501-1 报告的分级附页（确认子类），以及 19 页那份的第 2 页
     （确认它测的是什么，可能就是等着的吸声 / NRC 报告）。
@@ -679,8 +710,9 @@ Zone 6 通栏大按钮 "Copy Import SQL"（主推）：点击实时生成一条�
 【产品线】metal ceiling tiles；strip linear ceiling panels；aluminum wall cladding panels；
   perforated acoustic ceiling panels；insulated facade panels（铝皮 + 矿棉/PU 芯由本厂复合，
   factory-bonded——业主 2026-10-28 确认）。⚠ 该条只授权“复合工艺本身”：芯材厚度档位、导热系数、
-  密度、成品 U 值均无本厂自测数据 → 行业数字一律标 [vendor-typical]，防火只按【认证】现有口径写
-  （ASTM E84 Class A / EN 13501-1 B-s1），不得写 A2-s1,d0（无报告）；保温层与面板的组装热工性能
+  密度、成品 U 值均无本厂自测数据 → 行业数字一律标 [vendor-typical]，防火只按【认证】现行口径写
+  （只写 EN 13501-1 / ASTM E84 标准名，不带等级，见 v5.7.23），不得把任何等级写成我方已拿到的结果；
+  保温层与面板的组装热工性能
   归为“按项目测试/建模”，不给单值。
 【产品线补充（业主 2026-11-08 确认「都做」，口径来自对照同行站点后的能力核对）】
   aluminum louvers & sun-shading fins（通风百叶 / 遮阳翻板 / 幕墙竖向 fins 线）；
