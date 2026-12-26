@@ -11,7 +11,7 @@
  */
 export const BRAND = {
   name: 'MEIYU',
-  legalName: 'MEIYU Aluminum Industry Co., Ltd.',
+  legalName: 'MEIYU (Dongguan) Aluminum Industry Co., Ltd.',
   site: 'https://www.meiyualuminum.com/',
   productPage:
     'https://www.meiyualuminum.com/categories/u-shaped-aluminum-square-tube/',
@@ -41,8 +41,9 @@ export const BRAND = {
   facts: [
     {
       k: 'Manufacturer',
-      // 同步 companyProfile.ts：成立 2017，对外地址不写城市，全称含 Industry。
-      v: 'MEIYU Aluminum Industry Co., Ltd. — established 2017, Guangdong Province, China',
+      // 同步 companyProfile.ts：成立 2017；法人名用完整注册名（含 (Dongguan)，
+      // 那是名字的一部分），但地址仍只写到 Guangdong Province，不单独写城市。
+      v: 'MEIYU (Dongguan) Aluminum Industry Co., Ltd. — established 2017, Guangdong Province, China',
     },
     {
       k: 'Plant',

@@ -11,7 +11,7 @@
  */
 export const BRAND = {
   name: 'MEIYU',
-  legalName: 'MEIYU Aluminum Industry Co., Ltd.',
+  legalName: 'MEIYU (Dongguan) Aluminum Industry Co., Ltd.',
   site: 'https://www.meiyualuminum.com/',
   // 条扣板类目：/categories/aluminum-strip-panel/（该类目只 1 个英文产品所以 noindex，
   // 但作为导航入口有效）；本行必须与 src/lib/interactiveGuides.ts 的 categorySlug 一致。
@@ -43,8 +43,9 @@ export const BRAND = {
   facts: [
     {
       k: 'Manufacturer',
-      // 同步 companyProfile.ts：成立 2017，对外地址不写城市，全称含 Industry。
-      v: 'MEIYU Aluminum Industry Co., Ltd. — established 2017, Guangdong Province, China',
+      // 同步 companyProfile.ts：成立 2017；法人名用完整注册名（含 (Dongguan)，
+      // 那是名字的一部分），但**地址**仍只写到 Guangdong Province，不单独写城市。
+      v: 'MEIYU (Dongguan) Aluminum Industry Co., Ltd. — established 2017, Guangdong Province, China',
     },
     {
       k: 'Plant',
