@@ -1,0 +1,317 @@
+---
+/**
+ * factory.astro — 工厂实拍画廊（/factory/）
+ *
+ * 为什么单独一页，而不是把照片撒进 About：采购评审要的是「一条工序一张真图」的
+ * 顺序证据，散在十个页面里就等于没有；而且这一页是站内唯一能被图片搜索与
+ * 抓取器整页读到的工厂证据集，所以图注、alt、文件名与 JSON-LD 都在这页上对齐。
+ *
+ * 三条纪律（与 src/lib/factoryPhotos.ts 同源，改图先看那边）：
+ * 1. 这些是**真实照片**。R2 的 factory/ 与 products/ 同源（实拍），renders/ 才是
+ *    AI 生成图——本页一张 renders/ 的图都不放，也不把任何一张说成完工项目。
+ * 2. 图注只写画面里真看得见的东西 + 附录 A 授权过的能力；不编数字、不写城市名。
+ *    公司数据一律从 companyProfile 取，页面上那四个数字就是附录 A 的口径。
+ * 3. 设备上的第三方铭牌（折弯机 / 开槽机 / 切割机品牌）留在画面里——那是真实性
+ *    的一部分——但不进 alt、不进图注、不进结构化数据。
+ *
+ * 版式：13 个工序组按真实工序流向排（一卷料 → 一柜货），每组一句 blurb，
+ * 每张图一行图注。图片两档：网格加载 800 宽的 thumb，srcset 把 1600 宽交给
+ * 高 DPR 与抓取器；width/height 全部写死，避免累积布局位移。
+ * sizes 用 px 不用 50vw：不是算错了，而是 docs/bleed-gate.py 把产物里任何
+ * `50vw` 都当回潮的全幅声明（那会多出一个滚动条宽的水平溢出），写在 sizes 里
+ * 会把它误判成一处需要修的出血。这里容器就 1200px，px 反而是更准的提示。
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHero from "../components/PageHero.astro";
+import { companyFacts, whatsappUrl } from "../lib/companyProfile";
+import {
+    FACTORY_PROCESSES,
+    FACTORY_PHOTOS,
+    type FactoryPhoto,
+} from "../lib/factoryPhotos";
+
+const pageTitle = "Factory Photos";
+// ≤160 字符：BaseLayout 只给 title 拼后缀，description 原样输出
+const description =
+    "Photographed on site: coil slitting, laser cutting, press braking, welding, coating, assembly and export packing at our aluminium ceiling and facade plant.";
+
+/** 首屏那几张直接取图，其余滚到附近再取 */
+const EAGER = 4;
+const byProcess = (id: string): FactoryPhoto[] =>
+    FACTORY_PHOTOS.filter((p) => p.process === id);
+
+/** ImageGallery + 每张 ImageObject：图注与页面文字一致，不额外造字段 */
+const galleryJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ImageGallery",
+    name: "MEIYU factory photographs",
+    description: description,
+    url: "https://www.meiyualuminum.com/factory/",
+    creator: {
+        "@type": "Organization",
+        name: companyFacts.name,
+        url: "https://www.meiyualuminum.com/",
+    },
+    about: [
+        "aluminium ceiling systems",
+        "aluminium facade panels",
+        "metal panel fabrication",
+    ],
+    associatedMedia: FACTORY_PHOTOS.map((p) => ({
+        "@type": "ImageObject",
+        contentUrl: p.src,
+        thumbnailUrl: p.thumb,
+        caption: p.caption,
+        name: p.alt,
+        width: p.w,
+        height: p.h,
+        creator: { "@type": "Organization", name: companyFacts.name },
+        copyrightHolder: { "@type": "Organization", name: companyFacts.name },
+        license: "https://www.meiyualuminum.com/terms-of-use/",
+    })),
+};
+
+let shown = 0;
+---
+
+<BaseLayout pageTitle={pageTitle} description={description} hideTitle>
+    <PageHero
+        eyebrow="Photographed on site"
+        titleWhite="Inside the"
+        titleGold="Plant"
+        subtitle="Every image on this page was taken in our own plant — not rendered, not stock, and not a completed project. The machines, the hall and the packed pallets are the ones your order passes through."
+        crumb={{
+            items: [
+                { name: "Home", url: "/" },
+                { name: "Factory Photos", url: "/factory/" },
+            ],
+        }}
+    />
+
+    <section class="fp-intro">
+        <ul class="fp-facts">
+            <li>
+                <b>{companyFacts.established}</b>
+                <span>Established</span>
+            </li>
+            <li>
+                <b>{companyFacts.plantArea}</b>
+                <span>Plant area</span>
+            </li>
+            <li>
+                <b>{companyFacts.productionLines}</b>
+                <span>Production lines</span>
+            </li>
+            <li>
+                <b>{companyFacts.staff}</b>
+                <span>People</span>
+            </li>
+        </ul>
+        <p>
+            Forming, perforation, coating and packing all run on this one site
+            in
+            {companyFacts.location}. We buy coil and sheet from certified mills
+            and keep the stages that decide appearance and dimensional accuracy
+            in-house. The photographs below follow that order, from a master
+            coil to a wrapped pallet.
+        </p>
+        <p class="fp-note">
+            Machine makers' nameplates are visible in some frames — that is the
+            equipment we bought, not our brand. What we make is the aluminium:
+            ceilings, facade panels, baffles, tubes and trims. Certificate and
+            test report originals are on the{" "}
+            <a href="/certifications/">certifications page</a>, and the process
+            boundaries (gauges, tolerances, coating systems) are written out on
+            the <a href="/manufacturing/">manufacturing page</a>.
+        </p>
+    </section>
+
+    {FACTORY_PROCESSES.map((proc) => {
+        const photos = byProcess(proc.id);
+        if (photos.length === 0) return null;
+        return (
+            <section class="fp-block" id={proc.id}>
+                <div class="fp-head">
+                    <h2>{proc.label}</h2>
+                    <p>{proc.blurb}</p>
+                </div>
+                <div class="fp-grid">
+                    {photos.map((p) => {
+                        const eager = shown++ < EAGER;
+                        return (
+                            <figure class="fp-card">
+                                <img
+                                    src={p.thumb}
+                                    srcset={`${p.thumb} 800w, ${p.src} 1600w`}
+                                    sizes="(max-width: 720px) 100vw, (max-width: 1180px) 480px, 384px"
+                                    width={p.w}
+                                    height={p.h}
+                                    style={`aspect-ratio: ${p.w} / ${p.h}`}
+                                    alt={p.alt}
+                                    loading={eager ? "eager" : "lazy"}
+                                    decoding="async"
+                                />
+                                <figcaption>{p.caption}</figcaption>
+                            </figure>
+                        );
+                    })}
+                </div>
+            </section>
+        );
+    })}
+
+    <section class="fp-cta">
+        <h2>Want it moving, not still?</h2>
+        <p>
+            The same hall is filmed in short clips — one per process — on the{" "}
+            <a href="/video-tags/Factory%20Tour/">factory tour set</a>, and the
+            product samples are demonstrated in the{" "}
+            <a href="/videos/">video library</a>. If you want a live look,{" "}
+            <a href={whatsappUrl}>message us on WhatsApp</a>
+            and we will walk the line with you on a video call.
+        </p>
+    </section>
+
+    <script
+        type="application/ld+json"
+        set:html={JSON.stringify(galleryJsonLd)}
+    />
+</BaseLayout>
+
+<style>
+    .fp-intro,
+    .fp-block,
+    .fp-cta {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 1rem;
+    }
+
+    .fp-intro {
+        padding-top: 2.25rem;
+    }
+
+    .fp-facts {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 0.75rem;
+        margin: 0 0 1.5rem;
+        padding: 1.25rem;
+        background: #faf8f5;
+        border: 1px solid #eee6dc;
+        border-radius: 12px;
+        list-style: none;
+    }
+
+    .fp-facts li {
+        margin: 0;
+    }
+
+    .fp-facts b {
+        display: block;
+        color: #69574a;
+        font-size: 1.15rem;
+    }
+
+    .fp-facts span {
+        color: #94a3b8;
+        font-size: 0.82rem;
+    }
+
+    .fp-intro p {
+        margin: 0 0 1rem;
+        color: #475569;
+        line-height: 1.8;
+    }
+
+    .fp-note {
+        padding: 0.9rem 1.1rem;
+        background: #fffaf0;
+        border-left: 3px solid #c09020;
+        border-radius: 0 8px 8px 0;
+        font-size: 0.92rem;
+    }
+
+    .fp-note a {
+        color: #0053a0;
+    }
+
+    .fp-block {
+        margin-top: 3rem;
+    }
+
+    .fp-head {
+        margin-bottom: 1.1rem;
+    }
+
+    .fp-head h2 {
+        margin: 0 0 0.35rem;
+        color: #0d0950;
+        font-size: 1.3rem;
+        line-height: 1.35;
+    }
+
+    .fp-head p {
+        margin: 0;
+        color: #64748b;
+        font-size: 0.95rem;
+    }
+
+    .fp-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.1rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .fp-card {
+        margin: 0;
+        background: #fff;
+        border: 1px solid #eceff4;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 1px 2px rgb(13 9 80 / 5%);
+    }
+
+    /* 比例由数据里的固有尺寸给（inline style + width/height 属性）：真实照片不裁，
+       裁掉一半车间就不是「实拍」了；比例同时写进属性，所以不产生累积布局位移。 */
+    .fp-card img {
+        display: block;
+        width: 100%;
+        height: auto;
+        background: #f1f5f9;
+    }
+
+    .fp-card figcaption {
+        padding: 0.7rem 0.85rem 0.9rem;
+        color: #475569;
+        font-size: 0.88rem;
+        line-height: 1.6;
+    }
+
+    .fp-cta {
+        margin-top: 3.25rem;
+        padding: 1.5rem 1.25rem;
+        background: #f7f9fc;
+        border: 1px solid #e6ebf2;
+        border-radius: 14px;
+    }
+
+    .fp-cta h2 {
+        margin: 0 0 0.5rem;
+        color: #0d0950;
+        font-size: 1.2rem;
+    }
+
+    .fp-cta p {
+        margin: 0;
+        color: #475569;
+        line-height: 1.8;
+    }
+
+    .fp-cta a {
+        color: #0053a0;
+    }
+</style>

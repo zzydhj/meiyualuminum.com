@@ -141,9 +141,17 @@ its own. Do not "fix" these collisions by rewriting category keywords.
 
 ## Images: real photos vs AI renders
 
-Three separate R2 namespaces — never mix them, it is how the owner tells them apart:
+Four separate R2 namespaces — never mix them, it is how the owner tells them apart:
 
 - `products/<slug>/` — real photographs from the owner's material pack.
+- `factory/<process>/` — real photographs of the plant itself (owner's material pack, 2026-12-26:
+  46 frames across 13 processes, served at 800w and 1600w). Listed by `/factory/`, and embedded a
+  process at a time on `/manufacturing/` and in the About band. Data lives in
+  `src/lib/factoryPhotos.ts` (one row per photo: alt, caption, both sizes); the strips and the band
+  read from it through `FactoryPhotoStrip` / `FactoryPhotoBand`, so a photo is never re-picked per
+  page — the same process must show the same machine everywhere. Captions describe only what the
+  frame actually shows plus 附录 A capability; machine nameplates (third-party makers) stay in the
+  image but never enter alt, caption or structured data.
 - `renders/<slug>/` — AI-generated imagery (cross-sections, exploded assemblies, installation-step
   diagrams, finish samples, packaging, scene renders). Everything here is a placeholder to be
   replaced; never let an AI render be described as a completed project.

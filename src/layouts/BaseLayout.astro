@@ -7,6 +7,7 @@ import InquiryModal from "../components/InquiryModal.astro";
 import "../styles/global.css";
 import { DEFAULT_LANG, buildAlternates, type Lang } from "../lib/i18n";
 import { companyFacts } from "../lib/companyProfile";
+import { FACTORY_PHOTOS, type FactoryProcessId } from "../lib/factoryPhotos";
 
 interface Props {
   pageTitle: string;
@@ -97,6 +98,23 @@ const SHARE_IMAGE_ALT =
 // name 用完整注册法人名（与证书原件一致），站点名降为 alternateName：
 // 爬虫读 Organization.name 当企业名，以前递的是 "Meiyu Aluminum"，
 // 与页脚署名、证书上的法人名三处各不相同——审计那条「规范公司英文名称」就是这个。
+// Organization.image：把工厂实拍挂到组织实体上。选图按「一个工序一张」而不
+// 是随便前六张：这六个画面就是买家判断「是不是真厂」的那六眼——厂区、
+// 下料、折弯、喷涂、装配、包装（试验楼代 QC）。图片搜索与 AI 抓取器读的是
+// 这个字段，所以下面每一张的 alt 与 /factory/ 页上完全一致。
+const ORG_IMAGE_PROCESSES: FactoryProcessId[] = [
+  "exterior",
+  "laser-cutting",
+  "press-brake",
+  "coating",
+  "assembly",
+  "packing",
+  "laboratory",
+];
+const orgImages = ORG_IMAGE_PROCESSES.map((id) =>
+  FACTORY_PHOTOS.find((p) => p.process === id),
+).filter((p): p is (typeof FACTORY_PHOTOS)[number] => Boolean(p));
+
 const orgJsonLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
@@ -104,6 +122,16 @@ const orgJsonLd = {
   alternateName: siteName,
   url: siteUrl,
   logo: `${siteUrl}/favicon.svg`,
+  // 真实厂照，不是渲染图；与 /factory/ 页的 ImageGallery 相互引用同一批 URL
+  image: orgImages.map((p) => ({
+    "@type": "ImageObject",
+    url: p.src,
+    contentUrl: p.src,
+    caption: p.caption,
+    thumbnail: p.thumb,
+    width: p.w,
+    height: p.h,
+  })),
   sameAs: [
     "https://www.twitter.com/meiyualuminum",
     "https://www.linkedin.com/meiyualuminum",
@@ -124,12 +152,10 @@ const orgJsonLd = {
       href="https://file.meiyualuminum.com/home/favicon.ico"
     />
 
-    {
-      /* Inter font — 异步加载，不阻塞首屏渲染。
+    {/* Inter font — 异步加载，不阻塞首屏渲染。
         display=optional 而非 swap：swap 会在字体到达那一刻替换字形，页眉导航与
         hero 标题整排跳动（桌面冷启动 CLS 0.124 的组成部分）。optional 下首访
-        若字体没赶在首屏前到达，就整次会话用回退字体、零跳变；回访走缓存直接用 Inter。 */
-    }
+        若字体没赶在首屏前到达，就整次会话用回退字体、零跳变；回访走缓存直接用 Inter。 */}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -138,78 +164,63 @@ const orgJsonLd = {
       media="print"
       onload="this.media='all'"
     />
-    <noscript
-      ><link
+    <noscript>
+      <link
         rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=optional"
-      /></noscript
-    >
+      />
+    </noscript>
 
     <!-- Basic SEO -->
     <title>
       {hasBrandInTitle ? pageTitle : `${pageTitle} | ${titleSuffix}`}
     </title>
     <meta name="description" content={description} />
-    {
-      keywords.length > 0 && (
-        <meta name="keywords" content={keywords.join(", ")} />
-      )
-    }
+    {keywords.length > 0 && (
+      <meta name="keywords" content={keywords.join(", ")} />
+    )}
     <link rel="canonical" href={canonicalURL} />
 
     {/* hreflang 多语言替代链接 */}
-    {
-      alternates.map((alt) => (
-        <link
-          rel="alternate"
-          hreflang={alt.lang}
-          href={new URL(alt.href, Astro.site).href}
-        />
-      ))
-    }
-    {
-      alternates.length > 0 && (
-        <link
-          rel="alternate"
-          hreflang="x-default"
-          href={
-            new URL(
-              alternates.find((a) => a.lang === DEFAULT_LANG)?.href ??
-                canonicalURL,
-              Astro.site,
-            ).href
-          }
-        />
-      )
-    }
+    {alternates.map((alt) => (
+      <link
+        rel="alternate"
+        hreflang={alt.lang}
+        href={new URL(alt.href, Astro.site).href}
+      />
+    ))}
+    {alternates.length > 0 && (
+      <link
+        rel="alternate"
+        hreflang="x-default"
+        href={
+          new URL(
+            alternates.find((a) => a.lang === DEFAULT_LANG)?.href ??
+              canonicalURL,
+            Astro.site,
+          ).href
+        }
+      />
+    )}
 
-    {
-      /* 已上线：不再输出索引限制 meta 标签。日后若需临时退出索引，
-        改这里并同步 robots.txt。（用 JSX 注释，不随 HTML 下发） */
-    }
+    {/* 已上线：不再输出索引限制 meta 标签。日后若需临时退出索引，
+        改这里并同步 robots.txt。（用 JSX 注释，不随 HTML 下发） */}
 
     <!-- Open Graph -->
     <meta property="og:type" content={type} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
-    {
-      /* 分享图全站统一（见上方 SHARE_IMAGE）。宽高与 alt 一并给出：
-        客户端能先预留尺寸再加载，卡片不跳版；Meta 也推荐带这三项。 */
-    }
+    {/* 分享图全站统一（见上方 SHARE_IMAGE）。宽高与 alt 一并给出：
+        客户端能先预留尺寸再加载，卡片不跳版；Meta 也推荐带这三项。 */}
     <meta property="og:image" content={SHARE_IMAGE} />
     <meta property="og:image:width" content={String(SHARE_IMAGE_W)} />
     <meta property="og:image:height" content={String(SHARE_IMAGE_H)} />
     <meta property="og:image:alt" content={SHARE_IMAGE_ALT} />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:site_name" content={siteName} />
-    {
-      pubDate && (
-        <meta
-          property="article:published_time"
-          content={pubDate.toISOString()}
-        />
-      )
-    }
+    {pubDate && (
+      <meta property="article:published_time" content={pubDate.toISOString()} />
+    )}
     {author && <meta property="article:author" content={author} />}
 
     <!-- Twitter Card -->
@@ -220,7 +231,6 @@ const orgJsonLd = {
 
     <!-- Organization Schema -->
     <script type="application/ld+json" set:html={JSON.stringify(orgJsonLd)} />
-
     <!-- Per-page custom CSS (from database) -->
     {customCss && <style set:html={customCss} />}
 
@@ -245,12 +255,10 @@ const orgJsonLd = {
     <!-- Per-page custom JS (from database, runs after DOM is ready) -->
     {customJs && <script is:inline set:html={customJs} />}
 
-    {
-      /* 右下角悬浮列（业主 2026-11-07）：只留两枚——头像（WhatsApp 入口，带轮换气泡
+    {/* 右下角悬浮列（业主 2026-11-07）：只留两枚——头像（WhatsApp 入口，带轮换气泡
         提示）+ 回到顶部。以前这一摞有四枚（询盘弹窗 FAB、Sample Panels 胶囊、
         绿色 WhatsApp、回顶底座），其中三枚在做同一件事。弹窗本身仍在：全站 19 处
-        [data-open-inquiry-modal] 按钮与产品/博客/视频页底部的询盘表单区块都能开。 */
-    }
+        [data-open-inquiry-modal] 按钮与产品/博客/视频页底部的询盘表单区块都能开。 */}
     <FloatingAvatar />
 
     <BackToTop />
@@ -258,19 +266,23 @@ const orgJsonLd = {
     <!-- Global inquiry modal — triggered from any [data-open-inquiry-modal] button -->
     <InquiryModal />
 
-    {
-      /* OKKI（小满）访客追踪，2026-11-17 业主绑定。放在 </body> 前、async 加载，
+    {/* OKKI（小满）访客追踪，2026-11-17 业主绑定。放在 </body> 前、async 加载，
         不阻塞渲染，首页首屏带宽规则不受影响。全站页面都走 BaseLayout
         （DocPage / ToolLayout 也套它），一处即全覆盖；/seo-board 是内部工具页，
         自带 </body>，刻意不挂，免得业主自己的浏览混进访客数据。
         表单抓取条件已核对：InquiryForm 是随 HTML 下发的静态 <form>，含
-        type="email" 输入项与 button[type=submit]，弹窗表单在页面加载时已在 DOM。 */
-    }
+        type="email" 输入项与 button[type=submit]，弹窗表单在页面加载时已在 DOM。 */}
     <script is:inline>
       window.okkiConfigs = window.okkiConfigs || [];
-      function okkiAdd() { okkiConfigs.push(arguments); }
+      function okkiAdd() {
+        okkiConfigs.push(arguments);
+      }
       okkiAdd("analytics", { siteId: "498287-34539", gId: "" });
     </script>
-    <script is:inline async src="https://tfile.xiaoman.cn/okki/analyze.js?id=498287-34539-"></script>
+    <script
+      is:inline
+      async
+      src="https://tfile.xiaoman.cn/okki/analyze.js?id=498287-34539-"
+    ></script>
   </body>
 </html>

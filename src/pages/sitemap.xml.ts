@@ -22,14 +22,26 @@ import {
     fetchAllProjects,
     groupProjectsByCategory,
 } from "../lib/projectGallery";
+import { FACTORY_PHOTOS } from "../lib/factoryPhotos";
 
 export const GET: APIRoute = async ({ site }) => {
     const SITE = site?.toString().replace(/\/$/, "") || "https://www.meiyualuminum.com";
 
+    // 图片条目要转义：图注里有 & 或尖括号就会把整个 sitemap 弄成非法 XML，
+    // 那是一整站失收，不是少收几张图。
+    const xmlEsc = (s: string) =>
+        s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
     // 辅助：拼一条 <url>。lastmod 不传则整个省略。
     // 给静态页统一填「今天」会让 lastmod 每次请求都在变，Google 一旦判定它不可信
     // 就会整体忽略这个字段（连真正可信的内容页也一起废掉），所以宁可不写。
-    function urlEntry(basePath: string, lastmod?: string | null): string {
+    // images 非空 → 按 Google 的 sitemap image 扩展内嵌 <image:image>，
+    // 这是把「工厂实拍确实存在」交给图片检索与抓取器的主通道（图注与页面文字一致）。
+    function urlEntry(
+        basePath: string,
+        lastmod?: string | null,
+        images: Array<{ loc: string; title: string; caption: string }> = [],
+    ): string {
         let altBlock = "";
         if (ACTIVE_LANGS.length > 1) {
             const hrefs = (ACTIVE_LANGS as readonly Lang[]).map(lang => {
@@ -41,15 +53,30 @@ export const GET: APIRoute = async ({ site }) => {
             altBlock = "\n" + hrefs.join("\n");
         }
         const modBlock = lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : "";
+        const imgBlock = images.length
+            ? "\n" + images
+                .map(
+                    (im) => `    <image:image>
+      <image:loc>${im.loc}</image:loc>
+      <image:title>${xmlEsc(im.title)}</image:title>
+      <image:caption>${xmlEsc(im.caption)}</image:caption>
+    </image:image>`,
+                )
+                .join("\n")
+            : "";
         return `  <url>
-    <loc>${SITE}${basePath}</loc>${modBlock}${altBlock}
+    <loc>${SITE}${basePath}</loc>${modBlock}${altBlock}${imgBlock}
   </url>`;
     }
 
     // 按路径去重：staticPaths 和 pages 表都含 /contact/，之前会原样输出两条。
     const seen = new Map<string, string>();
-    function addEntry(basePath: string, lastmod?: string | null) {
-        if (!seen.has(basePath)) seen.set(basePath, urlEntry(basePath, lastmod));
+    function addEntry(
+        basePath: string,
+        lastmod?: string | null,
+        images?: Array<{ loc: string; title: string; caption: string }>,
+    ) {
+        if (!seen.has(basePath)) seen.set(basePath, urlEntry(basePath, lastmod, images));
     }
 
     // 静态路径（始终存在）
@@ -96,6 +123,16 @@ export const GET: APIRoute = async ({ site }) => {
     for (const p of staticPaths) {
         addEntry(p);
     }
+
+    // /factory/ 单独走：它除了自身条目还要带 image 扩展（loc 用 1600 大图，缩略档
+    // 不进清单，避免同一内容两个 URL 争一个图位），title/caption 与页面上完全
+    // 一致——图片扩展最忌两套说法。不要把它同时放进 staticPaths：addEntry 先到先得，
+    // 循环里那条无图的会把带图的那条顶掉。
+    addEntry("/factory/", null, FACTORY_PHOTOS.map((p) => ({
+        loc: p.src,
+        title: p.alt,
+        caption: p.caption,
+    })));
 
     // 3D 装配指南：public/interactive-guides/<slug>/ 下的独立应用，不走 Astro 路由，
     // 只能从注册表显式登记。地址不带 #step —— 深链是站内跳转用的，不是给抓取器的。
@@ -202,7 +239,8 @@ export const GET: APIRoute = async ({ site }) => {
 
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+        xmlns:xhtml="http://www.w3.org/1999/xhtml"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${[...seen.values()].join("\n")}
 </urlset>`;
 

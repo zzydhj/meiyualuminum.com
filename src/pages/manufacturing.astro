@@ -8,6 +8,7 @@
  */
 import DocPage from "../layouts/DocPage.astro";
 import FactoryProcessIndex from "../components/FactoryProcessIndex.astro";
+import FactoryPhotoStrip from "../components/FactoryPhotoStrip.astro";
 import { companyFacts } from "../lib/companyProfile";
 ---
 
@@ -46,6 +47,9 @@ import { companyFacts } from "../lib/companyProfile";
         process it in-house rather than outsourcing the stages that decide
         appearance and dimensional accuracy.
     </p>
+    {/* 2026-12-26：本页以前只有文字与视频索引，「厂子长什么样」得去 About 碰。
+       实拍画廊在 /factory/，这里按工序嵌一小条，图注与画廊同一句。 */}
+    <FactoryPhotoStrip processes={["exterior"]} limit={1} />
 
     <h2>Materials we work with</h2>
     <ul>
@@ -75,6 +79,7 @@ import { companyFacts } from "../lib/companyProfile";
         for acoustic patterns. Curved and tapered work is formed to your
         setting-out drawing.
     </p>
+    <FactoryPhotoStrip processes={["press-brake", "grooving", "slitter"]} />
 
     <h3>Perforation</h3>
     <p>
@@ -97,6 +102,7 @@ import { companyFacts } from "../lib/companyProfile";
         </a>{" "}
         sets out how the options differ in practice.
     </p>
+    <FactoryPhotoStrip processes={["coating", "welding", "grinding"]} />
 
     <h3>Assembly and packing</h3>
     <p>
@@ -105,6 +111,7 @@ import { companyFacts } from "../lib/companyProfile";
         zone needs, rather than one bulk bundle. Perimeter trim is quoted as a
         linear metre run, not a piece count.
     </p>
+    <FactoryPhotoStrip processes={["assembly", "packing", "warehouse"]} />
 
     {/* 工序影像索引：本页以前只字未提自己厂里有 12 条工序片，
         而“有没有生产过程证据”正是技术评审在这页找的东西。数据、
@@ -125,6 +132,7 @@ import { companyFacts } from "../lib/companyProfile";
         </li>
         <li>Final visual and dimensional check before packing.</li>
     </ul>
+    <FactoryPhotoStrip processes={["laboratory", "fabrication"]} limit={2} />
 
     <h2>What we need from you to start</h2>
     <ol>

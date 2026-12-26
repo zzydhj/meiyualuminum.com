@@ -30,6 +30,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHero from "../components/PageHero.astro";
 import OrderProcess from "../components/OrderProcess.astro";
+import FactoryPhotoBand from "../components/FactoryPhotoBand.astro";
 import { supabase } from "../lib/supabase";
 import { isSelfHostedVideo, firstFrameSrc } from "../lib/videoSource";
 import {
@@ -646,6 +647,11 @@ const tourHooks = [
             </p>
         </div>
     </section>
+
+    {/* ══════ 2b. 工厂实拍带 ══════
+        紧跟 Factory Tour：视频要等人点开，图是扫页时就能看到的证据。
+        取图与样式全在组件里，页面只挂一行（同 FactoryProcessIndex 惯例）。 */}
+    <FactoryPhotoBand />
 
     <!-- ══════ 3. Who We Are ══════ -->
     <section class="ab-band">

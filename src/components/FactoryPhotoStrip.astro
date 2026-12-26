@@ -1,0 +1,110 @@
+---
+/**
+ * FactoryPhotoStrip.astro — 在说明类窄栏（DocPage，正文 860px）里嵌一小条工厂实拍。
+ *
+ * 为什么要有这个组件，而不是让每个页面自己 filter 一遍 factoryPhotos：
+ * 「哪张图代表折弯」是一个决定，抄两遍就会漂移——Manufacturing 用折弯机、
+ * About 用堆料，同一个工序在两页上不是同一台机器，买家会当成两条线。
+ * 所以取图规则只在这里：每个工序取第一张（factoryPhotos.ts 里排在前面的
+ * 就是目检时挑出来最能说明该工序的那张）。
+ *
+ * 三条约束：
+ * 1. 只用 factory/ 命名空间的真实照片，绝不掺 renders/ 的 AI 图——这一条是
+ *    这个组件存在的全部理由：段落里出现的那张图必须是真的。
+ * 2. 图注沿用数据表里同一句，不在组件里另写一遍（另写就会与 /factory/ 页漂移）。
+ * 3. 窄栏里不裁图：真实照片裁掉一半车间就不是证据了，比例由数据给。
+ */
+import {
+    FACTORY_PHOTOS,
+    factoryPhotosOf,
+    type FactoryPhoto,
+    type FactoryProcessId,
+} from "../lib/factoryPhotos";
+
+interface Props {
+    /** 要展示的工序，按顺序各取一张 */
+    processes: FactoryProcessId[];
+    /** 上限，窄栏里 3 张已经到顶 */
+    limit?: number;
+    /** 结尾那句去画廊的链接文字与地址 */
+    moreLabel?: string;
+}
+
+const { processes, limit = 3, moreLabel = "factory photographs" } = Astro.props;
+
+const picks: FactoryPhoto[] = [];
+for (const id of processes) {
+    const one = factoryPhotosOf(id)[0];
+    if (one) picks.push(one);
+}
+const shown = picks.slice(0, limit);
+const total = FACTORY_PHOTOS.length;
+---
+
+{shown.length > 0 && (
+    <div class="fps">
+        {shown.map((p) => (
+            <figure class="fps-card">
+                <img
+                    src={p.thumb}
+                    srcset={`${p.thumb} 800w, ${p.src} 1600w`}
+                    sizes="(max-width: 720px) 100vw, 300px"
+                    width={p.w}
+                    height={p.h}
+                    style={`aspect-ratio: ${p.w} / ${p.h}`}
+                    alt={p.alt}
+                    loading="lazy"
+                    decoding="async"
+                />
+                <figcaption>{p.caption}</figcaption>
+            </figure>
+        ))}
+        <p class="fps-more">
+            All {total} <a href="/factory/">{moreLabel}</a>
+        </p>
+    </div>
+)}
+
+<style>
+    .fps {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 0.85rem;
+        margin: 0 0 1.75rem;
+        padding: 1rem;
+        background: #faf8f5;
+        border: 1px solid #eee6dc;
+        border-radius: 12px;
+    }
+
+    .fps-card {
+        margin: 0;
+    }
+
+    .fps-card img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 8px;
+        background: #f1f5f9;
+    }
+
+    .fps-card figcaption {
+        margin-top: 0.4rem;
+        color: #64748b;
+        font-size: 0.8rem;
+        line-height: 1.55;
+    }
+
+    .fps-more {
+        grid-column: 1 / -1;
+        margin: 0;
+        color: #69574a;
+        font-size: 0.86rem;
+        font-weight: 600;
+    }
+
+    .fps-more a {
+        color: #0053a0;
+    }
+</style>

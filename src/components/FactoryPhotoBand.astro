@@ -1,0 +1,141 @@
+---
+/**
+ * FactoryPhotoBand.astro — About 页的工厂实拍带（2026-12-26）
+ *
+ * 为什么 About 需要它：这一页承载信任信号，但以前「工厂长什么样」只有视频——
+ * 视频要等人点开，而买家扫页面时看的是图。四张横排真照片 + 一句图注，
+ * 是最低成本把「确有此厂」说清楚的形式。
+ *
+ * 取图与 /factory/ 同一份数据源（src/lib/factoryPhotos.ts），这里只挑四张
+ * 最能代表「一个厂」的画面：厂区、成型、涂装、包装——即「料进来、货出去」
+ * 的首尾与中间两道关键工序。要加图改数组即可，不要在这里再写一遍图注。
+ */
+import {
+    FACTORY_PHOTOS,
+    factoryPhotosOf,
+    type FactoryPhoto,
+    type FactoryProcessId,
+} from "../lib/factoryPhotos";
+
+const PICK: FactoryProcessId[] = [
+    "exterior",
+    "press-brake",
+    "coating",
+    "packing",
+];
+
+const photos: FactoryPhoto[] = PICK.map((id) => factoryPhotosOf(id)[0]).filter(
+    Boolean,
+) as FactoryPhoto[];
+
+const total = FACTORY_PHOTOS.length;
+---
+
+{photos.length > 0 && (
+    <section class="fpb">
+        <div class="fpb-head">
+            <h2 class="fpb-h2">
+                The Plant, <span class="fpb-hl">Photographed</span>
+            </h2>
+            <p class="fpb-sub">
+                {total} frames from inside our own hall — coil to packed pallet.
+                Real photographs, not renders and not a completed project.
+            </p>
+        </div>
+        <ul class="fpb-grid">
+            {photos.map((p) => (
+                <li class="fpb-card">
+                    <img
+                        src={p.thumb}
+                        srcset={`${p.thumb} 800w, ${p.src} 1600w`}
+                        sizes="(max-width: 760px) 100vw, (max-width: 1200px) 560px, 292px"
+                        width={p.w}
+                        height={p.h}
+                        style={`aspect-ratio: ${p.w} / ${p.h}`}
+                        alt={p.alt}
+                        loading="lazy"
+                        decoding="async"
+                    />
+                    <p class="fpb-cap">{p.caption}</p>
+                </li>
+            ))}
+        </ul>
+        <p class="fpb-more">
+            Browse the whole set — slitting, laser cutting, grooving, welding,
+            grinding, assembly, warehouse and our own testing building — in the{" "}
+            <a href="/factory/">factory photo gallery</a>.
+        </p>
+    </section>
+)}
+
+<style>
+    .fpb {
+        margin: 2.5rem auto 0;
+        max-width: 1200px;
+        padding: 0 1rem;
+    }
+
+    .fpb-head {
+        margin-bottom: 1.1rem;
+    }
+
+    .fpb-h2 {
+        margin: 0 0 0.4rem;
+        color: #0d0950;
+        font-size: 1.5rem;
+        line-height: 1.3;
+    }
+
+    .fpb-hl {
+        color: #c09020;
+    }
+
+    .fpb-sub {
+        margin: 0;
+        color: #64748b;
+        font-size: 0.95rem;
+    }
+
+    .fpb-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 0.9rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .fpb-card {
+        margin: 0;
+        background: #fff;
+        border: 1px solid #eceff4;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .fpb-card img {
+        display: block;
+        width: 100%;
+        height: auto;
+        background: #f1f5f9;
+    }
+
+    .fpb-cap {
+        margin: 0;
+        padding: 0.6rem 0.8rem 0.8rem;
+        color: #475569;
+        font-size: 0.84rem;
+        line-height: 1.6;
+    }
+
+    .fpb-more {
+        margin: 1.1rem 0 0;
+        color: #475569;
+        font-size: 0.92rem;
+    }
+
+    .fpb-more a {
+        color: #0053a0;
+        font-weight: 600;
+    }
+</style>
