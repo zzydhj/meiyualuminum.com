@@ -55,150 +55,143 @@ const previewModels = new Set([
     <!-- ══════ PRODUCT CATEGORY CARDS ══════ -->
     <section class="ig-categories" id="categories">
         <h2>Installation Guides by Product Category</h2>
-        {
-            interactiveGuides.length > 0 && (
-                <div class="ig-3d-banner">
-                    <svg
-                        viewBox="0 0 24 24"
-                        width="34"
-                        height="34"
-                        fill="none"
-                        stroke="#c09020"
-                        stroke-width="1.5"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                    >
-                        <path d="M12 2.6 21 7v10l-9 4.4L3 17V7z" />
-                        <path d="M3 7l9 4.4L21 7M12 21.4V11.4" />
-                    </svg>
-                    <p>
-                        <b>
-                            {interactiveGuides.length} of these categories also
-                            carry an interactive 3D build-up.
-                        </b>{" "}
-                        Rotate the assembly, explode it, or jump straight to one
-                        operation. The model is generated in code from section
-                        geometry — a typical build-up drawn to scale, not a
-                        photograph of a completed project.
-                    </p>
-                    <a href="/interactive-guides/">See the 3D guides →</a>
-                </div>
-            )
-        }
+        {interactiveGuides.length > 0 && (
+            <div class="ig-3d-banner">
+                <svg
+                    viewBox="0 0 24 24"
+                    width="34"
+                    height="34"
+                    fill="none"
+                    stroke="#c09020"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                >
+                    <path d="M12 2.6 21 7v10l-9 4.4L3 17V7z" />
+                    <path d="M3 7l9 4.4L21 7M12 21.4V11.4" />
+                </svg>
+                <p>
+                    <b>
+                        {interactiveGuides.length} of these categories also
+                        carry an interactive 3D build-up.
+                    </b>{" "}
+                    Rotate the assembly, explode it, or jump straight to one
+                    operation. The model is generated in code from section
+                    geometry — a typical build-up drawn to scale, not a
+                    photograph of a completed project.
+                </p>
+                <a href="/interactive-guides/">See the 3D guides →</a>
+            </div>
+        )}
         <div class="ig-grid">
-            {
-                Object.values(productKnowledge).map((pk) => {
-                    const g = guideForCategory(pk.categorySlug);
-                    return (
-                        <div class="ig-card">
-                            <div class="ig-card-head">
-                                <h3>{pk.categoryName}</h3>
-                                <span class="ig-head-meta">
-                                    {g && (
-                                        <a
-                                            class="ig-3d-badge"
-                                            href={guidePath(g.slug)}
-                                            title={`Interactive 3D build-up — ${g.stepCount} sequenced steps`}
-                                        >
-                                            3D
-                                        </a>
-                                    )}
-                                    {/* 徽章的数必须等于点进去看到的数。以前这里无条件写
+            {Object.values(productKnowledge).map((pk) => {
+                const g = guideForCategory(pk.categorySlug);
+                return (
+                    <div class="ig-card">
+                        <div class="ig-card-head">
+                            <h3>{pk.categoryName}</h3>
+                            <span class="ig-head-meta">
+                                {g && (
+                                    <a
+                                        class="ig-3d-badge"
+                                        href={guidePath(g.slug)}
+                                        title={`Interactive 3D build-up — ${g.stepCount} sequenced steps`}
+                                    >
+                                        3D
+                                    </a>
+                                )}
+                                {/* 徽章的数必须等于点进去看到的数。以前这里无条件写
                                         pk.installationSteps.length（方法文案的段数），于是有 3D 的卡
                                         上「3D」与「4 Steps」并排、点进去却是 8 道工序。现在：
                                         有 3D → 数 3D 的工序；没 3D → 仍数方法文案，保持原样。 */}
-                                    <span
-                                        class="ig-steps-count"
-                                        title={
-                                            g
-                                                ? `${g.stepCount} sequenced operations in the interactive 3D build-up`
-                                                : `${pk.installationSteps.length} installation steps covered in this guide`
-                                        }
-                                    >
-                                        {g
-                                            ? `${g.stepCount} Stages`
-                                            : `${pk.installationSteps.length} Steps`}
-                                    </span>
-                                </span>
-                            </div>
-                            <p class="ig-card-overview">
-                                {pk.overview.substring(0, 150)}...
-                            </p>
-
-                            {/* 预览：一块真在转的 canvas 小样（自写投影，不加载 1.27 MB 的 three）。
-                                整块可点，进对应的 3D 指南。 */}
-                            {g && previewModels.has(g.slug) && (
-                                <a
-                                    class="ig-3d-preview"
-                                    href={guidePath(g.slug)}
-                                    aria-label={`Open the interactive 3D build-up for ${pk.categoryName}`}
+                                <span
+                                    class="ig-steps-count"
+                                    title={
+                                        g
+                                            ? `${g.stepCount} sequenced operations in the interactive 3D build-up`
+                                            : `${pk.installationSteps.length} installation steps covered in this guide`
+                                    }
                                 >
-                                    <canvas
-                                        class="ig-3d-canvas"
-                                        data-preview={g.slug}
-                                        aria-hidden="true"
-                                    />
-                                    <span class="ig-3d-preview-hint">
-                                        3D build-up · drag to rotate
-                                    </span>
-                                </a>
-                            )}
+                                    {g
+                                        ? `${g.stepCount} Stages`
+                                        : `${pk.installationSteps.length} Steps`}
+                                </span>
+                            </span>
+                        </div>
+                        <p class="ig-card-overview">
+                            {pk.overview.substring(0, 150)}...
+                        </p>
 
-                            {/* 有 3D 的卡不再列步骤预览（业主 10-28 决定）：卡片只负责“这是什么”
+                        {/* 预览：一块真在转的 canvas 小样（自写投影，不加载 1.27 MB 的 three）。
+                                整块可点，进对应的 3D 指南。 */}
+                        {g && previewModels.has(g.slug) && (
+                            <a
+                                class="ig-3d-preview"
+                                href={guidePath(g.slug)}
+                                aria-label={`Open the interactive 3D build-up for ${pk.categoryName}`}
+                            >
+                                <canvas
+                                    class="ig-3d-canvas"
+                                    data-preview={g.slug}
+                                    aria-hidden="true"
+                                />
+                                <span class="ig-3d-preview-hint">
+                                    3D build-up · drag to rotate
+                                </span>
+                            </a>
+                        )}
+
+                        {/* 有 3D 的卡不再列步骤预览（业主 10-28 决定）：卡片只负责“这是什么”
                                 和“从哪里进去”，具体工序进 3D 里看。删掉不影响索引——每段步骤标题
                                 在产品页的 Installation 标签里都有服务端渲染的副本（实测条扣 6/6、
                                 方通 4/4），逐工序的 #step=N 深链也仍由产品页提供。
                                 没有 3D 的卡保持原样，以后新增指南时按同一口径收掉。 */}
-                            {!g && (
-                                <div class="ig-card-steps">
-                                    {pk.installationSteps
-                                        .slice(0, 3)
-                                        .map((s) => (
-                                            <div class="ig-mini-step">
-                                                <span class="ig-mini-num">
-                                                    {s.step}
-                                                </span>
-                                                <span>{s.title}</span>
-                                            </div>
-                                        ))}
-                                    {pk.installationSteps.length > 3 && (
-                                        <span class="ig-more">
-                                            +{pk.installationSteps.length - 3}{" "}
-                                            more steps
+                        {!g && (
+                            <div class="ig-card-steps">
+                                {pk.installationSteps.slice(0, 3).map((s) => (
+                                    <div class="ig-mini-step">
+                                        <span class="ig-mini-num">
+                                            {s.step}
                                         </span>
-                                    )}
-                                </div>
-                            )}
-
-                            <div class="ig-card-footer">
-                                <a
-                                    href={`/categories/${pk.categorySlug}/`}
-                                    class="ig-view-products"
-                                >
-                                    View Products →
-                                </a>
-                                <span class="ig-foot-right">
-                                    {pk.installationTips.length > 0 && (
-                                        <span class="ig-tips-count">
-                                            {pk.installationTips.length} pro
-                                            tips
-                                        </span>
-                                    )}
-                                    {g && (
-                                        <a
-                                            class="ig-3d-link"
-                                            href={guidePath(g.slug)}
-                                        >
-                                            3D build-up →
-                                        </a>
-                                    )}
-                                </span>
+                                        <span>{s.title}</span>
+                                    </div>
+                                ))}
+                                {pk.installationSteps.length > 3 && (
+                                    <span class="ig-more">
+                                        +{pk.installationSteps.length - 3} more
+                                        steps
+                                    </span>
+                                )}
                             </div>
+                        )}
+
+                        <div class="ig-card-footer">
+                            <a
+                                href={`/categories/${pk.categorySlug}/`}
+                                class="ig-view-products"
+                            >
+                                View Products →
+                            </a>
+                            <span class="ig-foot-right">
+                                {pk.installationTips.length > 0 && (
+                                    <span class="ig-tips-count">
+                                        {pk.installationTips.length} pro tips
+                                    </span>
+                                )}
+                                {g && (
+                                    <a
+                                        class="ig-3d-link"
+                                        href={guidePath(g.slug)}
+                                    >
+                                        3D build-up →
+                                    </a>
+                                )}
+                            </span>
                         </div>
-                    );
-                })
-            }
+                    </div>
+                );
+            })}
         </div>
     </section>
 
@@ -285,9 +278,7 @@ const previewModels = new Set([
         </div>
     </section>
 
-    {
-        /* ══════ DOCUMENTS ══════只列真实给得出的东西（原 Manual/CAD/BIM 三张卡都是 href="#" 空链接，BIM 我们根本没有 → 已删）。用表达式注释：HTML 注释会随源码发给访客。 */
-    }
+    {/* ══════ DOCUMENTS ══════只列真实给得出的东西（原 Manual/CAD/BIM 三张卡都是 href="#" 空链接，BIM 我们根本没有 → 已删）。用表达式注释：HTML 注释会随源码发给访客。 */}
     <section class="ig-downloads">
         <h2>Documents &amp; Support Material</h2>
         <div class="ig-dl-grid">
@@ -299,17 +290,17 @@ const previewModels = new Set([
                     fill="none"
                     stroke="#c09020"
                     stroke-width="1.5"
-                    ><path
-                        d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"
-                    ></path></svg
                 >
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                </svg>
                 <h4>On-Page Step Guides</h4>
                 <p>
                     Each product category above carries its own step-by-step
                     fixing sequence and installation tips.
                 </p>
-                <a href="#categories" class="ig-dl-link">Jump to the guides →</a
-                >
+                <a href="#categories" class="ig-dl-link">
+                    Jump to the guides →
+                </a>
             </div>
             <div class="ig-dl-card">
                 <svg
@@ -321,17 +312,18 @@ const previewModels = new Set([
                     stroke-width="1.5"
                     stroke-linecap="round"
                     stroke-linejoin="round"
-                    ><path d="M12 2.6 21 7v10l-9 4.4L3 17V7z"></path><path
-                        d="M3 7l9 4.4L21 7M12 21.4V11.4"></path></svg
                 >
+                    <path d="M12 2.6 21 7v10l-9 4.4L3 17V7z"></path>
+                    <path d="M3 7l9 4.4L21 7M12 21.4V11.4"></path>
+                </svg>
                 <h4>Interactive 3D Build-Up</h4>
                 <p>
                     Where a system has one, the whole assembly can be rotated,
                     exploded and stepped through to scale.
                 </p>
-                <a href="/interactive-guides/" class="ig-dl-link"
-                    >Open the 3D guides →</a
-                >
+                <a href="/interactive-guides/" class="ig-dl-link">
+                    Open the 3D guides →
+                </a>
             </div>
             <div class="ig-dl-card">
                 <svg
@@ -341,19 +333,22 @@ const previewModels = new Set([
                     fill="none"
                     stroke="#c09020"
                     stroke-width="1.5"
-                    ><path
-                        d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"
-                    ></path><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"
-                    ></path></svg
                 >
+                    <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"></path>
+                    <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"></path>
+                </svg>
                 <h4>Shop Drawings &amp; Edge Details</h4>
                 <p>
                     Carrier sections, perimeter and expansion details are drawn
                     per project — send your drawings and we mark them up.
                 </p>
-                <button type="button" class="ig-dl-link" data-open-inquiry-modal
-                    >Request a Set →</button
+                <button
+                    type="button"
+                    class="ig-dl-link"
+                    data-open-inquiry-modal
                 >
+                    Request a Set →
+                </button>
             </div>
             <div class="ig-dl-card">
                 <svg
@@ -363,18 +358,19 @@ const previewModels = new Set([
                     fill="none"
                     stroke="#c09020"
                     stroke-width="1.5"
-                    ><path d="M23 12a11.05 11.05 0 00-22 0"></path><path
-                        d="M12 12v7a2 2 0 004 0v-7"></path><circle
-                        cx="12"
-                        cy="12"
-                        r="3"></circle></svg
                 >
+                    <path d="M23 12a11.05 11.05 0 00-22 0"></path>
+                    <path d="M12 12v7a2 2 0 004 0v-7"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                </svg>
                 <h4>Video Tutorials</h4>
                 <p>
                     Installation and product walkthroughs from our video
                     library.
                 </p>
-                <a href="/videos/" class="ig-dl-link">Watch Videos →</a>
+                <a href="/videos/" class="ig-dl-link">
+                    Watch Videos →
+                </a>
             </div>
         </div>
         <p class="ig-dl-note">
@@ -396,9 +392,9 @@ const previewModels = new Set([
                 label="Request Technical Support"
                 class="ig-cta-btn"
             />
-            <a href="/contact/" class="ig-cta-outline"
-                >Contact Engineering Team</a
-            >
+            <a href="/contact/" class="ig-cta-outline">
+                Contact Engineering Team
+            </a>
         </div>
     </section>
 </BaseLayout>

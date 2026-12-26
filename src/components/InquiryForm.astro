@@ -47,12 +47,16 @@ const { source = "", regarding = "" } = Astro.props;
 
   <div class="form-grid">
     <label class="field">
-      <span class="label">Full Name <em>*</em></span>
+      <span class="label">
+        Full Name <em>*</em>
+      </span>
       <input type="text" name="name" required placeholder="Your name" />
     </label>
 
     <label class="field">
-      <span class="label">Email <em>*</em></span>
+      <span class="label">
+        Email <em>*</em>
+      </span>
       <input type="email" name="email" required placeholder="you@company.com" />
     </label>
 
@@ -166,12 +170,19 @@ const { source = "", regarding = "" } = Astro.props;
       {/* 占位符以前写的是 +86 138 0000 0000——一个能拨出去的假号码。买家会把它当成
           我方号码抄进通讯录（而真号是 +86 139 2214 1133），海外客户也会被 +86 误导。
           这里只给格式说明、不给可拨数字；type=tel 让手机端弹数字键盘。 */}
-      <input type="tel" name="phone" autocomplete="tel" placeholder="Your number with country code" />
+      <input
+        type="tel"
+        name="phone"
+        autocomplete="tel"
+        placeholder="Your number with country code"
+      />
     </label>
   </div>
 
   <label class="field">
-    <span class="label">Message <em>*</em></span>
+    <span class="label">
+      Message <em>*</em>
+    </span>
     <textarea
       name="message"
       required
@@ -180,13 +191,11 @@ const { source = "", regarding = "" } = Astro.props;
     ></textarea>
   </label>
 
-  {
-    /* 2026-10-27：原文案断言“提供免费样品”，那是一句成本承诺，但附录 A 没有样品政策条目，
+  {/* 2026-10-27：原文案断言“提供免费样品”，那是一句成本承诺，但附录 A 没有样品政策条目，
      而 src/lib/companyProfile.ts 的 Samples 条款上写着「只写不含数字与费用承诺的能力陈述」。
      改成只问要不要样品板，不替业主承诺免费；字段名一并改掉（全仓仅此一处引用）。
      注：这里用 Astro 的表达式注释而不是 HTML 注释，前者只在编译期存在，
-     不会随页面源码发给访客。 */
-  }
+     不会随页面源码发给访客。 */}
   <label class="checkbox-field">
     <input type="checkbox" name="sample_request" value="Yes" />
     <span class="checkbox-box" aria-hidden="true">
@@ -203,15 +212,18 @@ const { source = "", regarding = "" } = Astro.props;
         <path d="M3.5 8.5l3 3 6-7"></path>
       </svg>
     </span>
-    <span class="checkbox-text"
-      >Would you like sample panels to check quality, colour and finish before
-      ordering?</span
-    >
+    <span class="checkbox-text">
+      Would you like sample panels to check quality, colour and finish before
+      ordering?
+    </span>
   </label>
 
-  <button type="submit" class="submit-btn">Send Inquiry</button>
+  <button type="submit" class="submit-btn">
+    Send Inquiry
+  </button>
   <p class="note">
-    <em>*</em> Required fields. Your information is only used to respond to your inquiry.
+    <em>*</em> Required fields. Your information is only used to respond to your
+    inquiry.
   </p>
 </form>
 

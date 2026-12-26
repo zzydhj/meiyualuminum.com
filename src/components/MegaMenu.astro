@@ -226,108 +226,100 @@ const MENU: MegaGroup[] = [
     <div class="mega-body">
       {/* 左：竖排菜单 */}
       <nav class="mega-nav" aria-label="Product lines">
-        {
-          MENU.map((m, i) => (
-            <button
-              class:list={["mega-nav-item", { active: i === 0 }]}
-              data-pane={i}
-              aria-controls={`mega-pane-${i}`}
-              aria-expanded={i === 0 ? "true" : "false"}
+        {MENU.map((m, i) => (
+          <button
+            class:list={["mega-nav-item", { active: i === 0 }]}
+            data-pane={i}
+            aria-controls={`mega-pane-${i}`}
+            aria-expanded={i === 0 ? "true" : "false"}
+          >
+            <span>{m.label}</span>
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
             >
-              <span>{m.label}</span>
-              <svg
-                width="12"
-                height="12"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M9 18l6-6-6-6" />
-              </svg>
-            </button>
-          ))
-        }
+              <path d="M9 18l6-6-6-6" />
+            </svg>
+          </button>
+        ))}
       </nav>
 
       {/* 右：每个菜单项对应一个卡片面板 */}
       <div class="mega-content">
-        {
-          MENU.map((m, i) => (
-            <div class="mega-pane" id={`mega-pane-${i}`} hidden={i !== 0}>
-              <div class:list={["mega-grid", { "mega-grid--split": !!m.note }]}>
-                {m.cards.map((c, j) => {
-                  const soon = !c.href || c.href === "#";
-                  const inner = (
-                    <>
-                      <img src={c.img} alt={c.title} loading="lazy" />
-                      <div class="mega-card-overlay" />
-                      <div class="mega-card-content">
-                        <span class="mega-card-title">{c.title}</span>
-                        {soon && (
-                          <span class="mega-card-badge">Coming soon</span>
-                        )}
-                      </div>
-                      <span class="mega-card-accent" />
-                    </>
-                  );
-                  // 占位卡不是链接就渲成 <span>。以前是「不带 href 的 <a>」：点下去
-                  // 不会跳去假地址，这点是诚实的，但 Lighthouse 会把每一个无 href 的
-                  // <a> 记成一条「无法抓取的链接」（SEO 审计实测报过 6 条）。
-                  // 卡片样式全走 class，换标签不影响。
-                  return soon ? (
-                    <span class="mega-card mega-card--soon" style={`--i:${j}`}>
-                      {inner}
-                    </span>
-                  ) : (
-                    <a href={c.href} class="mega-card" style={`--i:${j}`}>
-                      {inner}
-                    </a>
-                  );
-                })}
-                {/* 卡片填不满整行的组：右侧给一块能力说明，不留空网格。
+        {MENU.map((m, i) => (
+          <div class="mega-pane" id={`mega-pane-${i}`} hidden={i !== 0}>
+            <div class:list={["mega-grid", { "mega-grid--split": !!m.note }]}>
+              {m.cards.map((c, j) => {
+                const soon = !c.href || c.href === "#";
+                const inner = (
+                  <>
+                    <img src={c.img} alt={c.title} loading="lazy" />
+                    <div class="mega-card-overlay" />
+                    <div class="mega-card-content">
+                      <span class="mega-card-title">{c.title}</span>
+                      {soon && <span class="mega-card-badge">Coming soon</span>}
+                    </div>
+                    <span class="mega-card-accent" />
+                  </>
+                );
+                // 占位卡不是链接就渲成 <span>。以前是「不带 href 的 <a>」：点下去
+                // 不会跳去假地址，这点是诚实的，但 Lighthouse 会把每一个无 href 的
+                // <a> 记成一条「无法抓取的链接」（SEO 审计实测报过 6 条）。
+                // 卡片样式全走 class，换标签不影响。
+                return soon ? (
+                  <span class="mega-card mega-card--soon" style={`--i:${j}`}>
+                    {inner}
+                  </span>
+                ) : (
+                  <a href={c.href} class="mega-card" style={`--i:${j}`}>
+                    {inner}
+                  </a>
+                );
+              })}
+              {/* 卡片填不满整行的组：右侧给一块能力说明，不留空网格。
                     可见文本全部写在数据里，这里只做结构。 */}
-                {m.note && (
-                  <div class="mega-note">
-                    <span class="mega-note-heading">{m.note.heading}</span>
-                    {m.note.lines.map((l) => (
-                      <p class="mega-note-line">{l}</p>
-                    ))}
-                    <a class="mega-note-cta" href={m.note.cta.href}>
-                      <span>{m.note.cta.text}</span>
-                      <svg
-                        width="13"
-                        height="13"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2.5"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M5 12h14M13 6l6 6-6 6" />
-                      </svg>
-                    </a>
-                  </div>
-                )}
-              </div>
+              {m.note && (
+                <div class="mega-note">
+                  <span class="mega-note-heading">{m.note.heading}</span>
+                  {m.note.lines.map((l) => (
+                    <p class="mega-note-line">{l}</p>
+                  ))}
+                  <a class="mega-note-cta" href={m.note.cta.href}>
+                    <span>{m.note.cta.text}</span>
+                    <svg
+                      width="13"
+                      height="13"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M5 12h14M13 6l6 6-6 6" />
+                    </svg>
+                  </a>
+                </div>
+              )}
             </div>
-          ))
-        }
+          </div>
+        ))}
       </div>
     </div>
 
-    {
-      /* 底栏：本面板只列主推的那几个分类，而全站分类比这里多一倍（2026-10-31 查：
+    {/* 底栏：本面板只列主推的那几个分类，而全站分类比这里多一倍（2026-10-31 查：
        菜单与页脚去重共链 9 个，另有 8 个「子树 ≥2 个英文已发布产品」的分类页
        在菜单层根本进不去，包括 aluminum-ceilings（12 个产品）这类父页。
        它们以前唯一的入口是 Resource 下拉里的「Categories」——可那是产品浏览页不是
-       阅读资源，放在那里买家看不到。所以从 Resource 挪到这里。 */
-    }
+       阅读资源，放在那里买家看不到。所以从 Resource 挪到这里。 */}
     <div class="mega-foot">
       <a class="mega-foot-link" href="/categories/">
         <svg

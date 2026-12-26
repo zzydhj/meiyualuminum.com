@@ -119,79 +119,65 @@ const firstPageUrl = category
                 <span class="pg-filter-icon">🏗</span>
                 <span class="pg-filter-label">All Projects</span>
             </a>
-            {
-                categories.map((c) => (
-                    <a
-                        href={`/project-gallery/${encodeURIComponent(c)}/`}
-                        class:list={[
-                            "pg-filter-btn",
-                            { active: category === c },
-                        ]}
-                    >
-                        <span class="pg-filter-icon">
-                            {CATEGORY_MAP[c].icon}
-                        </span>
-                        <span class="pg-filter-label">
-                            {CATEGORY_MAP[c].label}
-                        </span>
-                    </a>
-                ))
-            }
+            {categories.map((c) => (
+                <a
+                    href={`/project-gallery/${encodeURIComponent(c)}/`}
+                    class:list={["pg-filter-btn", { active: category === c }]}
+                >
+                    <span class="pg-filter-icon">{CATEGORY_MAP[c].icon}</span>
+                    <span class="pg-filter-label">{CATEGORY_MAP[c].label}</span>
+                </a>
+            ))}
         </nav>
 
         <!-- Project Grid -->
-        {
-            projects.length > 0 ? (
-                <div class="pg-grid">
-                    {projects.map((post) => {
-                        const catLabel =
-                            CATEGORY_MAP[projectCategory(post)]?.label ??
-                            "Project";
-                        const regionTag = projectRegion(post);
-                        const regionLabel = regionTag
-                            ? regionTag
-                                  .replace(/-/g, " ")
-                                  .replace(/\b\w/g, (c) => c.toUpperCase())
-                            : "";
+        {projects.length > 0 ? (
+            <div class="pg-grid">
+                {projects.map((post) => {
+                    const catLabel =
+                        CATEGORY_MAP[projectCategory(post)]?.label ?? "Project";
+                    const regionTag = projectRegion(post);
+                    const regionLabel = regionTag
+                        ? regionTag
+                              .replace(/-/g, " ")
+                              .replace(/\b\w/g, (c) => c.toUpperCase())
+                        : "";
 
-                        return (
-                            <a href={`/blog/${post.slug}/`} class="pg-card">
-                                <div class="pg-card-img">
-                                    <img
-                                        src={post.image_url || ""}
-                                        alt={post.image_alt || post.title}
-                                        loading="lazy"
-                                        width="600"
-                                        height="400"
-                                    />
-                                    <div class="pg-card-badges">
-                                        <span class="pg-badge-cat">
-                                            {catLabel}
+                    return (
+                        <a href={`/blog/${post.slug}/`} class="pg-card">
+                            <div class="pg-card-img">
+                                <img
+                                    src={post.image_url || ""}
+                                    alt={post.image_alt || post.title}
+                                    loading="lazy"
+                                    width="600"
+                                    height="400"
+                                />
+                                <div class="pg-card-badges">
+                                    <span class="pg-badge-cat">{catLabel}</span>
+                                    {regionLabel && (
+                                        <span class="pg-badge-region">
+                                            {regionLabel}
                                         </span>
-                                        {regionLabel && (
-                                            <span class="pg-badge-region">
-                                                {regionLabel}
-                                            </span>
-                                        )}
-                                    </div>
+                                    )}
                                 </div>
-                                <div class="pg-card-body">
-                                    <h3>{post.title}</h3>
-                                    <p>{post.description}</p>
-                                </div>
-                            </a>
-                        );
-                    })}
-                </div>
-            ) : (
-                <div class="pg-empty">
-                    <p>
-                        No project cases yet. Add blog posts with tag "projects"
-                        to see them here.
-                    </p>
-                </div>
-            )
-        }
+                            </div>
+                            <div class="pg-card-body">
+                                <h3>{post.title}</h3>
+                                <p>{post.description}</p>
+                            </div>
+                        </a>
+                    );
+                })}
+            </div>
+        ) : (
+            <div class="pg-empty">
+                <p>
+                    No project cases yet. Add blog posts with tag "projects" to
+                    see them here.
+                </p>
+            </div>
+        )}
 
         <PaginationNav
             currentPage={page}
@@ -260,7 +246,9 @@ const firstPageUrl = category
         text-decoration: none;
         color: inherit;
         margin-bottom: 40px;
-        transition: box-shadow 0.3s ease, transform 0.3s ease;
+        transition:
+            box-shadow 0.3s ease,
+            transform 0.3s ease;
     }
     .pg-feature:hover {
         transform: translateY(-4px);
