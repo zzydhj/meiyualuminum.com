@@ -6,6 +6,7 @@ import BackToTop from "../components/BackToTop.astro";
 import InquiryModal from "../components/InquiryModal.astro";
 import "../styles/global.css";
 import { DEFAULT_LANG, buildAlternates, type Lang } from "../lib/i18n";
+import { companyFacts } from "../lib/companyProfile";
 
 interface Props {
   pageTitle: string;
@@ -37,7 +38,10 @@ interface Props {
 const {
   pageTitle,
   headingTitle,
-  description = "MEIYU Aluminum Industry Co., Ltd. — direct factory of architectural aluminium ceiling tiles, linear strip ceilings, wall cladding and facade panels in Guangdong, China.",
+  // 默认描述（页没传 description 时才用）：公司名按 2026-12-26 口径写完整注册法人名，
+  // 整串因此多 11 个字符，所以把 “architectural” 与 “linear” 两个修饰词剔了——
+  // meta description 超 160 字 Google 会截断（docs/static-seo-len.py 量的是渲染后的值）。
+  description = "MEIYU (Dongguan) Aluminum Industry Co., Ltd. — direct factory of aluminium ceiling tiles, strip ceilings, wall cladding and facade panels in Guangdong.",
   canonicalURL = new URL(Astro.url.pathname, Astro.site).href,
   type = "website",
   pubDate,
@@ -55,7 +59,9 @@ const {
 // 自动生成 hreflang：手动传入 alternates 时优先用，否则从当前 URL 路径生成
 const alternates = alternatesProp ?? buildAlternates(Astro.url.pathname);
 
-const siteName = "Meiyu Aluminum";
+// 站点名从 companyProfile.ts 取（全站唯一源）：以前这里写死一份 "Meiyu Aluminum"，
+// 而 3 个 3D 指南写的是 "MEIYU Aluminum"，同一个字段两种大小式。
+const siteName = companyFacts.siteName;
 // <title> 的后缀单独开一个常量：它每页白占 17 个字符，而 Google 大约 60 字就截断，
 // 全站 109 页里有 54 页因此超长（首页甚至 110 字）。缩成 "MEIYU"（后缀共 8 字）
 // 后其中 38 页自动达标，不必去改已定的 SEO 目标词。
@@ -88,10 +94,14 @@ const SHARE_IMAGE_ALT =
 // 原 gaId / gtag 注入 / WhatsApp 点击上报一并删除；不再加载任何 googletagmanager 资源。
 
 // Organization JSON-LD (global, appears on every page)
+// name 用完整注册法人名（与证书原件一致），站点名降为 alternateName：
+// 爬虫读 Organization.name 当企业名，以前递的是 "Meiyu Aluminum"，
+// 与页脚署名、证书上的法人名三处各不相同——审计那条「规范公司英文名称」就是这个。
 const orgJsonLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
-  name: siteName,
+  name: companyFacts.name,
+  alternateName: siteName,
   url: siteUrl,
   logo: `${siteUrl}/favicon.svg`,
   sameAs: [

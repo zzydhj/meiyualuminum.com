@@ -16,6 +16,7 @@ import {
 } from "./seoBoardData";
 import type { Overrides, Row } from "./seoBoardData";
 import { intentColor, intentHint, intentLabel, resolveIntent } from "./seoBoardIntent";
+import { companyFacts } from "../lib/companyProfile";
 
 export type DrawerCtx = {
     row: Row;
@@ -148,7 +149,10 @@ export function openDrawer(ctx: DrawerCtx): void {
     const top = el("div", "sb-serp-top");
     top.appendChild(el("div", "sb-serp-fav", "MY"));
     const site = el("div", "sb-serp-site");
-    site.appendChild(el("b", undefined, "MEIYU Aluminium"));
+    // 预览里的站点名跟着真值走（companyFacts.siteName），不再另写一份字面量：
+    // 以前这里写的是 MEIYU Aluminium，而线上 og:site_name 是 Meiyu Aluminum，
+    // 看板预览与真实结果对不上，量出来的长度与品牌写法都会误导判断。
+    site.appendChild(el("b", undefined, companyFacts.siteName));
     site.appendChild(el("span", undefined, breadcrumb(r.url)));
     top.appendChild(site);
     serp.appendChild(top);

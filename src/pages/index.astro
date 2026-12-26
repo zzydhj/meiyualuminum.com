@@ -4,6 +4,7 @@ import FactoryTourRail from "../components/FactoryTourRail.astro";
 import OrderProcess from "../components/OrderProcess.astro";
 import { VG_COVERS } from "../lib/videoCovers";
 import { mediaUrl } from "../lib/mediaVersions";
+import { companyFacts } from "../lib/companyProfile";
 
 // R2 直链被 Cloudflare 边缘缓存一年，同名覆盖后边缘仍回旧字节，只能换缓存键。
 // 版本号的唯一来源是 src/lib/mediaVersions.ts 那张表（为什么要这么定、抬键规则、
@@ -34,7 +35,9 @@ const keywords = [
   "fluted aluminum panel",
   "PVDF coated aluminum",
   "building materials manufacturer",
-  "Meiyu Aluminum",
+  // 品牌词跟站点名同拼法（companyFacts.siteName）；meta keywords 大小写不影响排名，
+  // 但同一站内不该四种写法并存。
+  "MEIYU Aluminum",
 ];
 const heroTitle = "Aluminum Building Materials You Can Trust";
 const heroSubtitle =
@@ -137,7 +140,9 @@ const CERT_TEASERS = [
 const websiteJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  name: "Meiyu Aluminum",
+  // 站点名走 companyProfile.ts 这个唯一源（WebSite 的 name 是站点名，不是法人名；
+  // 法人名在 BaseLayout 的 Organization 里）。以前这里写死 "Meiyu Aluminum"。
+  name: companyFacts.siteName,
   url: Astro.site,
 };
 ---

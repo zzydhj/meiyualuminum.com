@@ -56,9 +56,12 @@ const IMG_TEAM = `${CDN}home/meiyu-engineer-architectural-3d-modeling-laser-scan
 // 而 docs/seo-audit.py 只查数据库页、不查静态页，所以从来没被报出来。
 // 2026-12-23 复查：上一轮“已修”其实仍剩 164 字（区间改单值后才降到这里），
 // 所以本轮把句子重排到 159 字，并把长度断言交给 docs/static-seo-len.py。
+// 2026-12-26：公司名按业主口径换成完整注册法人名，整串 +11 字；为不掉进 160 以上
+// 被 Google 截断，把 “established” 缩为 “est.”、“and 9” 改逗号、“Guangdong, China”
+// 只留 “Guangdong”（地址已由数据条与正文给出），实测 153 字。
 const pageTitle = "About Our Aluminium Ceiling & Facade Plant";
 const pageDescription =
-    "MEIYU Aluminum Industry Co., Ltd. — established 2017, 30,000 m² plant and 9 production lines in Guangdong, China. Ceiling tiles, strip ceilings, facade panels.";
+    "MEIYU (Dongguan) Aluminum Industry Co., Ltd. — est. 2017, 30,000 m² plant, 9 production lines in Guangdong. Ceiling tiles, strip ceilings, facade panels.";
 const keywords = [
     "about meiyu aluminum",
     "aluminum ceiling manufacturer",
@@ -467,7 +470,7 @@ const tourHooks = [
         eyebrow={`About ${companyFacts.brand} · Est. ${companyFacts.established} · Guangdong, China`}
         titleWhite="A Real Factory Behind"
         titleGold="Every Panel"
-        subtitle="MEIYU Aluminum Industry Co., Ltd. forms, perforates, coats and packs architectural aluminium ceiling and facade panels in our own plant — 30,000 m², 9 lines, and an engineering team that answers shop drawings, samples and quotations directly."
+        subtitle="MEIYU (Dongguan) Aluminum Industry Co., Ltd. forms, perforates, coats and packs architectural aluminium ceiling and facade panels in our own plant — 30,000 m², 9 lines, and an engineering team that answers shop drawings, samples and quotations directly."
         stats={heroStats}
         flush
         crumb={{

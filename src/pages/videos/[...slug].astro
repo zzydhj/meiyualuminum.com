@@ -19,7 +19,7 @@ import {
   youTubeThumb,
 } from "../../lib/youtube";
 import { currentLang } from "../../lib/i18n";
-import { responseTime } from "../../lib/companyProfile";
+import { companyFacts, responseTime } from "../../lib/companyProfile";
 
 // SSR 按需渲染
 export const prerender = false;
@@ -73,7 +73,8 @@ const videoJsonLd = {
   url: videoUrl,
   publisher: {
     "@type": "Organization",
-    name: "Meiyu Aluminum",
+    // 法人名取唯一源（与证书原件、页脚署名一致），不再是写死的站点短名。
+    name: companyFacts.name,
     logo: { "@type": "ImageObject", url: `${siteUrl}/favicon.svg` },
   },
 };

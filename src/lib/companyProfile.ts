@@ -19,9 +19,22 @@ export interface TermRow {
 /** 公司基础数据（About 页 Hero 数据条、页脚等处共用） */
 export const companyFacts = {
     // 2026-11-01 业主指令：对外全称按公司资料补上 Industry，本站长期用的是短版。
-    name: "MEIYU Aluminum Industry Co., Ltd.",
+    // 2026-12-26 业主指令：对外凡写公司名一律用完整注册法人名，城市括号不能省——
+    // 八份证书与检测报告原件上印的就是这个（MEIYU (DONGGUAN) ALUMINUM INDUSTRY CO., LTD. /
+    // 镁域（东莞）铝业有限公司），而站内以前用的是少了 (Dongguan) 的残缺名，买家拿
+    // 页脚署名去对证书会发现对不上（审计 P0「规范公司英文名称」抓的就是这个）。
+    // ⚠ 这不推翻 2026-10-27 的城市名禁令：地址、正文、alt、标题仍不得写东莞/佛山；
+    //   注册名里的城市是法人名称的一部分，不是厂址披露。例外只在这一整串里成立，
+    //   docs/stale-figure-gate.py 按「必须紧跟 MEIYU ( … ) Aluminum Industry Co., Ltd. 全式」放行。
+    name: "MEIYU (Dongguan) Aluminum Industry Co., Ltd.",
     brand: "MEIYU",
-    // 2026-10-27 业主指令：对外地址不再写城市（东莞/佛山禁用）。
+    // 站点名（og:site_name / WebSite 与 SearchAction 的 name）：不是法人名，不带城市括号。
+    // 以前在 BaseLayout / index.astro / 3 个 3D 指南里各写一份，且有 Meiyu / MEIYU、
+    // Aluminum / Aluminium 两种写法并存（线上 137 页 meta 写的是 Meiyu Aluminum），
+    // 现在收在这里一个值：MEIYU 全大写与证书图上一致，Aluminum 与域名一致。
+    siteName: "MEIYU Aluminum",
+    // 2026-10-27 业主指令：对外**地址**不再写城市（东莞/佛山在地址与正文里禁用）。
+    // 2026-12-26 补充：唯一例外是上面的注册法人名本身，那个括号是名字的一部分。
     // 2026-11-11 业主指令：成立年份 2011 → 2017，厂房 15,000 m² → 30,000–50,000 m²，产线 15 → 9。
     // 2026-12-23 业主指令：厂房面积改回单值 30,000 m²（实际就是三万平米左右；买家读区间会
     // 理解成「连自己厂房多大都不清楚」）。注意：仍不得拿面积当推算基数去推产能。

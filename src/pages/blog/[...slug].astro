@@ -8,7 +8,7 @@ import Tag from "../../components/Tag.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { supabase } from "../../lib/supabase";
 import { currentLang } from "../../lib/i18n";
-import { responseTime } from "../../lib/companyProfile";
+import { companyFacts, responseTime } from "../../lib/companyProfile";
 
 // SSR 按需渲染：不再预生成所有文章，请求时才查询并渲染
 export const prerender = false;
@@ -51,7 +51,8 @@ const articleJsonLd = {
   keywords: post.tags ?? [],
   publisher: {
     "@type": "Organization",
-    name: "Meiyu Aluminum",
+    // 法人名取唯一源（与证书原件、页脚署名一致），不再是写死的站点短名。
+    name: companyFacts.name,
     logo: { "@type": "ImageObject", url: `${siteUrl}/favicon.svg` },
   },
 };
