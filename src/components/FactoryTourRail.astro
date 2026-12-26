@@ -5,6 +5,12 @@
  * 为什么做成组件而不是往 index.astro 里加：首页已经 3288 行，再塞 200 行标记+样式
  * 只会更难维护。本组件自己查库、自己渲染、自己带样式，页面只写一行 <FactoryTourRail />。
  *
+ * 卡片下面为什么还要写一句说明（2026-12-26）：外部 AI 审计报「站上没有生产过程证据」，
+ * 实测原因不是它读不懂视频，而是这里每张卡只交付了 4 个词的标题（Step 02 | Laser Cutting
+ * — Panel Blanks），12 张卡 0 句说明。description 一直写在 videos 表里，但只有详情页与
+ * 标签页渲染，抽取正文的读者拿不到。说明句落在 .ft-cell **之外**：图片底部有烧录字幕，
+ * 再压一层文字就会撞车（业主 2026-11-07 定的「字幕与标题上下各占其位」口径必须保住）。
+ *
  * 数据来源：videos 表里 slug 以 factory- 开头的已发布自托管视频。
  * 排序按 slug 升序 = 工序顺序（01→12），**不按 pub_date** —— 12 条同一天上传，
  * 按日期排等于随机取，工序顺序会整个乱掉。
@@ -26,7 +32,7 @@ import { FACTORY_COVERS } from "../lib/videoCovers";
 
 const { data } = await supabase
   .from("videos")
-  .select("slug, title, video_url, duration")
+  .select("slug, title, video_url, duration, description")
   .eq("status", "published")
   .like("slug", "factory-*")
   .order("slug", { ascending: true });
@@ -152,6 +158,9 @@ const waHref = whatsappUrl(
                 {/* 标题压在画面底部渐变上：整帧可见后，烧录字幕与卡片标题上下各占其位，互不裁切 */}
                 <span class="ft-title">{s.title}</span>
               </div>
+              {/* 工序说明：落在图片外，买家与只读正文的抓取方都能拿到。
+                  三行封顶 + 预留等高，长短不一的描述不会撕出锯齿底边。 */}
+              {s.description && <p class="ft-note">{s.description}</p>}
             </a>
           ))}
         </div>
@@ -200,7 +209,11 @@ const waHref = whatsappUrl(
     const sync = () => {
       const max = rail.scrollWidth - rail.clientWidth - 2;
       if (prev) prev.disabled = rail.scrollLeft <= 2;
-      if (next) next.disabled = rail.scrollLeft >= max;
+      const atEnd = rail.scrollLeft >= max;
+      if (next) next.disabled = atEnd;
+      /* 末端撤掉右缘渐隐：滑到头已没有「更多」可提示，而这一层现在会压暗
+         最后一张卡的说明文字右端——改前压的是图，压字是加说明带之后的新副作用。 */
+      rail.closest('.ft')?.classList.toggle('ft-end', atEnd);
       // 计数器跟随最左可见卡片
       const left = rail.scrollLeft + 1;
       const idx = Math.max(0, cards.findIndex((c) => c.offsetLeft + c.offsetWidth > left));
@@ -516,6 +529,22 @@ const waHref = whatsappUrl(
     overflow: hidden;
   }
 
+  /* 图片下方的说明带：不属于画面层，所以放在 .ft-cell 外面。预留三行高度
+     （最长描述 69 字符，桌面一卡约 220px 宽占 2.1 行），长短不齐不会出现高低差；
+     超出三行只是视觉截断，DOM 里仍是完整句子。 */
+  .ft-note {
+    margin: 0.5rem 0 0;
+    min-height: calc(3 * 1.45 * 0.76rem);
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.76rem;
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
   .ft-card:focus-visible {
     outline: 2px solid #c0a882;
     outline-offset: 3px;
@@ -530,6 +559,11 @@ const waHref = whatsappUrl(
     height: 100%;
     background: linear-gradient(90deg, transparent, #110e0b);
     pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+
+  .ft.ft-end .ft-fade {
+    opacity: 0;
   }
 
   /* ── 收尾：与模块头一样居中（用户指定 2026-10-13）── */

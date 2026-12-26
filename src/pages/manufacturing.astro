@@ -7,6 +7,7 @@
  * 公差与涂层的实际边界。数字仍只取 companyFacts，附录 A 没有的一律写成不带数字的能力句。
  */
 import DocPage from "../layouts/DocPage.astro";
+import FactoryProcessIndex from "../components/FactoryProcessIndex.astro";
 import { companyFacts } from "../lib/companyProfile";
 ---
 
@@ -104,6 +105,11 @@ import { companyFacts } from "../lib/companyProfile";
         zone needs, rather than one bulk bundle. Perimeter trim is quoted as a
         linear metre run, not a piece count.
     </p>
+
+    {/* 工序影像索引：本页以前只字未提自己厂里有 12 条工序片，
+        而“有没有生产过程证据”正是技术评审在这页找的东西。数据、
+        文案、样式全在组件里，页面只挂一行。 */}
+    <FactoryProcessIndex />
 
     <h2>Quality control</h2>
     <ul>

@@ -1,0 +1,163 @@
+---
+/**
+ * FactoryProcessIndex.astro — 制造页的工序影像索引（文字版生产证据）
+ *
+ * 为什么单独做一个组件而不是往 manufacturing.astro 里写死：数据在 videos 表里，
+ * 增删一条工序片应该只改数据库，不该动模板；同时首页的 FactoryTourRail 是横滑卡片，
+ * 形态是「逛」，本页要的是「查」——采购技术评审需要一列能逐行读完的工序-说明-链接，
+ * 两种形态共用一个组件反而互相牵制，所以各做一个，各自查库各自带样式。
+ *
+ * 这一节是 2026-12-26 为「外部 AI 读不到生产视频」补的：实测 /manufacturing/ 上
+ * <video> 0 个、/videos/ 内链 0 个、factory- 字样 0 处，而 12 条工序片当时只出现在
+ * 首页卡带（每卡仅 4 词标题）与 /videos/ 第 2 页。审计读哪页都不会看见它们。
+ * 所以这里刻意用普通 <ol> + 完整句子：不靠横滑、不靠 JS、不靠 alt，正文抽取就能读到。
+ *
+ * 数字纪律：只写表里真实存在的条数与工序名；不写时长（duration 为空）、不写拍摄日期、
+ * 不写机台型号与数量（附录 A 未授权）、不把 clip 说成质检记录。
+ */
+import { supabase } from "../lib/supabase";
+import { isSelfHostedVideo } from "../lib/videoSource";
+
+const { data } = await supabase
+    .from("videos")
+    .select("slug, title, description, video_url")
+    .eq("status", "published")
+    .like("slug", "factory-*")
+    .order("slug", { ascending: true });
+
+// slug 升序 = 工序顺序（01→12），与首页工序带同一口径：同一天上传，按日期排等于随机。
+const steps = (data ?? [])
+    .filter((v) => isSelfHostedVideo(v.video_url))
+    .map((v, i) => ({ ...v, n: String(i + 1).padStart(2, "0") }));
+
+const total = steps.length;
+---
+
+{total > 0 && (
+    <>
+        <h2>Filmed on our own line</h2>
+        <p>
+            {total} clips, one per stage, in production order — cut blank to
+            crated panel. Each was filmed in our own plant, so the sequence
+            below is the sequence your order moves through. What each clip
+            shows, in words:
+        </p>
+        <ol class="dpi-list">
+            {steps.map((s) => (
+                <li class="dpi-row">
+                    <span class="dpi-step">{s.n}</span>
+                    <span class="dpi-body">
+                        <a class="dpi-title" href={`/videos/${s.slug}/`}>
+                            {s.title}
+                        </a>
+                        {s.description ? (
+                            <span class="dpi-desc">{s.description}</span>
+                        ) : (
+                            <span class="dpi-desc">
+                                Watch the clip for what happens at this stage.
+                            </span>
+                        )}
+                    </span>
+                </li>
+            ))}
+        </ol>
+        <p class="dpi-note">
+            These clips document the process, not the measurement. Alloy and
+            temper, coating system, gauge and the tolerances we hold are
+            confirmed against your drawings and restated on the quotation; the
+            certificate and test-report originals are published on the{" "}
+            <a href="/certifications/">certifications page</a>, and the written
+            inspection stages we run before packing are listed above under{" "}
+            <strong>Quality control</strong>.
+        </p>
+        <p class="dpi-more">
+            Browse everything in the <a href="/videos/">video library</a>, or go
+            straight to the{" "}
+            <a href="/video-tags/Factory%20Tour/">factory tour set</a>.
+        </p>
+    </>
+)}
+
+<style>
+    /* 一列读得完的清单，不做卡片：这一节的目标读者是逐行核对的技术评审，
+       横滑带会把第 7 条之后藏到屏幕外——正是首页那种形态被漏掉的原因。 */
+    .dpi-list {
+        margin: 0 0 1.5rem;
+        padding: 0;
+        list-style: none;
+        border: 1px solid #eee6dc;
+        border-radius: 12px;
+        overflow: hidden;
+        background: #faf8f5;
+    }
+
+    .dpi-row {
+        display: flex;
+        gap: 0.85rem;
+        margin: 0;
+        padding: 0.8rem 1rem;
+        border-bottom: 1px solid #f0e9e0;
+    }
+
+    .dpi-row:last-child {
+        border-bottom: 0;
+    }
+
+    .dpi-step {
+        flex: 0 0 auto;
+        min-width: 2.1rem;
+        height: 2.1rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #fff;
+        border: 1px solid #e3d8c9;
+        border-radius: 50%;
+        color: #69574a;
+        font-size: 0.82rem;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .dpi-body {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+    }
+
+    .dpi-title {
+        color: #0d0950;
+        font-size: 0.95rem;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .dpi-title:hover {
+        text-decoration: underline;
+    }
+
+    .dpi-desc {
+        color: #64748b;
+        font-size: 0.86rem;
+        line-height: 1.65;
+    }
+
+    .dpi-note {
+        padding: 0.9rem 1rem;
+        background: #fbfaf8;
+        border-left: 3px solid #c0a882;
+        color: #475569;
+        font-size: 0.9rem;
+        line-height: 1.75;
+    }
+
+    .dpi-note strong {
+        color: #1e293b;
+    }
+
+    .dpi-more {
+        margin-top: 1rem;
+        color: #475569;
+        font-size: 0.9rem;
+    }
+</style>
