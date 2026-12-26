@@ -138,12 +138,12 @@ const certCards = [
     { n: "ISO 9001", s: "Quality management system" },
     { n: "CE", s: "EU conformity under the Construction Products Regulation" },
     {
-        n: "ASTM E84 Class A",
-        s: "Flame spread index 0–25, Steiner tunnel method",
+        n: "ASTM E84",
+        s: "Surface-burning classification, arranged per project for North American and Gulf specs",
     },
     {
-        n: "EN 13501-1 B-s1,d0",
-        s: "Reaction to fire: low smoke, no flaming droplets",
+        n: "EN 13501-1",
+        s: "Reaction to fire, classified on a test of the exact build-up",
     },
 ];
 
@@ -256,15 +256,15 @@ const evidenceIndex = [
         obtain: "Supplied with the submittal pack.",
     },
     {
-        item: "ASTM E84 Class A",
+        item: "ASTM E84 surface burning",
         asks: "What is the surface burning behaviour for a US or Gulf specification?",
-        scope: "Flame spread index 0–25 by the Steiner tunnel method. A North American result — it does not substitute for EN 13501-1.",
+        scope: "Steiner tunnel method, reported as a flame spread index. A North American result — it does not substitute for EN 13501-1, and the index we quote is the one the report for your build-up states.",
         obtain: "Test report on request — ask for the page that carries the result.",
     },
     {
-        item: "EN 13501-1 B-s1,d0",
+        item: "EN 13501-1 reaction to fire",
         asks: "What is the European reaction-to-fire class of the finished panel?",
-        scope: "European classification of the coated assembly. It does not substitute for an ASTM E84 result — we supply whichever your specification calls for, or both.",
+        scope: "European classification of the assembled, coated product — the metal alone is not the class. It does not substitute for an ASTM E84 result; we supply whichever your specification calls for, or both, naming the tested build-up.",
         obtain: "Report on request, naming the tested build-up.",
     },
     {
@@ -387,7 +387,7 @@ const faqs = [
     },
     {
         q: "Do the panels meet fire regulations?",
-        a: "Aluminium is non-combustible. Finished panels are supplied and tested to EN 13501-1 Class B-s1,d0 and ASTM E84 Class A. Test reports and the Declaration of Performance are provided on request at the quotation stage.",
+        a: "Aluminium itself is non-combustible, but a finished panel is classified as the build-up it is sold as — coating, backing and perforation all count. We supply an EN 13501-1 report for that build-up, and ASTM E84 where a North American specification asks, together with the Declaration of Performance, on request at the quotation stage.",
     },
     {
         q: "Which fire standard applies to my project — ASTM or EN?",

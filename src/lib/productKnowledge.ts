@@ -91,7 +91,7 @@ export const productKnowledge: Record<string, ProductKnowledge> = {
             "PVDF coating at the AAMA 2605 performance tier — 15-year standard-offer warranty",
             "Light for its stiffness: about 4 kg/m² at 1.5 mm and 8 kg/m² at 3.0 mm (calculated at 2 700 kg/m³)",
             "100% recyclable aluminium alloy — sustainable building material",
-            "Non-combustible substrate; declared ASTM E84 Class A and EN 13501-1 Class B-s1 for the coated product",
+            "Non-combustible substrate; the coated build-up is classified to EN 13501-1 on a test of that build-up",
             "Factory pre-fabrication ensures consistent quality and fast installation",
             "Compatible with concealed fix and face-fix subframe systems"
         ],
@@ -102,7 +102,7 @@ export const productKnowledge: Record<string, ProductKnowledge> = {
             { label: "Weight", value: "≈ gauge (mm) × 2.7 kg/m² — 2.0 mm ≈ 5.4, 3.0 mm ≈ 8.1 kg/m²" },
             { label: "Tensile Strength", value: "AA3003-H24 nominal ≈ 130 MPa minimum (material property, not a design value)" },
             { label: "Yield Strength", value: "AA3003-H24 nominal ≈ 115 MPa (material property, not a design value)" },
-            { label: "Fire Rating", value: "Substrate non-combustible; our declarations are ASTM E84 Class A and EN 13501-1 Class B-s1 for the coated product" },
+            { label: "Fire Rating", value: "Substrate non-combustible; the coated build-up is classified to EN 13501-1, and the class we quote is the one the report for that build-up states" },
             { label: "Wind Load Resistance", value: "Engineered and tested per project (ASTM E330 / EN 12150 basis) — not a fixed product rating" },
             { label: "Thermal Expansion", value: "2.4 × 10⁻⁵ /°C" },
             { label: "Sound Insulation", value: "A property of the assembled wall, not of the panel; test the build-up (ASTM E90 / ISO 10140)" },
@@ -142,7 +142,7 @@ export const productKnowledge: Record<string, ProductKnowledge> = {
             { type: "Sports Stadiums", whyUse: "Custom curved and angular panels create dynamic facades.", recommendedProducts: ["3.0mm PVDF folded panels", "Parametric CNC-cut panels"], keyBenefit: "Design freedom, high wind load resistance" },
             { type: "Hospitals & Healthcare", whyUse: "Smooth, non-porous surface is easy to clean and maintain.", recommendedProducts: ["2.0mm powder-coated (interior)", "PVDF panels (exterior)"], keyBenefit: "Hygienic, low maintenance, fire-rated" },
         ],
-        certifications: ["ISO 9001", "CE", "ASTM E84 Class A", "EN 13501-1 Class B-s1"],
+        certifications: ["ISO 9001", "CE", "EN 13501-1 fire classification"],
     },
 
     // ═══════════════════════════════════════════════════════════
@@ -172,7 +172,7 @@ export const productKnowledge: Record<string, ProductKnowledge> = {
             { label: "Carrier & Suspension", value: "Threaded hanger rod off the slab to a main carrier, a strip carrier clipped or hooked below it, and a perimeter angle at the wall; the assembly is completed with carrier splices, panel/end splices, retaining (fixing) clips and a joint profile at the seam. Wind-resistant carriers and extra clips are used on soffits and exposed elevations. Carrier profile and spacing are published by no supplier and are set per project on span, gauge and wind exposure [industry typical]" },
             { label: "Metal Per Square Metre", value: "≈ (developed width ÷ cover width) × gauge × 2.7. A 100 mm face with 15 mm legs at 0.6 mm lands near 2.1 kg/m² of ceiling — light, but not weightless, and the carrier grid has to carry it [derived]" },
             { label: "Openness & Joint Width", value: "No supplier publishes a standard joint width or openness ratio, because both follow from the section and the carrier chosen. Specify the gap on the drawing; anything quoted back as a catalogue figure is a guess" },
-            { label: "Fire Reaction", value: "Bare or anodised aluminium is A1 to EN 13501-1; a coated assembly is graded on that build-up, not on the metal. AS 1530.1 non-combustibility is the test Australian specifications ask for. Third-party certificates are issued per project on request" },
+            { label: "Fire Reaction", value: "Bare or anodised aluminium is non-combustible; a coated assembly is graded on that build-up, not on the metal. AS 1530.1 non-combustibility is the test Australian specifications ask for. Third-party certificates are issued per project on request" },
             { label: "Acoustic Behaviour", value: "Perforation with a geotextile or fleece backing is the only route to absorption; a solid strip reflects. Our perforated strip ceiling is supplied with black acoustic non-woven bonded at the factory; hole diameter, pattern and open area are project choices quoted from the drawing — an NRC or αw figure requires an EN ISO 354 test on that exact assembly, and none is claimed here" },
             // 只留通用算术：面积换米数是几何关系，不随报价变；损耗与配件数量已剔掉。
             { label: "Take-off Basis", value: "Ordered by the linear metre, cut to the run. Converting from an area is arithmetic, not a quotation: total metres = area ÷ strip face width (120 m² at 150 mm → 800 m), and perimeter trim is counted on the room perimeter. Cut surplus and the accessory set follow the chosen carrier and the site, so they are itemised on the quotation rather than assumed here" },
@@ -215,7 +215,7 @@ export const productKnowledge: Record<string, ProductKnowledge> = {
             { type: "Swimming Pools, Kitchens and Healthcare", whyUse: "Aluminium does not rot, swell or support mould, and a solid or wiped-clean strip has no ledge to collect dust — but pool air is chemically aggressive, so the coating and the corrosion class are what decide the build-up.", recommendedProducts: ["Post-form powder or anodised, sealed folded edges, EN 13964 humidity and corrosion class stated"], keyBenefit: "Durable and cleanable in continuous humidity" },
             { type: "Entrance Soffits, Canopies and Low Facade", whyUse: "An open-joint strip passes wind instead of loading it like a sealed panel, cannot oil-can, and screens the structure overhead — provided the finish and the carrier are specified for exposure.", recommendedProducts: ["Thicker-gauge extruded strip, PVDF finish, wind-resistant carriers and retaining clips"], keyBenefit: "Weather-tolerant linear soffit with no wind-loaded plane" },
         ],
-        certifications: ["ISO 9001", "CE", "ASTM E84 Class A", "EN 13501-1 Class B-s1"],
+        certifications: ["ISO 9001", "CE", "EN 13501-1 fire classification"],
     },
 
     // ═══════════════════════════════════════════════════════════
@@ -254,7 +254,7 @@ export const productKnowledge: Record<string, ProductKnowledge> = {
             { label: "Depth", value: "25 to 105 mm, paired with the face width rather than chosen freely — see the format table below. A wider face carries a shallower side and vice versa, which is how one coil width covers several looks" },
             { label: "Length", value: "Ordered to the run and installed one piece per line; where a plan is longer than a single length the break is designed in (a shadow gap, a pelmet or a change of direction) rather than butted and sleeved. Bent or curved pieces are a different conversation: the market keeps them under roughly 4 m per piece because longer radii distort [vendor-typical]" },
             { label: "Spacing", value: "50–300 mm centre-to-centre, but the achievable pitch is bounded by the carrier's punched slot spacing — ask what pitch the carrier is actually punched to before fixing a rhythm on the drawing" },
-            { label: "Fire Performance", value: "Bare aluminium is a non-combustible material, which is not the same as a finished-product classification. Our declarations are ASTM E84 Class A and EN 13501-1 B-s1,d0 for the coated product; an A2-s1,d0 line needs a test report naming that build-up" },
+            { label: "Fire Performance", value: "Bare aluminium is a non-combustible material, which is not the same as a finished-product classification. What we supply is the EN 13501-1 test report for the build-up you order; an A2-s1,d0 line needs a report naming that build-up, and we do not state one without it" },
             { label: "Acoustic NRC", value: "An open baffle absorbs very little on its own surface. Any single-number NRC belongs to a tested assembly — perforated faces, fleece or a backed cavity — and is not comparable without the test standard" },
             { label: "Flatness and Deflection", value: "No supplier in the 20 listings we studied published a flatness tolerance or a deflection limit. If the run is long, ask for the span, the thickness and the carrier pitch as one set of numbers" },
         ],
@@ -288,7 +288,7 @@ export const productKnowledge: Record<string, ProductKnowledge> = {
             { type: "Retail aisles and food courts", whyUse: "A run of identical baffles turns a long aisle into a direction; ordering each line as one length keeps that direction unbroken by a joint.", keyBenefit: "Unbroken lines along the length of the plan", recommendedProducts: ["Standard sections at close pitch", "Two-colour runs"] },
             { type: "Atria and double-height lobbies", whyUse: "From the floor below, only a deep section stays legible; the baffle field reads as the ceiling rather than as overhead clutter.", keyBenefit: "Depth gives the pattern presence at height", recommendedProducts: ["Extra deep sections", "Mixed depths for a wave"] },
         ],
-        certifications: ["ISO 9001", "CE", "ASTM E84 Class A", "EN 13501-1 B-s1,d0"],
+        certifications: ["ISO 9001", "CE", "EN 13501-1 fire classification"],
     },
 
     "aluminum-honeycomb-core-panel": {
@@ -305,7 +305,7 @@ export const productKnowledge: Record<string, ProductKnowledge> = {
             // [vendor-typical, unverified]：这是公司值，不是同行数据。
             { label: "Max Panel", value: "Up to 2 000 × 6 000 mm; beyond that a board is split and the joint designed in rather than made to arrive in one piece" },
             { label: "Weight", value: "Roughly 7 kg/m² for a 20 mm facade panel against about 8 kg/m² for a 3 mm solid sheet [vendor-typical]" },
-            { label: "Fire Rating", value: "All-aluminium cores argue for the top classes, but an A2 declaration needs a test report for the exact build-up; our own declarations are ASTM E84 Class A and EN 13501-1 Class B-s1 for the coated product" },
+            { label: "Fire Rating", value: "All-aluminium cores argue for the top classes, but an A2 declaration needs a test report for the exact build-up; we quote the class that report states, not the metal's own" },
             { label: "Acoustic STC", value: "A property of the assembled wall; single-number claims without a test standard are not comparable" },
         ],
         surfaceOptions: [
@@ -329,7 +329,7 @@ export const productKnowledge: Record<string, ProductKnowledge> = {
             { type: "High-Rise Curtain Wall", whyUse: "Ultra-light reduces dead load on mullions.", recommendedProducts: ["20mm PVDF face"], keyBenefit: "Deep-section stiffness at thin-sheet mass" },
             { type: "Interior Feature Walls", whyUse: "Maximum flatness for premium finishes.", recommendedProducts: ["10mm powder coated or stone veneer"], keyBenefit: "Ultra-flat, luxury materials" },
         ],
-        certifications: ["ISO 9001", "CE", "ASTM E84 Class A", "EN 13501-1 Class B-s1"],
+        certifications: ["ISO 9001", "CE", "EN 13501-1 fire classification"],
     },
 
     "aluminum-ceiling-tile": {
@@ -345,7 +345,7 @@ export const productKnowledge: Record<string, ProductKnowledge> = {
             { label: "Sizes", value: "300×300 / 300×600 / 600×600 / 600×1200mm" },
             { label: "Edge Profile", value: "Lay-in / Tegular / Clip-in" },
             { label: "Weight", value: "≈ 2.2 kg/m² at 0.8 mm and 3.2 kg/m² at 1.2 mm (calculated at 2 700 kg/m³)" },
-            { label: "Fire Rating", value: "Bare aluminium is non-combustible; our coated product is declared ASTM E84 Class A and EN 13501-1 Class B-s1" },
+            { label: "Fire Rating", value: "Bare aluminium is non-combustible; the coated product is classified to EN 13501-1 on a test of that build-up" },
             { label: "NRC", value: "Perforated + fleece tiles are quoted in the 0.5–0.75 region by suppliers [vendor-typical]; the rating belongs to the tested assembly, cavity included" },
             { label: "Humidity", value: "Up to 100% RH" },
             // 2026-11-01 只写通用参数：报价单里的「标配用量」（每平米几个吊点、每平米几米龙骨、
@@ -376,7 +376,7 @@ export const productKnowledge: Record<string, ProductKnowledge> = {
             { type: "Hospitals", whyUse: "Non-porous, resists bacteria and mold.", recommendedProducts: ["600×600 clip-in, solid"], keyBenefit: "Hygienic, cleanable" },
             { type: "Swimming Pools", whyUse: "100% moisture-proof.", recommendedProducts: ["600×600 powder coated"], keyBenefit: "Zero moisture damage" },
         ],
-        certifications: ["ISO 9001", "CE", "ASTM E84 Class A", "EN 13501-1 Class B-s1"],
+        certifications: ["ISO 9001", "CE", "EN 13501-1 fire classification"],
     },
 
     "aluminum-square-tube": {
@@ -389,7 +389,7 @@ export const productKnowledge: Record<string, ProductKnowledge> = {
             { label: "Sizes", value: "20×20 to 100×100mm" },
             { label: "Wall Thickness", value: "1.0 / 1.2 / 1.5 / 2.0 / 2.5 / 3.0mm" },
             { label: "Length", value: "3000 / 4000 / 6000mm" },
-            { label: "Fire Rating", value: "A1 (non-combustible)" },
+            { label: "Fire Rating", value: "Aluminium is non-combustible on its own, but a fully coated profile is classified as that build-up — the class we state is the one an EN 13501-1 report gives for it" },
         ],
         surfaceOptions: [
             { name: "Anodized", description: "Metallic finish, durable.", thickness: "10–25 μm", warranty: "Outside the coating warranty schedule; the oxide is UV-stable", suitableFor: ["Facade fins", "Screens", "Structural framing"] },
@@ -428,7 +428,7 @@ export const productKnowledge: Record<string, ProductKnowledge> = {
             { label: "Flute Depth", value: "5 / 10 / 15 / 20 / 25mm" },
             { label: "Width", value: "1000 / 1200mm" },
             { label: "Length", value: "Up to 6000mm" },
-            { label: "Fire Rating", value: "Non-combustible aluminium substrate; the finished board is classified on a test of that build-up — our declarations are ASTM E84 Class A and EN 13501-1 Class B-s1" },
+            { label: "Fire Rating", value: "Non-combustible aluminium substrate; the finished board is classified on a test of that build-up — we state the class the report gives, not the metal's own" },
         ],
         surfaceOptions: [
             { name: "PVDF", description: "Premium exterior, metallic/pearlescent.", thickness: "25–40 μm", warranty: "15-year standard offer", suitableFor: ["Exterior facades", "Coastal areas"] },
@@ -452,7 +452,7 @@ export const productKnowledge: Record<string, ProductKnowledge> = {
             { type: "Commercial Facades", whyUse: "Dynamic light-play changes all day.", recommendedProducts: ["Trapezoidal 50/15 PVDF metallic"], keyBenefit: "Distinctive identity" },
             { type: "Interior Feature Walls", whyUse: "Subtle texture without overwhelming.", recommendedProducts: ["Micro-flute 18/5 matte white"], keyBenefit: "Premium feel" },
         ],
-        certifications: ["ISO 9001", "CE", "ASTM E84 Class A"],
+        certifications: ["ISO 9001", "CE", "EN 13501-1 fire classification"],
     },
 
     "aluminum-skirting-board": {
@@ -467,7 +467,7 @@ export const productKnowledge: Record<string, ProductKnowledge> = {
             { label: "Wall Thickness", value: "1.0 / 1.2 / 1.5mm" },
             { label: "Length", value: "2500 / 3000 / 5800mm" },
             { label: "Profile Types", value: "Flat / Recessed / Curved / Clip-On" },
-            { label: "Fire Rating", value: "A1 (non-combustible)" },
+            { label: "Fire Rating", value: "Aluminium is non-combustible on its own, but a fully coated profile is classified as that build-up — the class we state is the one an EN 13501-1 report gives for it" },
             { label: "Moisture", value: "100% waterproof" },
         ],
         surfaceOptions: [
@@ -525,7 +525,7 @@ export const productKnowledge: Record<string, ProductKnowledge> = {
             { label: "Suspension", value: "Adjustable hangers to the structure; perimeter angle at the finished level; hanger spacing set by the span and any imposed load" },
             { label: "Deflection Limit", value: "EN 13964 requires the ceiling to be declared for load class and tested; project specifications commonly cap deflection between two hangers at L/200 to L/500 [standard]" },
             { label: "Acoustic Performance", value: "An open grid is not an absorber by itself — sound passes through it. Absorption comes from acoustic mesh, fabric-wrapped infill or treated plenum above, and must be tested to EN ISO 354 for the exact build-up before any NRC or αw figure is quoted" },
-            { label: "Fire Reaction", value: "Bare aluminium A1 (EN 13501-1). Where acoustic fleece or mesh is added, that material's class governs the assembly claim [standard]" },
+            { label: "Fire Reaction", value: "Bare aluminium is non-combustible. Where acoustic fleece or mesh is added, that material's class governs the assembly claim [standard]" },
             { label: "Corrosion Resistance", value: "Declared by class to EN 13964 (Tables 8–9); specify the class for the service environment [standard]" },
             { label: "Standard / Test Basis", value: "EN 13964 (suspended ceilings); ASTM E84 for North American flame-spread classification; ASTM C635 / E3090 for suspension-system load testing" },
         ],
@@ -564,7 +564,7 @@ export const productKnowledge: Record<string, ProductKnowledge> = {
             { type: "Gyms and Leisure Halls", whyUse: "High air movement and impact resistance; nothing to trap humidity above the ceiling.", recommendedProducts: ["100×100 mm, W15, H50 mm, PVDF"], keyBenefit: "Airflow and durability in humid halls" },
             { type: "Exhibition Halls and Airports", whyUse: "Long unbroken areas where rigging points and re-routing happen every season.", recommendedProducts: ["200×200 mm, W15, H80 mm, deeper section"], keyBenefit: "Full demountable access to the plenum" },
         ],
-        certifications: ["ISO 9001", "CE", "ASTM E84 Class A", "EN 13501-1 A1 (bare metal)"],
+        certifications: ["ISO 9001", "CE", "EN 13501-1 fire classification"],
     },
 
     // ═══════════════════════════════════════════════════════
@@ -595,7 +595,7 @@ export const productKnowledge: Record<string, ProductKnowledge> = {
             { label: "Panel Sizes", value: "600×600 / 600×1200 / 1200×1200 mm into a carrier grid, or cut to size from sheet formats up to 1220×2440 mm and larger; width up to 3 m [industry typical]" },
             { label: "Support System", value: "Lay-in or clip-in on a carrier grid, bolted rigid frames for long spans, or a perimeter tension profile for continuous roll mesh" },
             { label: "Edge Detail", value: "Folded and stiffened frame edge on panel mesh; hemmed or clamped edge on roll mesh — the edge decides whether the sheet hangs flat" },
-            { label: "Fire Reaction", value: "Bare aluminium classifies A1 to EN 13501-1; coated mesh is normally declared EN 13501-1 B-s1,d0, with ASTM E84 Class A for North American projects [standard]" },
+            { label: "Fire Reaction", value: "Bare aluminium is non-combustible [standard]; coated mesh is classified on a test of that build-up, and ASTM E84 can be arranged where a North American specification asks for it" },
             { label: "Acoustic Performance", value: "Mesh is acoustically transparent — it absorbs almost nothing on its own. Perforated mesh backed with acoustic tissue (commonly around 0.2 mm glass-fibre non-woven) or an absorber laid above is what produces a result; any NRC or αw must be tested to EN ISO 354 for that build-up" },
             { label: "Corrosion & Contact", value: "Aluminium does not rust, but where it contacts carbon steel in damp air, specify isolation — galvanic couples are a real failure mode in humid spaces [standard practice]" },
             { label: "Standard / Test Basis", value: "EN 13964 (suspended ceilings: dimensions, tolerances, declared load classes); EN 13501-1 (reaction to fire); EN ISO 354 / 11654 (sound absorption); ASTM E84" },
@@ -635,7 +635,7 @@ export const productKnowledge: Record<string, ProductKnowledge> = {
             { type: "Exhibition and Cultural Spaces", whyUse: "Backlit and draped mesh gives depth and lets rigging points stay usable between shows.", recommendedProducts: ["Roll mesh in a perimeter tension profile"], keyBenefit: "Continuous unbroken surface, re-tensionable" },
             { type: "Semi-External Canopies", whyUse: "Aluminium mesh tolerates weather, passes wind pressure and stays non-combustible at ground level.", recommendedProducts: ["PVDF-finished expanded mesh, framed panels"], keyBenefit: "Durability with a 15-year coating warranty (standard offer)" },
         ],
-        certifications: ["ISO 9001", "CE", "ASTM E84 Class A", "EN 13501-1 A1 (bare metal)"],
+        certifications: ["ISO 9001", "CE", "EN 13501-1 fire classification"],
     },
 
     // ═══════════════════════════════════════════════════════
@@ -669,7 +669,7 @@ export const productKnowledge: Record<string, ProductKnowledge> = {
             { label: "Flatness & Tolerances", value: "Face flatness to about ±0.2 mm and edge straightness within a few millimetres on a production board; the tolerance must be declared on the submittal, because flatness is the reason this product is chosen [industry typical]" },
             { label: "Edge Detail", value: "Four-side folded edge forming a cassette that hooks onto concealed carriers; open or sealed joints to the design" },
             { label: "Suspension", value: "Aluminium carriers with concealed hook-on clips, or an aluminium channel sub-frame on adjustable hangers; spacing set by board span and imposed load" },
-            { label: "Fire Reaction", value: "The skins and the core are each non-combustible, but it is the assembled board that gets classified, and the adhesive system and any backing are part of that build-up. What we declare is ASTM E84 Class A and EN 13501-1 Class B-s1 for the coated product; an A2-s1,d0 classification for a laminated board requires a test report naming that exact build-up, and we will not state one without it" },
+            { label: "Fire Reaction", value: "The skins and the core are each non-combustible, but it is the assembled board that gets classified, and the adhesive system and any backing are part of that build-up. What we provide is an EN 13501-1 test report for the exact build-up; an A2-s1,d0 classification for a laminated board requires a test report naming that exact build-up, and we will not state one without it" },
             { label: "Acoustic Performance", value: "A solid honeycomb board reflects sound — it is a barrier, not an absorber. Perforated-face acoustic boards use the core cells as a resonator behind the perforated skin, but any NRC or αw figure must be tested to EN ISO 354 on the exact build-up before it is quoted" },
             { label: "Thermal Behaviour", value: "The sealed core cells restrict air movement inside the panel, giving a honeycomb board more thermal resistance than a single metal sheet — useful where a soffit sees sun [industry typical]" },
             { label: "Standard / Test Basis", value: "EN 13964 (suspended ceiling systems); EN 13501-1 (reaction to fire); EN ISO 354 / 11654 (sound absorption); ASTM E84; ASTM E3090/E3090M for suspension-system load testing" },
@@ -709,7 +709,7 @@ export const productKnowledge: Record<string, ProductKnowledge> = {
             { type: "Hospitals & Clean Spaces", whyUse: "A true flat plane does not collect dust on ledges and wipes down; no open grid or fine mesh to harbour it either.", recommendedProducts: ["15 mm, scrub-resistance powder finish"], keyBenefit: "Cleanable, joint-minimal surface" },
             { type: "Canopies & Semi-External Soffits", whyUse: "The sandwich insulates and stays dimensionally stable outdoors, and PVDF holds colour under sun and rain.", recommendedProducts: ["20 mm PVDF boards, sealed folded edges"], keyBenefit: "Weather-stable large soffit in one plane" },
         ],
-        certifications: ["ISO 9001", "CE", "ASTM E84 Class A", "EN 13501-1 Class B-s1"],
+        certifications: ["ISO 9001", "CE", "EN 13501-1 fire classification"],
     },
     "round-tube-baffle-ceiling": {
         categorySlug: "round-tube-baffle-ceiling",
@@ -734,7 +734,7 @@ export const productKnowledge: Record<string, ProductKnowledge> = {
             { label: "Carrier & Suspension", value: "The carrier runs above the tubes at the slit line and is hidden by the tubes themselves: folded tabs slot into it, or the ears are bolted to a C-channel or hat carrier" },
             { label: "Metal Per Square Metre", value: "≈ (π·D ÷ pitch) × gauge × 2 700. A Ø60 tube at 100 mm pitch and 0.8 mm is about 3.7 kg/m² — an open ceiling is not automatically light [derived]" },
             { label: "Straightness", value: "The governing tolerance: coil camber must be stretcher-levelled out, a limit declared on the submittal, and the run checked with a taut line rather than by eye" },
-            { label: "Fire Reaction", value: "Bare or anodised aluminium is A1 to EN 13501-1; coated assemblies normally A2-s1,d0 on test of that build-up. ASTM E84 Class A (FSI 0–25)" },
+            { label: "Fire Reaction", value: "Bare or anodised aluminium is non-combustible; coated assemblies are classified on test of that build-up; ASTM E84 surface-burning classification can be arranged where a North American specification asks for it" },
             { label: "Acoustic Behaviour", value: "An open tube ceiling is a screen, not an absorber — sound passes through it. Perforated tube plus fleece is the only real route, and needs an EN ISO 354 test on that assembly" },
             { label: "Finish Route", value: "Powder, PVDF, wood-grain or stone transfer, anodised. Coating before forming leaves bare metal at the slit edges; coating after forming hides it" },
             { label: "Standard / Test Basis", value: "EN 13964 · EN 13501-1 · EN ISO 354 / EN ISO 11654 · ASTM E84 · ASTM E3090/E3090M (suspension load testing)" },
@@ -774,7 +774,7 @@ export const productKnowledge: Record<string, ProductKnowledge> = {
             { type: "Offices, Lobbies & Restaurants", whyUse: "The curved face gives a warmer, less industrial linear look than a rectangular baffle, and acoustics can be added by perforating the tube.", recommendedProducts: ["Perforated 50–60 mm tubes with fleece lining, wood-grain or anodised"], keyBenefit: "Feature line with an optional acoustic route" },
             { type: "Outdoor Canopies & Building Entrances", whyUse: "An open ceiling does not trap wind or moisture and cannot oil-can the way a soffit panel does; with the right gauge and anti-wind clips it works as an entrance canopy.", recommendedProducts: ["Thicker gauge extruded tube on a bolted C-channel carrier, PVDF finish, anti-wind clips"], keyBenefit: "Weather-tolerant linear soffit with no wind-trapped plane" },
         ],
-        certifications: ["ISO 9001", "CE", "ASTM E84 Class A", "EN 13501-1 Class B-s1"],
+        certifications: ["ISO 9001", "CE", "EN 13501-1 fire classification"],
     },
     "teardrop-shape-baffle-ceiling": {
         categorySlug: "teardrop-shape-baffle-ceiling",
@@ -798,7 +798,7 @@ export const productKnowledge: Record<string, ProductKnowledge> = {
             { label: "Blade Spacing", value: "There is no standard pitch — centres are set on the reflected ceiling plan and are fully adjustable. Ask for the setting-out drawing rather than a catalogue number; no supplier publishes a fixed spacing" },
             { label: "Suspension", value: "Threaded hanger rod to a main carrier, a spring or triangular carrier bar that the blades clip into, and edge hangers at the perimeter. Each blade is retained individually [industry typical]" },
             { label: "Openness", value: "An open linear system: whatever is above stays visible between the blades, so the slab, ducts and tray should be painted one dark tone or the finish will read as clutter" },
-            { label: "Fire Reaction", value: "Bare or anodised aluminium is A1 to EN 13501-1; coated assemblies are normally A2-s1,d0 on test of that build-up, since the coating is the only combustible element. ASTM E84 Class A (FSI 0–25)" },
+            { label: "Fire Reaction", value: "Bare or anodised aluminium is non-combustible; coated assemblies are classified on test of that build-up, since the coating is the only combustible element; ASTM E84 can be arranged where a North American specification asks for it" },
             { label: "Acoustic Behaviour", value: "A blade ceiling is a screen, not an absorber — sound passes between the blades and reflects off what is above. Perforated blade plus fleece is the only route to a figure, and it must be measured to EN ISO 354 on that assembly" },
             { label: "Curved and Radial Work", value: "Radial, spiral and arched ceilings are shown throughout the trade, but whether a given layout is achieved by fanning straight blades or by bent blades is a shop decision — confirm which one the drawing requires" },
             { label: "System Compatibility", value: "Runs on the same carrier and hanger family as round tube, square tube, U-baffle and open cell ceilings, so mixed-section schemes are normal [industry typical]" },
@@ -839,7 +839,7 @@ export const productKnowledge: Record<string, ProductKnowledge> = {
             { type: "Offices and Showrooms", whyUse: "It hides the slab while leaving the services where they are, so a fit-out can keep its ductwork and still look resolved.", recommendedProducts: ["50 × 150 mm blades, white or grey powder"], keyBenefit: "Screened services, cheap access, no sealed ceiling" },
             { type: "Entrance Canopies and Soffits", whyUse: "An open ceiling cannot trap wind pressure or condensation the way a sealed soffit panel does; with PVDF and a bolted carrier it works outdoors.", recommendedProducts: ["Thicker-gauge blades, PVDF finish, bolted carrier with anti-wind fixings"], keyBenefit: "Weather-tolerant linear soffit with no wind-loaded plane" },
         ],
-        certifications: ["ISO 9001", "CE", "ASTM E84 Class A", "EN 13501-1 Class B-s1"],
+        certifications: ["ISO 9001", "CE", "EN 13501-1 fire classification"],
     },
 
     // ═══════════════════════════════════════════════════════
@@ -862,7 +862,7 @@ export const productKnowledge: Record<string, ProductKnowledge> = {
             "Rear fixing provision — brackets, cleats and hanging ears — formed or welded with the panel and shown on the shop drawing",
             "Open or closed joint is a system decision taken before manufacture: it changes the build-up, the membrane line and the cost",
             "PVDF coating at the AAMA 2605 performance tier — 15-year standard-offer warranty",
-            "Non-combustible metal surface; our declarations are ASTM E84 Class A and EN 13501-1 B-s1,d0 for the coated product",
+            "Non-combustible metal surface; the coated build-up is classified to EN 13501-1 on a test of that build-up",
             "Insulated build-ups are factory-bonded over a mineral wool or polyurethane core; the core ladder and its lambda are set per project, because they follow from the wall's thermal and fire targets",
             "A drained, back-ventilated cavity is the default exterior detail — the weather line sits behind the panels, not on them",
         ],
@@ -871,7 +871,7 @@ export const productKnowledge: Record<string, ProductKnowledge> = {
             { label: "Panel Format", value: "Cut to the project drawing; 300 × 300 to 600 × 1200 mm is our standard working envelope, and the single-piece bound is our 2000 × 6000 mm company ceiling — on a cored panel the practical limit is the total thickness, the skin gauge and how it is lifted, so larger areas are a designed split" },
             { label: "Edge / Form", value: "Cassette folds, welded returns and square-corner mitres per the elevation; curved panels formed to the model" },
             { label: "Weight", value: "gauge (mm) × 2.7 kg/m² — 1.0 mm ≈ 2.7, 1.5 mm ≈ 4.05 kg/m² of skin [calculated at 2 700 kg/m³]; add core and rear layer for a sandwich" },
-            { label: "Fire", value: "Aluminium is not a fuel. Our declarations are ASTM E84 Class A and EN 13501-1 B-s1,d0; a cored build-up is classified as an assembly, and an A2 declaration needs a test report for that exact construction — we do not quote a class we have not tested" },
+            { label: "Fire", value: "Aluminium is not a fuel. A cored build-up is classified as an assembly, and we state a class only against a test report for that exact construction — EN 13501-1 and, where a North American specification asks, ASTM E84 reports are issued per build-up on request" },
             { label: "Thermal", value: "A U-value belongs to the assembled wall, not to a panel. Core resistance is R = d / λ using the λ published for the specified core [vendor-typical]; the cavity, brackets and cut edges are the facade engineer's part of the sum" },
             { label: "Thermal Movement", value: "2.4 × 10⁻⁵ per °C — allow roughly 3 mm per metre of span per 100 °C of surface swing [calculated]; the subframe and joint absorb it, the skin cannot" },
             { label: "Wind Load", value: "Engineered and tested per project against the design pressure and the actual module size — not a fixed product rating" },
@@ -915,6 +915,6 @@ export const productKnowledge: Record<string, ProductKnowledge> = {
             { type: "Transit and Civic Linings", whyUse: "Stations, airports and public interiors need a surface that cleans, resists vandalism and answers a fire question — all-aluminium build-ups with a declared coating classification are the argument that gets metal specified overhead as well as on the wall.", recommendedProducts: ["Aluminium honeycomb facade panels", "Perforated skins over acoustic backing"], keyBenefit: "Cleanable, stiff, declared fire behaviour" },
             { type: "Entrance Soffits, Canopies and Plant Screens", whyUse: "The soffit is the most-exposed horizontal in the building — sun on the face, water behind it, and every deviation visible from below. Formed aluminium with the right coating tier and a drained cavity is the combination that lasts.", recommendedProducts: ["PVDF-finished panels, bolted anti-wind fixings", "Perforated panels for screened plant"], keyBenefit: "Weather-tolerant plane with wind and drainage detailed" },
         ],
-        certifications: ["ISO 9001", "CE", "ASTM E84 Class A", "EN 13501-1 B-s1,d0"],
+        certifications: ["ISO 9001", "CE", "EN 13501-1 fire classification"],
     },
 };

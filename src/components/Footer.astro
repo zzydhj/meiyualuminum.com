@@ -32,10 +32,8 @@ const year = new Date().getFullYear();
         />
       </div>
 
-      {
-        /* 只保留已核实的真实账号。宁可不放，也不要留一排 href="#" 的空图标：
-           买家点半天没反应，读作“这个站没人维护”。加账号在下方添一个 <a> 即可。 */
-      }
+      {/* 只保留已核实的真实账号。宁可不放，也不要留一排 href="#" 的空图标：
+           买家点半天没反应，读作“这个站没人维护”。加账号在下方添一个 <a> 即可。 */}
       <div class="my-ft-socials">
         <a
           class="soc--yt"
@@ -43,28 +41,25 @@ const year = new Date().getFullYear();
           target="_blank"
           rel="noopener noreferrer"
           aria-label="YouTube"
-          ><svg viewBox="0 0 24 24"
-            ><path
-              d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58 2.78 2.78 0 0 0 1.95 1.96C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58zM9.75 15.02V8.98L15.5 12l-5.75 3.02z"
-            ></path></svg
-          ></a
         >
-        {
-          /* LinkedIn：当前给的是个人档案（/in/）。若以后建了公司主页（/company/），
-             只需换 href，图标不动。 */
-        }
+          <svg viewBox="0 0 24 24">
+            <path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58 2.78 2.78 0 0 0 1.95 1.96C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58zM9.75 15.02V8.98L15.5 12l-5.75 3.02z"></path>
+          </svg>
+        </a>
+        {/* LinkedIn：当前给的是个人档案（/in/）。若以后建了公司主页（/company/），
+             只需换 href，图标不动。 */}
         <a
           class="soc--li"
           href="https://www.linkedin.com/in/william-wei-meiyu-aluminum/"
           target="_blank"
           rel="noopener noreferrer"
           aria-label="LinkedIn"
-          ><svg viewBox="0 0 24 24"
-            ><path
-              d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7H10V9h4v1.76A6 6 0 0 1 16 8zM2 9h4v12H2z"
-            ></path><circle cx="4" cy="4" r="2"></circle></svg
-          ></a
         >
+          <svg viewBox="0 0 24 24">
+            <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7H10V9h4v1.76A6 6 0 0 1 16 8zM2 9h4v12H2z"></path>
+            <circle cx="4" cy="4" r="2"></circle>
+          </svg>
+        </a>
         <!-- TikTok -->
         <a
           class="soc--tt"
@@ -72,24 +67,22 @@ const year = new Date().getFullYear();
           target="_blank"
           rel="noopener noreferrer"
           aria-label="TikTok"
-          ><svg viewBox="0 0 24 24"
-            ><path
-              d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.34 6.34 0 0 0-6.13 6.33 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.01-.06z"
-            ></path></svg
-          ></a
         >
+          <svg viewBox="0 0 24 24">
+            <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.34 6.34 0 0 0-6.13 6.33 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.01-.06z"></path>
+          </svg>
+        </a>
         <a
           class="soc--wa"
           href={`https://wa.me/${waNumber}`}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="WhatsApp"
-          ><svg viewBox="0 0 24 24"
-            ><path
-              d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"
-            ></path></svg
-          ></a
         >
+          <svg viewBox="0 0 24 24">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"></path>
+          </svg>
+        </a>
       </div>
     </div>
 
@@ -104,11 +97,9 @@ const year = new Date().getFullYear();
         </p>
       </div>
 
-      {
-        /* Products：全部指向真实存在的分类页。以前六行文案不同但 href 全指 /products/，
+      {/* Products：全部指向真实存在的分类页。以前六行文案不同但 href 全指 /products/，
           对买家是误导（看着像六个入口，点进去是同一个页），对 Google 是六个重复链接。
-          用表达式注释而不是 HTML 注释：后者会随页面源码发给访客。 */
-      }
+          用表达式注释而不是 HTML 注释：后者会随页面源码发给访客。 */}
       <div class="my-ft-col">
         <h4>Products</h4>
         <ul>
@@ -128,11 +119,13 @@ const year = new Date().getFullYear();
             <a href="/categories/open-cell-ceiling/">Open Cell Ceilings</a>
           </li>
           <li>
-            <a href="/categories/aluminum-honeycomb-core-panel/"
-              >Honeycomb Panels</a
-            >
+            <a href="/categories/aluminum-honeycomb-core-panel/">
+              Honeycomb Panels
+            </a>
           </li>
-          <li><a href="/categories/">All Categories</a></li>
+          <li>
+            <a href="/categories/">All Categories</a>
+          </li>
         </ul>
       </div>
 
@@ -140,21 +133,33 @@ const year = new Date().getFullYear();
       <div class="my-ft-col">
         <h4>Company</h4>
         <ul>
-          <li><a href="/about/">About MEIYU</a></li>
-          <li><a href="/manufacturing/">Manufacturing</a></li>
-          <li><a href="/certifications/">Certifications</a></li>
-          {
-            /* 2026-10-30 新增售后页：买家在页脚找的就是 warranty / support 这类行，
-              而这一栏本身已经堆了六个公关页，所以只加一行而不拆新栏。 */
-          }
-          <li><a href="/after-sales/">After-Sales &amp; Warranty</a></li>
-          <li><a href="/project-gallery/">Project Gallery</a></li>
-          {
-            /* 2026-10-30 灵感库：与 Project Gallery 同栏，买家在页脚找「看东西」的入口 */
-          }
-          <li><a href="/inspiration/">Design Inspiration</a></li>
-          <li><a href="/blog/">Blog &amp; News</a></li>
-          <li><a href="/careers/">Careers</a></li>
+          <li>
+            <a href="/about/">About MEIYU</a>
+          </li>
+          <li>
+            <a href="/manufacturing/">Manufacturing</a>
+          </li>
+          <li>
+            <a href="/certifications/">Certifications</a>
+          </li>
+          {/* 2026-10-30 新增售后页：买家在页脚找的就是 warranty / support 这类行，
+              而这一栏本身已经堆了六个公关页，所以只加一行而不拆新栏。 */}
+          <li>
+            <a href="/after-sales/">After-Sales &amp; Warranty</a>
+          </li>
+          <li>
+            <a href="/project-gallery/">Project Gallery</a>
+          </li>
+          {/* 2026-10-30 灵感库：与 Project Gallery 同栏，买家在页脚找「看东西」的入口 */}
+          <li>
+            <a href="/inspiration/">Design Inspiration</a>
+          </li>
+          <li>
+            <a href="/blog/">Blog &amp; News</a>
+          </li>
+          <li>
+            <a href="/careers/">Careers</a>
+          </li>
         </ul>
       </div>
 
@@ -163,21 +168,24 @@ const year = new Date().getFullYear();
         <h4>Contact Us</h4>
         <ul class="my-ft-contact">
           <li>
-            <span class="ic" aria-hidden="true">📍</span><span
-              >{companyFacts.location}</span
-            >
+            <span class="ic" aria-hidden="true">
+              📍
+            </span>
+            <span>{companyFacts.location}</span>
           </li>
           <li>
-            <span class="ic" aria-hidden="true">📞</span><a
-              href={`tel:${companyFacts.phone.replace(/\s/g, "")}`}
-            >
+            <span class="ic" aria-hidden="true">
+              📞
+            </span>
+            <a href={`tel:${companyFacts.phone.replace(/\s/g, "")}`}>
               {companyFacts.phone}
             </a>
           </li>
           <li>
-            <span class="ic" aria-hidden="true">📧</span><a
-              href={`mailto:${companyFacts.email}`}>{companyFacts.email}</a
-            >
+            <span class="ic" aria-hidden="true">
+              📧
+            </span>
+            <a href={`mailto:${companyFacts.email}`}>{companyFacts.email}</a>
           </li>
         </ul>
       </div>
@@ -186,37 +194,37 @@ const year = new Date().getFullYear();
       <div class="my-ft-cta-box">
         <strong>Contact MEIYU</strong>
         <p>
-          Leave us a message for a quote or sample panels. We reply within {
-            responseTime
-          }.
+          Leave us a message for a quote or sample panels. We reply within{" "}
+          {responseTime}.
         </p>
         <div class="my-ft-cta-btns">
           <a href="/contact/" class="my-ft-cta-btn primary">
-            <svg viewBox="0 0 24 24"
-              ><path
-                d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"
-              ></path></svg
-            >
+            <svg viewBox="0 0 24 24">
+              <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"></path>
+            </svg>
             Get a Quote
           </a>
         </div>
       </div>
     </div>
 
-    {
-      /* 认证徽章：只渲染 companyProfile.certBadges（对齐附录 A）。
-         原先硬写的 “SGS Tested” 与 “15+ Years Experience” 已删：前者无报告依据，
-         后者当时与 2015 年成立不符。成立年份 2026-10-27 改 2011、2026-11-11 再改 2017（至今约 9 年），
-         但不自动恢复该徽章：年限属营销措辞，要写就写可核对的 “Established 2017”。
-         这整段是内部修订记录，不能出现在公开源码里，所以用表达式注释。 */
-    }
+    {/* 认证徽章：只渲染 companyProfile.certBadges（对齐附录 A）。
+         原先硬写的 “SGS Tested” 与 “15+ Years Experience” 已删：前者无法与
+         可核对的原件逐份对齐，后者当时与成立年份不符。年限属营销措辞，
+         要写就写可核对的 “Established 2017”。
+         ⚠ 本仓库是公开的：表达式注释不进 HTML，但会进 git。这里只记规则，
+         不写对自家资质的否定句。 */}
     <div class="my-ft-certs">
-      {certBadges.map((badge) => <span class="my-ft-badge">✓ {badge}</span>)}
+      {certBadges.map((badge) => (
+        <span class="my-ft-badge">✓ {badge}</span>
+      ))}
     </div>
 
     {/* 版权：年份自算，不写死（写死于 2026 会在明年自动变成陈旧信息） */}
     <div class="my-ft-bottom">
-      <span>© {year} {companyFacts.name}. All Rights Reserved.</span>
+      <span>
+        © {year} {companyFacts.name}. All Rights Reserved.
+      </span>
       <div>
         <a href="/privacy-policy/">Privacy Policy</a>
         <a href="/terms-of-use/">Terms of Use</a>

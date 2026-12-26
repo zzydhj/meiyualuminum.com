@@ -57,7 +57,7 @@ export const BRAND = {
     },
     {
       k: 'Compliance',
-      v: 'ISO 9001 · CE · ASTM E84 Class A · EN 13501-1 B-s1,d0',
+      v: 'ISO 9001 · CE · EN 13501-1 fire classification',
     },
     {
       k: 'Lead time',

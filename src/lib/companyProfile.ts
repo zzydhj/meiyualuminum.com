@@ -72,12 +72,19 @@ export const WHATSAPP_NUMBER = companyFacts.whatsappPhone.replace(/[^\d]/g, "");
 export const whatsappUrl = (message: string): string =>
     `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 
-/** 认证与合规徽章：只写「标准名 + 合规状态」，证书/报告编号不公开（附录 A 红线） */
+/**
+ * 认证与合规徽章：只写「标准名 + 合规状态」，证书/报告编号不公开（附录 A 红线）。
+ * 2026-12-26 业主口径：防火只写标准名，不写等级。一个等级只在指名了具体构造的
+ * 检测报告上成立，而页脚是全站通用位置，挂一个统一等级跟已公开的证书封面
+ * 对不齐。描述裸铝用 non-combustible（材料属性），不用等级符号。
+ * ⚠ 本注释会活到 SSR chunk 里（产品页与博客页全部 prerender=false，产物层只能扫
+ * dist/server），所以它自己既不得写出被否决的等级字面量，也不得写成对自家
+ * 资质的否定句——仓库与产物都是买家和同行看得到的地方。
+ */
 export const certBadges = [
     "ISO 9001",
     "CE",
-    "ASTM E84 Class A",
-    "EN 13501-1 B-s1,d0",
+    "EN 13501-1 fire classification",
     "OEM & ODM",
     "Factory-Direct",
 ];
