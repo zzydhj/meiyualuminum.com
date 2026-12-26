@@ -1,7 +1,22 @@
-# Blog 交付提示词 v5.7.21
+# Blog 交付提示词 v5.7.22
 
 > 用途：把任意参考文章（网址或 HTML）重写成**质量高于参考原文**的英文 Blog，
 > 并产出一个"交付页面"（预览 + 一键复制正文/字段/整条记录 + 一键导入 SQL），供直接导入 Supabase `posts` 表。
+>
+> v5.7.22 变化（业主 2026-12-26 指令）：**对外凡写公司名一律用完整注册法人名
+> `MEIYU (Dongguan) Aluminum Industry Co., Ltd.`**，v5.7.8 那个不带城市的
+> `MEIYU Aluminum Industry Co., Ltd.` 作废（它是残缺法人名，而八份证书与检测报告原件上印的
+> 都是带 (DONGGUAN) 的全式，买家拿页脚署名去对证书会对不上）。
+> 同时定下站点名/品牌短写的唯一口径：站点名 `MEIYU Aluminum`（MEIYU 全大写 + 与域名同拼法），
+> 正文里指品牌用 `MEIYU`，品牌后接普通词时写 `MEIYU aluminium`（小写、英式）——
+> 以前站内同时存在 Meiyu Aluminum / MEIYU Aluminum / MEIYU Aluminium / MEIYU aluminum 四种写法。
+> ⚠ 这不推翻 v5.7.7 的城市名禁令：**地址、正文、alt、标题仍不得写东莞/佛山**；
+>   注册法人名里的 (Dongguan) 是名字的一部分，不是厂址披露。`stale-figure-gate.py` 只在全式
+>   连写时放行，单独出现的 Dongguan / Foshan 仍然报错。
+> 落地范围：`companyProfile.ts`（新增 siteName 字段）+ `BaseLayout.astro`（Organization.name 改法人名）+
+> `index.astro` / `blog` / `videos` 的 JSON-LD + `about.astro` 描述与副标题 + `careers` / `certifications`
+> 描述 + `InquiryForm` 邮件主题 + `seoBoardDrawer` 预览 + 3 个 3D 指南的 index.html / brand.js / overview.js +
+> `videos.author` 34 行 + `posts` 表（content 9 行 + author 13 行，anon key 改不动，已出 `docs/posts-legalname.sql`）。
 >
 > v5.7.21 变化（业主 2026-12-23 指令）：厂房面积 **30,000–50,000 m² 区间作废，改写单值 30,000 m²**。
 > 起因是业主看 About 首屏提出「客户以为自己都不清楚到底多少平米」——买家读区间会理解成含糊；
@@ -226,7 +241,9 @@ FAQ 数等）无法用**真实、优质、不自相矛盾**的内容填满时，
 文献/客户）；③ 自相矛盾（前后数值/论断/范围不一致）。短而真实一致的文章，优于长而虚假矛盾的文章。
 
 1. 参考文章中任何公司名、站点品牌、作者署名、"we/our" 指代，全部替换为
-   MEIYU Aluminum Industry Co., Ltd.（首次出现）/ MEIYU（其后）；其域名、邮箱、电话一并替换或删除。
+   MEIYU (Dongguan) Aluminum Industry Co., Ltd.（首次出现）/ MEIYU（其后）；其域名、邮箱、电话一并替换或删除。
+   （v5.7.22：首次出现的全称必须带 (Dongguan)——它与证书原件上的 REPORT HOLDER / 申请人一致；
+   括号是法人名的一部分，不算违反城市名禁令，但正文其他地方仍不得单独写东莞/佛山。）
 2. 不得逐句照抄参考原文：逐段改写、重组结构、补充我司工程视角；只保留客观技术事实与数据。
 3. 全文英语（en）。
 4. 真实性红线（违反即失败）：
@@ -387,7 +404,7 @@ P5 写文（默认路径）：figure src 与 image_url 用最终 R2 URL（https:
 
 ═══ 五、数据库字段与 SEO 提取规则（posts 表）═══
 字段清单：title ≤60 字符含主关键词；slug kebab-case 且不与现有文章重复；description ≤160 字符列表页摘要；
-author 固定 "Meiyu Aluminum"；pub_date 建议发布日期 YYYY-MM-DD；tags 3–5 个（优先复用现有标签库）；
+author 固定 "MEIYU Aluminum"（v5.7.22 定大小与拼法，旧值 Meiyu Aluminum 全站待刷）；pub_date 建议发布日期 YYYY-MM-DD；tags 3–5 个（优先复用现有标签库）；
 primary_tag 取 tags 之一；image_url 按第四条 2；image_alt 描述头图画面含关键词；status 固定 "published"；
 seo_title ≤60；seo_description ≤160 且含 MEIYU；keywords 8–10 个 JSON 数组；lang 固定 "en"；
 content = 第二条正文 HTML。
@@ -479,12 +496,18 @@ Zone 6 通栏大按钮 "Copy Import SQL"（主推）：点击实时生成一条�
 5. 幂等防重：INSERT 末尾加 ON CONFLICT (slug, lang) DO NOTHING（依赖唯一索引 posts_slug_lang_uq），
    避免重复运行插入两条。注：交付页需注明——若 slug 已存在，此语句不会覆盖，需先删旧记录或改 slug。
 6. pub_date 用 'YYYY-MM-DD' 字符串（timestamptz 会隐式转换）；status='published'；lang='en'；
-   author='Meiyu Aluminum'。
+   author='MEIYU Aluminum'。
 7. 生成的 SQL 必须与 Zone 3 字段、Zone 2 content 完全一致（同源），用户改任一处应重新复制 SQL。
 
 ═══ 附录 A · 公司事实（MEIYU Company Facts · 唯一允许引用的公司数据源）═══
-【基础】官方名称 MEIYU Aluminum Industry Co., Ltd.（业主 2026-11-01 按公司资料确认全称，
-  此前的短版 MEIYU Aluminum Co., Ltd. 作废）；成立 2017（业主 2026-11-11 指令，原 2011 作废）；
+【基础】官方名称 **MEIYU (Dongguan) Aluminum Industry Co., Ltd.**（业主 2026-12-26 按注册信息确认，
+  中文对应镁域（东莞）铝业有限公司，八份证书与检测报告原件上印的就是这个；
+  v5.7.8 那个不带城市的 MEIYU Aluminum Industry Co., Ltd. 与更早的短版 MEIYU Aluminum Co., Ltd. 均作废）。
+  对外凡写公司名用这个全式；站点名/署名用 **MEIYU Aluminum**（MEIYU 全大写、与域名同拼法），
+  正文里指品牌用 **MEIYU**，品牌后接普通词写 **MEIYU aluminium**（小写英式）。
+  ⚠ 城市名禁令照旧管地址与正文：(Dongguan) 只在注册名这一整串里成立，
+  不得写「厂址在东莞」、不得单独把 Dongguan/佛山 放进文案、alt、标题。
+  成立 2017（业主 2026-11-11 指令，原 2011 作废）；
   对外厂址口径统一为 Guangdong Province, China；
   **30,000 m²** 厂房、**9** 条产线；80 名员工（含专职工程与质检团队）；
   官网 meiyualuminum.com。
@@ -584,7 +607,7 @@ Zone 6 通栏大按钮 "Copy Import SQL"（主推）：点击实时生成一条�
     （/certifications/ 的 doc-note 与 About 证书墙注释），不得承诺「legible original」。
   · 已上站八张（v5.7.19 原样公开 + SEO 命名版）：SGS EN 13501-1 防火分级（clip-in tile，6 页）、
     SGS 完整测试 programme（clip-in tile 600×600 与 300×300，19 页）、GQT clip-in tile（MA / CNAS 认可，
-    委托方 MEIYU Aluminum Industry Co., Ltd.）、国家认可中心方形板委检报告（委托方 MEIYU，
+    委托方 MEIYU (DONGGUAN) ALUMINUM INDUSTRY CO., LTD.）、国家认可中心方形板委检报告（委托方 MEIYU，
     6 页）、ISO 9001、ISO 14001、实用新型专利证书、ICC-ES 评估报告（持有人 MEIYU，
     对象冷弯型钢龙骨）。
     现行文件名：`sgs-en13501-fire-test-report-aluminium-tile-b66961`、
@@ -606,7 +629,7 @@ Zone 6 通栏大按钮 "Copy Import SQL"（主推）：点击实时生成一条�
     旧件上的委托方 FOSHAN FRANCE 已不是现行素材内容（见下面「委托方已核实」那条）。
   · 历史（v5.7.14 首批三张，2026-11-30 起被上面七张取代）：SGS EN 13501-1 防火分级
     （clip-in tile，6 页）、SGS 完整测试 programme（clip-in tile 600×600 与 300×300，19 页）、
-    广州质量监督检测研究院那份（MA / CNAS 认可，委托方 MEIYU Aluminum Industry Co., Ltd.；
+    广州质量监督检测研究院那份（MA / CNAS 认可，委托方 MEIYU (DONGGUAN) ALUMINUM INDUSTRY CO., LTD.；
     旧文件名用 gqi，新素材用 gqt，指同一份报告）。
   · **不上站**：ICC-ES ESR-2641（业主 2026-11-30 再次确认维持）。持有人
     International Metal Resource LLC（San Diego），
@@ -862,6 +885,20 @@ def push(cli, key, data):         # HEAD 去重 → 上传 → 公开 URL 校验
 ```
 
 ## 变更记录
+
+- **v5.7.22（2026-12-26）**：对外公司名统一为完整注册法人名
+  **MEIYU (Dongguan) Aluminum Industry Co., Ltd.**（业主确认，证书原件上印的就是这个），
+  v5.7.8 定下的无城市版作废；同时定下站点名 **MEIYU Aluminum**、品牌短写 **MEIYU**、
+  品牌+普通词 **MEIYU aluminium** 三层口径，收掉站内并存的四种大小/拼法。
+  城市名禁令收窄为「管地址与正文，不管注册名」，`stale-figure-gate.py` 只在全式连写时放行。
+  重刷：`companyProfile.ts`（name + 新增 siteName）、`BaseLayout.astro`（默认描述、siteName
+  改取唯一源、Organization.name 改法人名 + alternateName）、`index.astro`（WebSite.name）、
+  `blog/[...slug].astro` 与 `videos/[...slug].astro`（publisher.name）、`about.astro`
+  （description 重排到 153 字 + hero 副标题）、`careers.astro` / `certifications.astro` 描述、
+  `InquiryForm.astro` 邮件主题、`seoBoardDrawer.ts` SERP 预览、3 个 3D 指南的
+  index.html / brand.js / overview.js；数据库 `videos.author` 34 行（anon key 可直接改，
+  已 PATCH + 回读），`posts` 表 content 9 行 + author 13 行（RLS 拦写，已出
+  `docs/posts-legalname.sql` 交业主执行）。
 
 - **v5.7.21（2026-12-23）**：厂房面积 30,000–50,000 m² → **30,000 m²** 单值（业主指令，
   原话「是否给个具体 3 万平米，不然客户以为自己都不清楚到底多少平米」）。附录 A 那条

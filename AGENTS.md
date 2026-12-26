@@ -141,7 +141,18 @@ Three separate R2 namespaces — never mix them, it is how the owner tells them 
   of those, item by item, and chose to publish anyway; the expired ISO pair was a separate explicit
   call ("leave them up, dates visible"). Two red lines therefore now govern **text only, not these
   images**: no report numbers and no city names may be written into copy, alt text, titles or blog
-  articles — the images are not a licence to start typing them. Never write "current", "valid" or
+  articles — the images are not a licence to start typing them. The one exception to the city rule is
+  the registered legal name itself: **`MEIYU (Dongguan) Aluminum Industry Co., Ltd.`** is what the eight
+  certificate scans print as applicant/holder, and the owner ruled (2026-12-26) that every place we state
+  the company name must use that full form — the site had been using a truncated `MEIYU Aluminum Industry
+  Co., Ltd.`, so a buyer comparing the footer against a certificate saw two different companies. The
+  parenthetical is part of the name, not an address disclosure: an address still stops at *Guangdong
+  Province, China*, and a bare "Dongguan" anywhere else stays banned. `stale-figure-gate.py` encodes
+  exactly that boundary (`LEGAL_NAME`) — it releases the city only inside the full string, and a
+  standalone Dongguan still fails the gate; that non-vacuity was checked by feeding both shapes in.
+  Site/brand naming now has one spelling each: `MEIYU Aluminum` (site name, from
+  `companyFacts.siteName`), `MEIYU` (brand in prose), `MEIYU aluminium` (brand + common noun).
+  Never write "current", "valid" or
   "currently certified" about the ISO scans; the captions point at the printed dates instead.
   The redaction toolchain (`certs_red_spec.py`, `certs-redact3.py`, `certs-leakcheck.py`) and its
   output stay in `.tmp-work/` and R2 with no site references, in case the call is reversed.
