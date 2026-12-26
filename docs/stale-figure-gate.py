@@ -76,15 +76,9 @@ ALLOW = {
         "保温复合板：同上，且本厂资料未覆盖该产品线",
     ("posts", "nigeria-hotel-resort-aluminum-glass-facade-design", "content"):
         "该句标的是 (manufacturer range) 行业范围，不是我方能力宣称",
-    # 2026-12-23 厂房面积改单值（附录 A v5.7.21）。下面三行的旧区间只能由业主在
-    # Dashboard 执行 docs/posts-plantarea.sql——anon key 对 posts 的 PATCH 返回 204
-    # 但什么都不改。SQL 跑完后**删掉这三条**，否则闸门对它们的面积口径永久失明。
-    ("posts", "2x2-vs-2x4-acoustic-ceiling-tiles", "content"):
-        "旧区间待业主 SQL（docs/posts-plantarea.sql id=19），执行后删除本条",
-    ("posts", "acoustic-ceiling-tiles-vs-acoustic-panels", "content"):
-        "旧区间待业主 SQL（docs/posts-plantarea.sql id=18），执行后删除本条",
-    ("posts", "office-building-facade-design-project", "content"):
-        "旧区间待业主 SQL（docs/posts-plantarea.sql id=25），执行后删除本条",
+    # 2026-12-23 厂房面积改单值时，posts 三行曾挂过「待业主 SQL」例外（anon key 写不进
+    # posts）。业主 2026-12-26 执行 docs/posts-plantarea.sql 后已逐行回读确认
+    # （区间 0 / 单值 1 / 无 U+FFFD），三条例外已删——旧区间若再回潮就该报错。
     # wave-square-tube-ceiling 的 50×150 / 100×200 曾挂在这里等厂里确认，
     # 2026-11-11 复查该行已不含这些格式 → 例外已撤。以后若再回潮就是意外，该报错。
 }

@@ -1,4 +1,8 @@
 -- posts 表厂房面积口径：30,000–50,000 m² → 30,000 m² 单值
+-- ✅ 已于 2026-12-26 由业主在 Supabase Dashboard 执行完毕，三行均已逐行回读确认
+--    （区间 0 / 单值 1 / 无 U+FFFD 编码损伤），docs/stale-figure-gate.py 里
+--    对应的三条「待业主 SQL」ALLOW 例外已删除。本文件保留作为变更凭证，
+--    不要重复执行（replace() 已不匹配，重跑是 0 行，不会写坏数据）。
 -- （anon key 对 posts 无 UPDATE 权限：PATCH 返回 204 但什么都不改，所以请在
 --   Supabase Dashboard 的 SQL Editor 里执行本文件）
 -- 生成时间 2026-12-23 · 依据 附录 A v5.7.21（业主指令：买家读区间会理解成
@@ -17,7 +21,7 @@
 --   id=18 与 id=19 是 status=draft，/blog/<slug>/ 会回退到列表页，买家看不到；
 --   但它们一旦发布就会把旧区间带上去，所以一并改掉，不是凑数。
 
--- id=18  slug=acoustic-ceiling-tiles-vs-acoustic-panels  status=draft  库里仍是区间 → 需要执行
+-- id=18  slug=acoustic-ceiling-tiles-vs-acoustic-panels  status=draft  已执行
 update public.posts
    set content = replace(content,
         $old$30,000–50,000 m²$old$,
@@ -25,7 +29,7 @@ update public.posts
  where id = 18
    and position($old$30,000–50,000 m²$old$ in content) > 0;
 
--- id=19  slug=2x2-vs-2x4-acoustic-ceiling-tiles  status=draft  库里仍是区间 → 需要执行
+-- id=19  slug=2x2-vs-2x4-acoustic-ceiling-tiles  status=draft  已执行
 update public.posts
    set content = replace(content,
         $old$30,000–50,000 m²$old$,
@@ -33,7 +37,7 @@ update public.posts
  where id = 19
    and position($old$30,000–50,000 m²$old$ in content) > 0;
 
--- id=25  slug=office-building-facade-design-project  status=published（线上可见）→ 最该先跑这条
+-- id=25  slug=office-building-facade-design-project  status=published  已执行（线上已确认为单值）
 update public.posts
    set content = replace(content,
         $old$30,000–50,000 m²$old$,
@@ -59,3 +63,4 @@ select id, slug
 -- 删掉 docs/stale-figure-gate.py 的 ALLOW 里那三条
 -- 「业主 SQL 待执行」例外（键是 posts 的 18 / 19 / 25 三行）。
 -- 留着它们，闸门就对这三行的面积口径永久失明。
+-- ✅ 2026-12-26 已删，删后闸门重跑 exit=0。
