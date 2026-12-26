@@ -20,9 +20,15 @@
  * sizes 用 px 不用 50vw：不是算错了，而是 docs/bleed-gate.py 把产物里任何
  * `50vw` 都当回潮的全幅声明（那会多出一个滚动条宽的水平溢出），写在 sizes 里
  * 会把它误判成一处需要修的出血。这里容器就 1200px，px 反而是更准的提示。
+ *
+ * 左侧目录：直接用 blog / 案例页共用的 components/PageToc.astro，不另起一套。
+ * 那一套在 <1200px 是整体隐藏的（窄屏没有左 gutter 可放），所以这里额外给
+ * 一行工序 chip 索引，只在 <1200px 出现——两者同一批锚点、同一份数据，
+ * 宽屏不会看到两份目录重复。
  */
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHero from "../components/PageHero.astro";
+import PageToc from "../components/PageToc.astro";
 import { companyFacts, whatsappUrl } from "../lib/companyProfile";
 import {
     FACTORY_PROCESSES,
@@ -39,6 +45,18 @@ const description =
 const EAGER = 4;
 const byProcess = (id: string): FactoryPhoto[] =>
     FACTORY_PHOTOS.filter((p) => p.process === id);
+
+/** 目录项：只收录真有图的工序组（数据里空组会 return null 不渲染 section，
+ *  进了目录就是一个指不到东西的锚点）。张数跟着数据走，不写死。 */
+const tocSections = FACTORY_PROCESSES.filter((p) => byProcess(p.id).length > 0);
+const toc = [
+    { id: "plant", text: "The plant in numbers" },
+    ...tocSections.map((p) => ({
+        id: p.id,
+        text: `${p.label} · ${byProcess(p.id).length}`,
+    })),
+    { id: "videos", text: "Filmed process clips" },
+];
 
 /** ImageGallery + 每张 ImageObject：图注与页面文字一致，不额外造字段 */
 const galleryJsonLd = {
@@ -88,7 +106,9 @@ let shown = 0;
         }}
     />
 
-    <section class="fp-intro">
+    <PageToc items={toc} />
+
+    <section class="fp-intro" id="plant">
         <ul class="fp-facts">
             <li>
                 <b>{companyFacts.established}</b>
@@ -126,6 +146,16 @@ let shown = 0;
         </p>
     </section>
 
+    {/* 窄屏工序索引：PageToc 在 <1200px 整体隐藏，这一行补上那个缺口。
+         与目录同一批 section id，点一下就是同一个落点。 */}
+    <nav class="fp-index" aria-label="Factory processes on this page">
+        {toc.map((t) => (
+            <a class="fp-chip" href={`#${t.id}`}>
+                {t.text}
+            </a>
+        ))}
+    </nav>
+
     {FACTORY_PROCESSES.map((proc) => {
         const photos = byProcess(proc.id);
         if (photos.length === 0) return null;
@@ -160,7 +190,7 @@ let shown = 0;
         );
     })}
 
-    <section class="fp-cta">
+    <section class="fp-cta" id="videos">
         <h2>Want it moving, not still?</h2>
         <p>
             The same hall is filmed in short clips — one per process — on the{" "}
@@ -185,6 +215,42 @@ let shown = 0;
         max-width: 1200px;
         margin: 0 auto;
         padding: 0 1rem;
+        /* 目录/索引跳过来时避开 sticky 站头（与 blog 正文 [id]、案例页同口径） */
+        scroll-margin-top: 96px;
+    }
+
+    /* 窄屏工序索引；≥1200px 交给 PageToc 的浮轨，两份目录不并排 */
+    .fp-index {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        max-width: 1200px;
+        margin: 1.1rem auto 0;
+        padding: 0 1rem;
+    }
+
+    @media screen and (min-width: 1200px) {
+        .fp-index {
+            display: none;
+        }
+    }
+
+    .fp-chip {
+        padding: 0.34rem 0.62rem;
+        background: #faf8f5;
+        border: 1px solid #ece6dc;
+        border-radius: 999px;
+        color: #475569;
+        font-size: 0.8rem;
+        font-weight: 600;
+        white-space: nowrap;
+        text-decoration: none;
+    }
+
+    .fp-chip:hover,
+    .fp-chip:focus-visible {
+        border-color: #c09020;
+        color: #0d0950;
     }
 
     .fp-intro {
