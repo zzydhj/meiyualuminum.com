@@ -24,4 +24,39 @@ const pageDescription =
   />
 
   <InquiryForm />
+
+  {/* 2026-12-26：业主定下「想核对交易主体就去证书页」这句话放在 Contact 现有的直接联系区里，
+     不新开区块。措辞只做两件事：指路 + 让买家自己交叉核对收款方名称。不新增任何事实——
+     法人全称、地址行、统一社会信用代码本来就印在 /certifications/#documents 那些未改动的
+     原件图上，所以这里绝不重打它们（红线：正文不写城市名、不写报告编号）。“核对”句写的是
+     买家的动作，不是我方对票据的声明。本注释块是编译期形式，不会出现在交付的 HTML 里。
+     空白规则：文本行尾与下一行开头的 inline 链接之间换行会丢空格，故显式写空格表达式。 */}
+  <p class="entity-check">
+    Before you commit an advance, you can check exactly who you are dealing
+    with. The certificate and test-report originals on the{" "}
+    <a href="/certifications/#documents">certifications page</a> are published
+    unaltered, so they carry our full registered legal name, our address block
+    and our unified social credit code. Match that legal name against the
+    beneficiary named on any invoice or payment instruction you receive in our
+    name; if the two differ, confirm with us over a second channel before you
+    transfer anything.
+  </p>
 </BaseLayout>
+
+<style>
+  .entity-check {
+    margin: 1rem 0 2rem;
+    padding: 0.9rem 1.1rem;
+    background: #fffaf0;
+    border-left: 3px solid #c09020;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: #475569;
+  }
+
+  .entity-check a {
+    color: #0053a0;
+    font-weight: 600;
+  }
+</style>
