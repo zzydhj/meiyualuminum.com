@@ -46,10 +46,15 @@ Scale explanations may keep a class
 as long as they are not stated as *our* result; `stale-figure-gate.py` and `dist-leak-gate.py` both
 ban the class forms, and a kept explanation needs an ALLOW entry that says which category it is.
 
-This repo is public and `dist/` is delivered to every visitor, so neither a code comment nor a commit
-message may state that a certification or report is missing. Record the rule (“standard name only”),
-not the confession — the same reasoning that keeps `<!-- -->` notes out of Astro templates applies
-to the prose we write for future maintainers.
+This repo is public on GitHub, so anything committed — a code comment included — is readable by any
+buyer or competitor whether or not it ever reaches a browser. Mind which layer you are describing when
+you write the reason: `dist/client/` (HTML, CSS, the `/js/` bundles) *is* delivered to every visitor and
+a template `<!-- -->` note lands in the HTML of every page that renders it, whereas a comment that only
+survives into a `dist/server/*.mjs` chunk stays on the Worker and is never sent to the browser — the
+public repository has already published it, which is why the claim still cannot be written. So neither
+a code comment nor a commit message may state that a certification or report is missing. Record the
+rule (“standard name only”), not the confession — the same reasoning that keeps `<!-- -->` notes out
+of Astro templates applies to the prose we write for future maintainers.
 
 A class token does not always sit next to the standard, and that is where a first pass loses it. Six
 rows still carried the class after the strip script reported clean, because the classes were written
